@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { isComingSoon } from '../src/lib/catalogue/launch';
 import { confirmEntry, expect, settleAnimations, test, openTool } from './fixtures';
 
 /**
@@ -52,6 +53,13 @@ const FAMILIES: [slug: string, family: string][] = [
   ['gift-coaster-soft', 'gift-frame'],
 ];
 
+/** Launch catalogue: a Coming Soon product page offers no way to start a design (lib/catalogue/launch.ts). */
+async function expectComingSoon(page: Page, slug: string) {
+  await expect(page.getByTestId('coming-soon-panel'), slug).toBeVisible();
+  await expect(page.getByRole('link', { name: /Start designing/ }), slug).toHaveCount(0);
+  await expect(page.locator('a[href*="/design"]'), slug).toHaveCount(0);
+}
+
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (m) => {
@@ -91,6 +99,10 @@ test.describe('Design it: entry dialog per family', () => {
     for (const [slug, family] of FAMILIES) {
       const product = await getProduct(request, slug);
       await page.goto(`/products/${slug}`);
+      if (isComingSoon(slug)) {
+        await expectComingSoon(page, slug);
+        continue;
+      }
       await start(page).click();
       const box = dialog(page);
       await expect(box.locator(`[data-entry-dialog="${family}"]`), slug).toBeVisible();
@@ -138,13 +150,15 @@ test.describe('Design it: flows', () => {
     expect(errors).toEqual([]);
   });
 
-  test('B · umbrella (no quantity tiers): orientation only, then the Studio', async ({ page }) => {
-    await page.goto('/products/umbrella-golf');
+  test('B · mug (no quantity tiers): orientation only, then the Studio; the umbrella is Coming Soon', async ({ page }) => {
+    await page.goto('/products/mug-classic-photo');
     await start(page).click();
     await expect(dialog(page).locator('[data-entry-option]')).toHaveCount(1);
     await confirmEntry(page);
-    await expect(page).toHaveURL(/\/products\/umbrella-golf\/design\?variantId=/);
+    await expect(page).toHaveURL(/\/products\/mug-classic-photo\/design\?variantId=/);
     await studioReady(page);
+    await page.goto('/products/umbrella-golf');
+    await expectComingSoon(page, 'umbrella-golf');
   });
 
   test('D · choices already made are kept: no dialog once orientation is chosen, straight to the Studio', async ({ page }) => {

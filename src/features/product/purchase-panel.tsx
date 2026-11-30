@@ -1,4 +1,4 @@
-import { CircleCheck, PenTool, RefreshCcw, ShoppingCart, Truck, Upload, Wallet } from 'lucide-react';
+import { CircleCheck, Clock, PenTool, RefreshCcw, ShoppingCart, Truck, Upload, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
@@ -10,6 +10,7 @@ import { ProductOptions } from '@/features/product-options/product-options';
 import type { ProductDesignSession } from '@/features/product-options/session';
 import { resolvePrice } from '@/features/product-workflow/pricing';
 import { needsEntry, nonEntryIssues, type EntryDraft } from '@/features/product-workflow/entry';
+import { availabilityOf, type Availability } from '@/lib/catalogue/launch';
 import type { Product } from '@/lib/catalogue/types';
 import { formatINR } from '@/lib/format';
 import { cartService, type AddResult } from '@/features/cart/cart';
@@ -23,6 +24,8 @@ export interface PurchasePanelProps {
   categoryName: string | null;
   /** The product's design session: its configuration is what's shown and priced (Phase 4 M2). */
   session: ProductDesignSession;
+  /** Launch catalogue availability; defaults to the launch list (lib/catalogue/launch.ts). */
+  availability?: Availability;
 }
 
 const PERSISTENCE_NOTE = {
@@ -31,7 +34,7 @@ const PERSISTENCE_NOTE = {
   memory: 'Your choices last for this visit.',
 } as const;
 
-export function PurchasePanel({ product, categoryName, session }: PurchasePanelProps) {
+export function PurchasePanel({ product, categoryName, session, availability = availabilityOf(product.slug) }: PurchasePanelProps) {
   const { store, workflow } = session;
   const configuration = useStore(store, (s) => s.document.product.configuration);
   // Price and validity come from the product-workflow domain only (M1 resolver, M2 validation).
@@ -96,6 +99,10 @@ export function PurchasePanel({ product, categoryName, session }: PurchasePanelP
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  // Launch catalogue (lib/catalogue/launch.ts): a Coming Soon product can be browsed but not
+  // designed or ordered — no options to save, no Start designing, no cart.
+  if (availability === 'coming-soon') return <ComingSoonPanel product={product} categoryName={categoryName} />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -284,6 +291,53 @@ export function PurchasePanel({ product, categoryName, session }: PurchasePanelP
             opener.current.focus();
           }}
         />
+      )}
+    </div>
+  );
+}
+
+/**
+ * A product that isn't in the launch catalogue yet: what it is and what it comes in, read-only,
+ * with no way to start a design or an order. Its URL, data and images are unchanged.
+ */
+function ComingSoonPanel({ product, categoryName }: { product: Product; categoryName: string | null }) {
+  const groups = product.optionGroups.filter((g) => g.values.length > 0);
+  return (
+    <div className="flex flex-col gap-6" data-testid="coming-soon-panel">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {categoryName && <span className="text-body-sm font-semibold text-accent-strong">{categoryName}</span>}
+          <Badge tone="warning">Coming Soon</Badge>
+        </div>
+        <h1 className="text-h1 font-bold text-fg">{product.name}</h1>
+        <p className="text-body text-fg-muted">{product.shortDescription}</p>
+      </div>
+
+      <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface-subtle p-5">
+        <p className="flex items-start gap-2.5 text-body font-semibold text-fg">
+          <Clock aria-hidden="true" className="mt-1 size-4.5 shrink-0 text-warning-strong" />
+          Coming soon — this product can’t be designed or ordered yet.
+        </p>
+        <p className="text-body-sm text-fg-muted">It isn’t part of our launch catalogue. You can still look through its details below.</p>
+        <Button asChild size="lg" variant="secondary">
+          <Link to="/categories/view-all?availability=available">Browse products available now</Link>
+        </Button>
+      </div>
+
+      {groups.length > 0 && (
+        <section aria-labelledby="coming-soon-options" className="flex flex-col gap-3">
+          <h2 id="coming-soon-options" className="text-body font-semibold text-fg">
+            Planned options
+          </h2>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-body-sm">
+            {groups.map((group) => (
+              <div key={group.id} className="contents">
+                <dt className="text-fg-muted">{group.name}</dt>
+                <dd className="text-fg [overflow-wrap:anywhere]">{group.values.map((v) => v.label).join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
     </div>
   );

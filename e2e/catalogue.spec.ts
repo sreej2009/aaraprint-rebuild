@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
+import { isComingSoon } from '../src/lib/catalogue/launch';
 import { expect, test } from './fixtures';
 
 interface CategoryJson {
@@ -115,12 +116,20 @@ test.describe('product pages', () => {
   test('price always equals the selected SKU in the catalogue data (one product per category)', async ({ page, request }) => {
     test.setTimeout(180_000);
     const summaries = await getJson<ProductJson[]>(request, '/api/v1/catalogue/products.json');
-    const sample = [...new Map(summaries.map((s) => [s.categorySlug, s.slug])).values()];
+    // One product per category: the first one available now (launch catalogue), else the first one.
+    const firstOf = new Map<string, string>();
+    for (const s of summaries) if (!firstOf.has(s.categorySlug) || (isComingSoon(firstOf.get(s.categorySlug)!) && !isComingSoon(s.slug))) firstOf.set(s.categorySlug, s.slug);
+    const sample = [...firstOf.values()];
     expect(sample).toHaveLength(11);
     for (const slug of sample) {
       const product = await getJson<ProductJson>(request, `/api/v1/catalogue/products/${slug}.json`);
       await page.goto(`/products/${slug}`);
       await expect(page.getByRole('heading', { level: 1, name: product.name })).toBeVisible();
+      if (isComingSoon(slug)) {
+        // A category with nothing available yet: its page shows Coming Soon, with no price picker to check.
+        await expect(page.getByTestId('coming-soon-panel'), slug).toBeVisible();
+        continue;
+      }
       await expectPriceMatchesSku(page, product);
       // Pick a different value in each catalogue option group and check again. (Studio-only
       // choices such as envelope sizes add a saved price adjustment — product-options.spec.ts.)

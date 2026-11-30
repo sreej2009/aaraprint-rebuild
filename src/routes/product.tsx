@@ -10,6 +10,7 @@ import { PurchasePanel } from '@/features/product/purchase-panel';
 import { useProductDesignSession } from '@/features/product-options/session';
 import { getStudioProfile } from '@/features/studio/profile/profile.server';
 import { getCategories, getProduct, getProductSummaries } from '@/lib/catalogue/catalogue.server';
+import { isComingSoon } from '@/lib/catalogue/launch';
 import { seo } from '@/lib/seo';
 import type { Route } from './+types/product';
 
@@ -20,10 +21,15 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!product) throw data('Product not found', { status: 404 });
   const [categories, summaries, profile] = await Promise.all([getCategories(), getProductSummaries(), product.isCustomizable ? getStudioProfile(product.slug) : null]);
   const category = categories.find((c) => c.slug === product.categorySlug) ?? null;
-  // Same type first, then the rest of the category; bestsellers before others.
+  // Same type first, then the rest of the category; products available now, then bestsellers, first.
   const related = summaries
     .filter((p) => p.categorySlug === product.categorySlug && p.slug !== product.slug)
-    .sort((a, b) => Number(b.typeSlug === product.typeSlug) - Number(a.typeSlug === product.typeSlug) || Number(b.isFeatured) - Number(a.isFeatured))
+    .sort(
+      (a, b) =>
+        Number(b.typeSlug === product.typeSlug) - Number(a.typeSlug === product.typeSlug) ||
+        Number(!isComingSoon(b.slug)) - Number(!isComingSoon(a.slug)) ||
+        Number(b.isFeatured) - Number(a.isFeatured),
+    )
     .slice(0, RELATED_COUNT);
   return { product, profile, category: category ? { slug: category.slug, name: category.name } : null, related };
 }
@@ -50,7 +56,8 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
         lowPrice: (product.fromPriceCents / 100).toFixed(2),
         highPrice: (product.toPriceCents / 100).toFixed(2),
         offerCount: product.variants.length,
-        availability: 'https://schema.org/InStock',
+        // Coming Soon products can't be ordered yet (lib/catalogue/launch.ts).
+        availability: isComingSoon(product.slug) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       },
     },
   });

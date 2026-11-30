@@ -1,3 +1,4 @@
+import { availabilityOf, type Availability } from '@/lib/catalogue/launch';
 import type { ProductSummary } from '@/lib/catalogue/types';
 
 /**
@@ -8,6 +9,7 @@ import type { ProductSummary } from '@/lib/catalogue/types';
  *   ?colour=navy&finish=matte   option filters (keys and values are slugs)
  *   ?min=200&max=900            "from" price in rupees
  *   ?show=bestsellers&show=new  badges
+ *   ?availability=available     launch products only (or coming-soon); absent = all
  *   ?sort=price-asc&page=2
  */
 
@@ -23,8 +25,9 @@ export const SORT_OPTIONS = [
 
 export type SortKey = (typeof SORT_OPTIONS)[number]['value'];
 export type ShowFilter = 'bestsellers' | 'new';
+export type AvailabilityFilter = 'all' | Availability;
 
-const RESERVED = new Set(['q', 'type', 'category', 'sort', 'page', 'min', 'max', 'show']);
+const RESERVED = new Set(['q', 'type', 'category', 'sort', 'page', 'min', 'max', 'show', 'availability']);
 
 /** Option groups that are about amounts or wording rather than what a product is like. */
 const NON_FACET_GROUPS = new Set([
@@ -61,6 +64,8 @@ export interface ListingQuery {
   minRupees: number | null;
   maxRupees: number | null;
   show: ShowFilter[];
+  /** Launch catalogue availability (lib/catalogue/launch.ts). */
+  availability: AvailabilityFilter;
   sort: SortKey;
   page: number;
 }
@@ -77,12 +82,14 @@ export function parseListingQuery(params: URLSearchParams, groupParam: 'type' | 
     return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
   };
   const sort = params.get('sort');
+  const availability = params.get('availability');
   return {
     groups: params.getAll(groupParam).filter(Boolean),
     options,
     minRupees: number(params.get('min')),
     maxRupees: number(params.get('max')),
     show: params.getAll('show').filter((s): s is ShowFilter => s === 'bestsellers' || s === 'new'),
+    availability: availability === 'available' || availability === 'coming-soon' ? availability : 'all',
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortKey) : 'recommended',
     page: Math.max(1, Math.floor(Number(params.get('page')) || 1)),
   };
@@ -113,6 +120,8 @@ export interface ListingResult {
   groupFacet: FacetValue[];
   optionFacets: OptionFacet[];
   priceBounds: { minRupees: number; maxRupees: number } | null;
+  /** Products per availability, with every other filter applied. */
+  availabilityCounts: Record<Availability, number>;
   /** Number of active filters (not counting sort or page). */
   activeFilterCount: number;
 }
@@ -134,6 +143,7 @@ function matches(product: ProductSummary, query: ListingQuery, context: Context,
     if (query.minRupees !== null && rupees < query.minRupees) return false;
     if (query.maxRupees !== null && rupees > query.maxRupees) return false;
   }
+  if (skip !== '__availability' && query.availability !== 'all' && availabilityOf(product.slug) !== query.availability) return false;
   if (skip !== '__show') {
     if (query.show.includes('bestsellers') && !product.isFeatured) return false;
     if (query.show.includes('new') && !product.isNew) return false;
@@ -169,8 +179,11 @@ export function optionFacetGroups(products: ProductSummary[], maxGroups = 4): { 
     .map(([name]) => ({ key: slugify(name), name }));
 }
 
+/** Products that can be ordered now come first; Coming Soon products follow, never hidden. */
+const orderable = (p: ProductSummary) => Number(availabilityOf(p.slug) === 'available');
+
 function rank(a: ProductSummary, b: ProductSummary, order: Map<string, number>) {
-  return Number(b.isFeatured) - Number(a.isFeatured) || Number(b.isNew) - Number(a.isNew) || (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0);
+  return orderable(b) - orderable(a) || Number(b.isFeatured) - Number(a.isFeatured) || Number(b.isNew) - Number(a.isNew) || (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0);
 }
 
 export function sortProducts(products: ProductSummary[], sort: SortKey, preserveOrder = false): ProductSummary[] {
@@ -229,9 +242,12 @@ export function applyListing(products: ProductSummary[], query: ListingQuery, co
   });
 
   const prices = products.map((p) => p.fromPriceCents / 100);
+  const forAvailability = products.filter((p) => matches(p, query, context, facetKeyToName, '__availability'));
+  const available = forAvailability.filter((p) => availabilityOf(p.slug) === 'available').length;
   const activeFilterCount =
     query.groups.length +
     query.show.length +
+    (query.availability !== 'all' ? 1 : 0) +
     (query.minRupees !== null ? 1 : 0) +
     (query.maxRupees !== null ? 1 : 0) +
     Object.entries(query.options).reduce((n, [key, values]) => n + (facetKeyToName.has(key) ? values.length : 0), 0);
@@ -244,6 +260,7 @@ export function applyListing(products: ProductSummary[], query: ListingQuery, co
     groupFacet,
     optionFacets: optionFacets.filter((f) => f.values.length >= 2),
     priceBounds: prices.length ? { minRupees: Math.floor(Math.min(...prices)), maxRupees: Math.ceil(Math.max(...prices)) } : null,
+    availabilityCounts: { available, 'coming-soon': forAvailability.length - available },
     activeFilterCount,
   };
 }

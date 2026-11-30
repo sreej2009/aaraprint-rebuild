@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Accordion as AccordionPrimitive } from 'radix-ui';
 import { ChevronDown } from 'lucide-react';
-import { Button, Checkbox, Input } from '@/design-system';
+import { Button, Checkbox, Input, RadioGroup } from '@/design-system';
 import { setParam, toggleParam, type ListingQuery, type ListingResult } from './listing';
 
 export interface FilterPanelProps {
@@ -31,9 +31,24 @@ function Section({ value, title, children }: { value: string; title: string; chi
 
 /** Filters generated from the products' own option data (blueprint §6). Changes apply immediately. */
 export function FilterPanel({ query, result, params, onChange }: FilterPanelProps) {
-  const sections = ['show', 'price', ...result.optionFacets.map((f) => f.key)];
+  const sections = ['availability', 'show', 'price', ...result.optionFacets.map((f) => f.key)];
+  const count = (n: number) => <span className="text-caption font-normal text-fg-muted tabular-nums">{n}</span>;
   return (
     <AccordionPrimitive.Root type="multiple" defaultValue={sections} className="flex flex-col">
+      {/* Launch catalogue (lib/catalogue/launch.ts): Coming Soon products are never hidden by default. */}
+      <Section value="availability" title="Availability">
+        <RadioGroup
+          label="Availability"
+          hideLabel
+          value={query.availability}
+          onValueChange={(value) => onChange(setParam(params, 'availability', value === 'all' ? null : value))}
+          options={[
+            { value: 'all', label: <span className="flex items-baseline gap-1.5">All {count(result.availabilityCounts.available + result.availabilityCounts['coming-soon'])}</span> },
+            { value: 'available', label: <span className="flex items-baseline gap-1.5">Available {count(result.availabilityCounts.available)}</span> },
+            { value: 'coming-soon', label: <span className="flex items-baseline gap-1.5">Coming Soon {count(result.availabilityCounts['coming-soon'])}</span> },
+          ]}
+        />
+      </Section>
       <Section value="show" title="Show">
         <Checkbox
           label="Bestsellers"

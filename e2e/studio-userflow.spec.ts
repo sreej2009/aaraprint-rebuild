@@ -2,7 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type KonvaNamespace from 'konva';
-import { expect, settleAnimations, test, confirmEntry } from './fixtures';
+import { isComingSoon } from '../src/lib/catalogue/launch';
+import { expect, settleAnimations, test, confirmEntry, openComingSoonStudio } from './fixtures';
 import { clearedStandIn, INDIGO, near, PEN_RGB, PHOTO_RGB, placed, unconfirmedRights } from './product-fixtures';
 
 /**
@@ -45,6 +46,8 @@ const studioSide = (page: Page, name: 'Front' | 'Back') => page.getByRole('radio
 
 /** The product page, then "Start designing", as a customer does. */
 async function startDesigning(page: Page, slug: string, press: 'click' | 'tap' = 'click') {
+  // Launch catalogue: Coming Soon products (the umbrella) open their unchanged Studio by URL.
+  if (isComingSoon(slug)) return openComingSoonStudio(page, slug);
   await page.goto(`/products/${slug}`);
   const link = page.getByRole('link', { name: /Start designing/ }).first();
   await link.scrollIntoViewIfNeeded();

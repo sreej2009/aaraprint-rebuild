@@ -9,6 +9,7 @@ import { searchProducts } from '@/features/catalogue/search';
 import { loadSearchIndex } from '@/features/catalogue/search-index';
 import { categories, categoryHref } from '@/lib/catalogue/navigation';
 import { seo } from '@/lib/seo';
+import { isComingSoon } from '@/lib/catalogue/launch';
 import type { Route } from './+types/search';
 
 /** Search runs in the browser over the catalogue summaries (not pre-rendered). */
@@ -39,7 +40,8 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
   const [params] = useSearchParams();
   const q = params.get('q')?.trim() ?? '';
   const results = useMemo(() => (q ? searchProducts(loaderData.index, q) : []), [loaderData.index, q]);
-  const bestsellers = useMemo(() => loaderData.products.filter((p) => p.isFeatured).slice(0, 8), [loaderData.products]);
+  // Launch catalogue: suggest products that can be ordered now.
+  const bestsellers = useMemo(() => loaderData.products.filter((p) => p.isFeatured && !isComingSoon(p.slug)).slice(0, 8), [loaderData.products]);
   const searchField = <HeaderSearch key={q} className="max-w-xl" />;
 
   let idle: React.ReactNode = undefined;

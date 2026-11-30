@@ -55,7 +55,7 @@ function Harness({ product, repository, linkedVariantId = null, designId = null 
   return (
     <MemoryRouter>
       <TooltipProvider>
-        <PurchasePanel product={product} categoryName={null} session={session} />
+        <PurchasePanel product={product} categoryName={null} session={session} availability="available" />
       </TooltipProvider>
     </MemoryRouter>
   );

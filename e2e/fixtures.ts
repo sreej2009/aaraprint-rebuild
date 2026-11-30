@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test as base, expect, type Page } from '@playwright/test';
 
 /**
@@ -51,4 +52,29 @@ export async function openTool(page: Page, name: string, press: 'click' | 'tap' 
   const button = page.getByRole('navigation', { name: 'Design tools' }).getByRole('button', { name, exact: true });
   if ((await button.getAttribute('aria-pressed')) === 'true') return;
   await button[press]();
+}
+
+/**
+ * Launch catalogue (src/lib/catalogue/launch.ts): a Coming Soon product page has no Start
+ * designing, so a customer can't open its Studio by accident. The Studio itself is unchanged and
+ * still opens at its URL, so Studio tests of those products check the product page first, then open
+ * the Studio there — with the variant "Start designing" would have carried (`colour` picks the
+ * variant with that option value, the rest as the default variant).
+ */
+export async function openComingSoonStudio(page: Page, slug: string, { colour }: { colour?: string } = {}): Promise<void> {
+  await page.goto(`/products/${slug}`);
+  await expect(page.getByTestId('coming-soon-panel'), slug).toBeVisible();
+  await expect(page.getByRole('link', { name: /Start designing/ }), slug).toHaveCount(0);
+  type Json = { optionGroups: { values: { id: string; label: string }[] }[]; variants: { id: string; isDefault: boolean; optionValueIds: string[] }[] };
+  const product = JSON.parse(readFileSync(`public/api/v1/catalogue/products/${slug}.json`, 'utf8')) as Json;
+  const fallback = product.variants.find((v) => v.isDefault) ?? product.variants[0]!;
+  let variant = fallback;
+  if (colour) {
+    const group = product.optionGroups.find((g) => g.values.some((v) => v.label === colour))!;
+    const value = group.values.find((v) => v.label === colour)!;
+    const others = fallback.optionValueIds.filter((id) => !group.values.some((v) => v.id === id));
+    variant = product.variants.find((v) => v.optionValueIds.includes(value.id) && others.every((id) => v.optionValueIds.includes(id)))!;
+  }
+  await page.goto(`/products/${slug}/design?variantId=${variant.id}`);
+  await page.waitForFunction(() => Boolean((window as unknown as { Konva?: { stages: { container(): HTMLElement }[] } }).Konva?.stages.some((st) => st.container().closest('#studio-canvas'))));
 }

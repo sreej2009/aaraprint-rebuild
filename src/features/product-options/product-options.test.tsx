@@ -36,7 +36,7 @@ function renderPanel(slug: string, change?: (doc: DesignDocument) => DesignDocum
   render(
     <MemoryRouter>
       <TooltipProvider>
-        <PurchasePanel product={product} categoryName={null} session={session} />
+        <PurchasePanel product={product} categoryName={null} session={session} availability="available" />
       </TooltipProvider>
     </MemoryRouter>,
   );
@@ -215,7 +215,7 @@ describe('persistence through the Studio save controller', () => {
     return (
       <MemoryRouter>
         <TooltipProvider>
-          <PurchasePanel product={product} categoryName={null} session={session} />
+          <PurchasePanel product={product} categoryName={null} session={session} availability="available" />
         </TooltipProvider>
       </MemoryRouter>
     );

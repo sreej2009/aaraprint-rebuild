@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { isComingSoon } from '../src/lib/catalogue/launch';
 import { confirmEntry, expect, test } from './fixtures';
 
 /**
@@ -54,6 +55,13 @@ test.describe('product options on the product page', () => {
     const errors = collectErrors(page);
     for (const [slug, family] of FAMILIES) {
       await page.goto(`/products/${slug}`);
+      if (isComingSoon(slug)) {
+        // Launch catalogue: browsable, read-only options, no way to start a design.
+        await expect(page.getByTestId('coming-soon-panel'), slug).toBeVisible();
+        await expect(page.getByRole('link', { name: /Start designing/ }), slug).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), slug).toBeLessThanOrEqual(0);
+        continue;
+      }
       const options = page.locator(`[data-product-options="${family}"]`);
       await expect(options, slug).toBeVisible();
       await expect(options.locator('[data-option-source="entry"]'), slug).toHaveCount(1);

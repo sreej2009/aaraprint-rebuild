@@ -2586,6 +2586,7 @@ Its §19 gives the recommended order. Phases and milestones above are history an
 | M4-C2 Photo-frame product rendering (correction) | Done |
 | M5 Review, approval and cart handoff | Done |
 | M6 Print check and proof workflow | Done |
+| Launch catalogue availability (`AARAPRINT_LAUNCH_CATALOGUE.md`) | Done |
 | M7… Checkout, accounts (Phase 6) | Not started |
 
 ### M1 — Schema v3 and product family registry

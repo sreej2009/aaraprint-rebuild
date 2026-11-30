@@ -4,6 +4,7 @@ import { CategoryIcon, HeaderSearch } from '@/components/shell';
 import { Badge, Button, Card } from '@/design-system';
 import { ProductCard } from '@/features/catalogue/product-card';
 import { getProductSummaries } from '@/lib/catalogue/catalogue.server';
+import { isComingSoon } from '@/lib/catalogue/launch';
 import { categories, categoryHref } from '@/lib/catalogue/navigation';
 import { formatINR, pluralize } from '@/lib/format';
 import { seo } from '@/lib/seo';
@@ -11,12 +12,12 @@ import type { Route } from './+types/home';
 
 export const meta: Route.MetaFunction = () => seo({ path: '/' });
 
-/** Bestsellers with real product imagery, chosen at build time. */
+/** Bestsellers with real product imagery that can be ordered now (launch catalogue), chosen at build time. */
 export async function loader() {
   const summaries = await getProductSummaries();
   const seen = new Set<string>();
   const bestsellers = summaries
-    .filter((p) => p.isFeatured && p.image && p.image.kind !== 'stock')
+    .filter((p) => p.isFeatured && !isComingSoon(p.slug) && p.image && p.image.kind !== 'stock')
     .filter((p) => (seen.has(p.categorySlug ?? '') ? false : (seen.add(p.categorySlug ?? ''), true)))
     .slice(0, 8);
   return { bestsellers };

@@ -48,7 +48,7 @@ async function setup(slug: string, saved?: (product: Product) => unknown): Promi
   function Page({ onSession }: { onSession(session: ProductDesignSession): void }) {
     const session = useProductDesignSession({ product, profile: readProfile(slug), linkedVariantId: null, repository });
     onSession(session);
-    return <PurchasePanel product={product} categoryName={null} session={session} />;
+    return <PurchasePanel product={product} categoryName={null} session={session} availability="available" />;
   }
   const router = createMemoryRouter(
     [

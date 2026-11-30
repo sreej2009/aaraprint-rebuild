@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { confirmEntry, expect, test } from './fixtures';
+import { isComingSoon } from '../src/lib/catalogue/launch';
+import { confirmEntry, expect, openComingSoonStudio, test } from './fixtures';
 import { clearedStandIn } from './product-fixtures';
 
 /**
@@ -109,11 +110,15 @@ for (const c of CASES) {
     await clearedStandIn(page, c.slug, { photo: c.photo, mask: 'cleared' });
 
     // A · the product page → Start designing → the Studio, on the product with no Flat switch.
-    await page.goto(`/products/${c.slug}`);
-    const link = page.getByRole('link', { name: /Start designing/ }).first();
-    await link.scrollIntoViewIfNeeded();
-    await link.click();
-    await confirmEntry(page);
+    // Launch catalogue: a Coming Soon product page has no Start designing; its Studio opens by URL.
+    if (isComingSoon(c.slug)) await openComingSoonStudio(page, c.slug);
+    else {
+      await page.goto(`/products/${c.slug}`);
+      const link = page.getByRole('link', { name: /Start designing/ }).first();
+      await link.scrollIntoViewIfNeeded();
+      await link.click();
+      await confirmEntry(page);
+    }
     await expect(page).toHaveURL(new RegExp(`/products/${c.slug}/design`));
     await studioReady(page);
     await photoReady(page);
@@ -233,19 +238,15 @@ test('the real Custom Photo Umbrella (the reported page): its own photo, never t
       const node = window.Konva.stages.find((s) => s.container().closest('#studio-canvas'))!.findOne<KonvaNamespace.Image>('.product-mockup')!;
       return { width: (node.image() as HTMLCanvasElement | HTMLImageElement).width };
     });
-  await page.goto('/products/umbrella-photo-custom');
-  await page.getByRole('radio', { name: /^Navy/ }).first().click();
-  const link = page.getByRole('link', { name: /Start designing/ }).first();
-  await link.scrollIntoViewIfNeeded();
-  await link.click();
-  await confirmEntry(page);
+  // Launch catalogue: the umbrella is Coming Soon, so its Studio opens by URL, in Navy.
+  await openComingSoonStudio(page, 'umbrella-photo-custom', { colour: 'Navy' });
   await studioReady(page);
   await photoReady(page);
   await noFlatSwitch(page, 'open');
   await expect(page.getByTestId('canvas-workspace-note')).toHaveCount(0);
   await expect(page.getByText(/product photo isn’t available/)).toHaveCount(0);
   expect((await real(page)).width).toBe(1122); // the real photo (1122 × 1402), not a placeholder
-  await expect(region(page)).toHaveAttribute('data-tint', 'applied', { timeout: 10_000 }); // Navy from the product page
+  await expect(region(page)).toHaveAttribute('data-tint', 'applied', { timeout: 10_000 }); // Navy from the variant
   const navy = JSON.stringify(await photoPixel(page));
   const seen = new Set([navy]);
   for (const name of ['Black', 'Red', 'Green']) {
@@ -264,9 +265,8 @@ test('the real Custom Photo Umbrella (the reported page): its own photo, never t
   for (const step of ['reload', 'reopen'] as const) {
     if (step === 'reload') await page.reload();
     else {
-      await page.goBack();
-      await expect(page.getByRole('radio', { name: /^Navy/ }).first()).toHaveAttribute('aria-checked', 'true');
-      await page.getByRole('link', { name: /Start designing/ }).first().click();
+      // Reopen without a variant in the URL: the saved design keeps its Navy.
+      await page.goto('/products/umbrella-photo-custom/design');
     }
     await studioReady(page);
     await photoReady(page);

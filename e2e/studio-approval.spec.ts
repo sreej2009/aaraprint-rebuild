@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { confirmEntry, expect, openTool, settleAnimations, test } from './fixtures';
+import { isComingSoon } from '../src/lib/catalogue/launch';
+import { confirmEntry, expect, openComingSoonStudio, openTool, settleAnimations, test } from './fixtures';
 
 /**
  * Review → Approve → handoff → Design attached → Add to cart (Phase 4 M5), in the production build,
@@ -42,6 +43,8 @@ async function studioReady(page: Page) {
 }
 
 async function startDesigning(page: Page, slug: string, colour?: string) {
+  // Launch catalogue: Coming Soon products (the umbrella) open their unchanged Studio by URL.
+  if (isComingSoon(slug)) return openComingSoonStudio(page, slug, colour ? { colour } : {});
   await page.goto(`/products/${slug}`);
   if (colour) await page.getByRole('radiogroup', { name: /^Canopy Colour/ }).getByRole('radio', { name: new RegExp(`^${colour}`) }).click();
   const link = page.getByRole('link', { name: /Start designing/ }).first();
@@ -216,7 +219,7 @@ for (const width of [390, 360]) {
   });
 }
 
-test('F · the real Custom Photo Umbrella in Navy: review on the product photo, approved Navy attached, Navy in the cart', async ({ page }) => {
+test('F · the real Custom Photo Umbrella in Navy: review on the product photo, approved in Navy; the umbrella is Coming Soon, so nothing can be added to the cart', async ({ page }) => {
   test.setTimeout(120_000);
   await startDesigning(page, UMBRELLA, 'Navy');
   await page.waitForFunction(() => Boolean(window.Konva.stages.find((s) => s.container().closest('#studio-canvas'))?.findOne('.product-mockup')));
@@ -229,12 +232,13 @@ test('F · the real Custom Photo Umbrella in Navy: review on the product photo, 
   await review(page).getByRole('button', { name: 'Approve and continue' }).click();
   await review(page).getByRole('button', { name: 'Continue as guest' }).click();
   await page.waitForURL(/\/products\/umbrella-photo-custom\?designId=/);
-  await expect(attached(page)).toHaveAttribute('data-status', 'approved', { timeout: 10_000 });
-  await expect(attached(page).getByTestId('attached-summary')).toContainText('Navy');
-  await expect(page.getByRole('radiogroup', { name: /^Canopy Colour/ }).getByRole('radio', { name: /^Navy/ })).toHaveAttribute('aria-checked', 'true');
-  await page.getByTestId('add-to-cart').click();
-  const [line] = await cartLines(page);
-  expect(line!.sku).toMatch(/COLOUR-NAVY/);
+  // The approval is saved in Navy (M5) …
+  const [stored] = await storedDesigns(page);
+  expect(stored!.approval?.sku).toMatch(/COLOUR-NAVY/);
+  // … but the umbrella isn't in the launch catalogue: its page is Coming Soon, with no Add to cart.
+  await expect(page.getByTestId('coming-soon-panel')).toBeVisible();
+  await expect(page.getByTestId('add-to-cart')).toHaveCount(0);
+  expect(await cartLines(page)).toEqual([]);
   await page.goto('/cart');
-  await expect(page.getByTestId('cart-line')).toContainText('Navy');
+  await expect(page.getByTestId('cart-line')).toHaveCount(0);
 });

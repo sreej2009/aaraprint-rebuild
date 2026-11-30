@@ -2,6 +2,7 @@ import { PackageSearch, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Breadcrumbs, Button, EmptyState, NativeSelect, Sheet, SheetContent, SheetTrigger, type Crumb } from '@/design-system';
+import { AVAILABILITY_LABELS } from '@/lib/catalogue/launch';
 import type { ProductSummary } from '@/lib/catalogue/types';
 import { cn } from '@/lib/cn';
 import { useHydrated } from '@/lib/use-hydrated';
@@ -47,6 +48,7 @@ export function ListingView({ title, description, breadcrumbs, products, groupPa
   const optionLabel = (key: string, value: string) =>
     result.optionFacets.find((f) => f.key === key)?.values.find((v) => v.value === value)?.label ?? value;
   const activeChips: { label: string; next: URLSearchParams }[] = [
+    ...(query.availability !== 'all' ? [{ label: AVAILABILITY_LABELS[query.availability], next: setParam(params, 'availability', null) }] : []),
     ...query.show.map((s) => ({ label: s === 'new' ? 'New arrivals' : 'Bestsellers', next: toggleParam(params, 'show', s) })),
     ...(query.minRupees !== null ? [{ label: `From ${formatINR(query.minRupees * 100)}`, next: setParam(params, 'min', null) }] : []),
     ...(query.maxRupees !== null ? [{ label: `Up to ${formatINR(query.maxRupees * 100)}`, next: setParam(params, 'max', null) }] : []),

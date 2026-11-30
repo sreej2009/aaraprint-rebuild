@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isComingSoon } from '@/lib/catalogue/launch';
 import type { Category, ProductSummary } from '@/lib/catalogue/types';
 import { applyListing, clearFilters, optionFacetGroups, PAGE_SIZE, pageWindow, parseListingQuery, setParam, slugify, sortProducts, toggleParam } from './listing';
 
@@ -18,7 +19,13 @@ function listCategory(slug: string, search = '') {
 describe('parseListingQuery', () => {
   it('reads types, options, price, badges, sort and page', () => {
     const q = parseListingQuery(new URLSearchParams('type=caps&type=bags&colour=navy&min=200&max=900&show=new&sort=price-asc&page=2'), 'type');
-    expect(q).toEqual({ groups: ['caps', 'bags'], options: { colour: ['navy'] }, minRupees: 200, maxRupees: 900, show: ['new'], sort: 'price-asc', page: 2 });
+    expect(q).toEqual({ groups: ['caps', 'bags'], options: { colour: ['navy'] }, minRupees: 200, maxRupees: 900, show: ['new'], availability: 'all', sort: 'price-asc', page: 2 });
+  });
+
+  it('reads availability: absent is all; only available or coming-soon are accepted', () => {
+    expect(parseListingQuery(new URLSearchParams('availability=available'), 'type').availability).toBe('available');
+    expect(parseListingQuery(new URLSearchParams('availability=coming-soon'), 'type').availability).toBe('coming-soon');
+    expect(parseListingQuery(new URLSearchParams('availability=sold-out'), 'type').availability).toBe('all');
   });
 
   it('falls back safely on bad input', () => {
@@ -88,6 +95,36 @@ describe('applyListing on real categories', () => {
   it('clamps the page to the last page', () => {
     const { result } = listCategory('stamps-and-ink', 'page=9');
     expect(result.page).toBe(1);
+  });
+});
+
+describe('launch catalogue availability (Phase 4)', () => {
+  const all = parseListingQuery(new URLSearchParams(''), 'category');
+  const list = (search: string) => applyListing(summaries, parseListingQuery(new URLSearchParams(search), 'category'), { groupField: 'categorySlug', groupOptions: categories });
+
+  it('All lists every product, Coming Soon included; the counts add up to the catalogue', () => {
+    const result = list('');
+    expect(all.availability).toBe('all');
+    expect(result.total).toBe(533);
+    expect(result.availabilityCounts).toEqual({ available: 158, 'coming-soon': 375 });
+  });
+
+  it('Available and Coming Soon filter, count as an active filter and keep the other filters', () => {
+    expect(list('availability=available')).toMatchObject({ total: 158, activeFilterCount: 1 });
+    expect(list('availability=coming-soon')).toMatchObject({ total: 375, activeFilterCount: 1 });
+    const mugs = applyListing(
+      summaries.filter((p) => p.categorySlug === 'mugs-albums-gifts'),
+      parseListingQuery(new URLSearchParams('type=mugs&availability=available'), 'type'),
+      { groupField: 'typeSlug', groupOptions: categories.find((c) => c.slug === 'mugs-albums-gifts')!.types },
+    );
+    expect(mugs.total).toBe(8);
+  });
+
+  it('recommended order shows products available now first, Coming Soon after them (never hidden)', () => {
+    const order = sortProducts(summaries, 'recommended').map((p) => isComingSoon(p.slug));
+    expect(order.indexOf(true)).toBe(158);
+    expect(order.slice(158).every(Boolean)).toBe(true);
+    expect(order).toHaveLength(533);
   });
 });
 
