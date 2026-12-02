@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "modelId": "standard-11oz-mug",
+  "modelVersion": "1.0.0",
+  "productionStatus": "reference-v1",
+  "supplierCertified": false,
+  "label": "Reference V1 — supplier dimensions/template pending.",
+  "statusNote": "Standard reference 11oz ceramic mug, not Aaraprint's or a supplier's certified blank. Dimensions, print area and panel layout are V1 references and change when the supplier drawing and print template arrive (docs/research/MUG_PRODUCTION_SPEC.md §11).",
+  "referenceCapacity": {
+    "nominalOz": 11,
+    "status": "reference"
+  },
+  "nominalDimensionsMm": {
+    "bodyHeight": 95.0,
+    "bodyOuterDiameter": 82.0,
+    "wallThickness": 4.5,
+    "innerDiameterAtRim": 73.0,
+    "rimRoundRadius": 2.25,
+    "insideFloorHeight": 7.0,
+    "footRingInnerDiameter": 62.0,
+    "handleHeight": 68.1,
+    "handleWidth": 12.0,
+    "handleThickness": 8.5,
+    "overallWidthWithHandle": 113.84,
+    "overallDepth": 82.0,
+    "overallHeight": 95.0
+  },
+  "source": {
+    "blend": "standard-11oz-mug.blend",
+    "buildScript": "build-standard-11oz-mug.py",
+    "glb": "standard-11oz-mug.glb",
+    "blenderVersion": "5.3.0"
+  },
+  "glb": {
+    "units": "metres",
+    "upAxis": "+Y",
+    "origin": "centre of the base",
+    "handleDirection": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "nodes": {
+      "root": "standard-11oz-mug",
+      "body": "mug_body",
+      "handle": "mug_handle"
+    }
+  },
+  "artworkCanvas": {
+    "widthPx": 2700,
+    "heightPx": 1050,
+    "source": "Existing Studio print config for the standard mugs (2700 x 1050 px, 300 DPI, bleed 0, safe zone 60 px).",
+    "note": "Used as the artwork's coordinate system and aspect only. The panel size on this model is a preview mapping, not a statement of the physical print area."
+  },
+  "printUv": {
+    "uvSet": "TEXCOORD_0",
+    "mapping": "Each artwork side has its own material and its own 0..1 UV island: u runs around the mug by arc length (left to right as seen facing that side), v from the bottom (0) to the top (1) of the panel. The island's aspect equals the canvas aspect, so artwork is not stretched.",
+    "materialUvSet": "TEXCOORD_1 (non-overlapping unwrap of the whole mesh, for future AO or surface detail)",
+    "handleClearanceDeg": 37.5,
+    "handleClearanceArcMm": 26.834,
+    "oppositeGapDeg": 7.5
+  },
+  "artworkSides": [
+    {
+      "sideId": "front",
+      "label": "Front",
+      "material": "mug_print_front",
+      "view": "handle on the viewer's left",
+      "thetaStartDeg": 198.75,
+      "thetaEndDeg": 356.25,
+      "centreThetaDeg": 277.5,
+      "viewDirection": [
+        0.130526,
+        0.0,
+        0.991445
+      ],
+      "arcLengthMm": 112.705,
+      "heightMm": 43.83,
+      "bottomZMm": 26.96,
+      "topZMm": 70.79,
+      "aspect": 2.571429,
+      "uv": {
+        "uvSet": "TEXCOORD_0",
+        "u0": 0,
+        "u1": 1,
+        "v0": 0,
+        "v1": 1
+      },
+      "facesInPanel": 42
+    },
+    {
+      "sideId": "back",
+      "label": "Back",
+      "material": "mug_print_back",
+      "view": "handle on the viewer's right",
+      "thetaStartDeg": 3.75,
+      "thetaEndDeg": 161.25,
+      "centreThetaDeg": 82.5,
+      "viewDirection": [
+        0.130526,
+        0.0,
+        -0.991445
+      ],
+      "arcLengthMm": 112.705,
+      "heightMm": 43.83,
+      "bottomZMm": 26.96,
+      "topZMm": 70.79,
+      "aspect": 2.571429,
+      "uv": {
+        "uvSet": "TEXCOORD_0",
+        "u0": 0,
+        "u1": 1,
+        "v0": 0,
+        "v1": 1
+      },
+      "facesInPanel": 42
+    }
+  ],
+  "materialRegions": [
+    {
+      "material": "mug_body",
+      "role": "body",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.12,
+      "clearcoat": 0.35,
+      "note": "Outer glaze outside the artwork panels"
+    },
+    {
+      "material": "mug_print_front",
+      "role": "print-front",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.12,
+      "clearcoat": 0.35,
+      "note": "Front artwork panel: the web app sets the artwork texture"
+    },
+    {
+      "material": "mug_print_back",
+      "role": "print-back",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.12,
+      "clearcoat": 0.35,
+      "note": "Back artwork panel: the web app sets the artwork texture"
+    },
+    {
+      "material": "mug_rim",
+      "role": "rim",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.12,
+      "clearcoat": 0.35,
+      "note": "Rounded rim"
+    },
+    {
+      "material": "mug_interior",
+      "role": "interior",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.1,
+      "clearcoat": 0.35,
+      "note": "Inside wall and floor"
+    },
+    {
+      "material": "mug_handle",
+      "role": "handle",
+      "node": "mug_handle",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "roughness": 0.12,
+      "clearcoat": 0.35,
+      "note": "C-shaped handle"
+    },
+    {
+      "material": "mug_base",
+      "role": "base",
+      "node": "mug_body",
+      "baseColorLinear": [
+        0.8,
+        0.79,
+        0.76
+      ],
+      "roughness": 0.55,
+      "clearcoat": 0.0,
+      "note": "Foot ring and underside (unglazed look)"
+    }
+  ],
+  "metrics": {
+    "triangles": 8572,
+    "vertices": 4290,
+    "radialSegments": 96,
+    "glbBytes": 313448,
+    "textures": 0
+  }
+}

@@ -474,7 +474,8 @@ test.describe('every product family', () => {
       await expect(page.getByRole('region', { name: /^Design canvas: / }), slug).toBeVisible();
       await page.getByTestId('preview-button').click();
       await expect(page.getByTestId('preview-loading'), slug).toHaveCount(0, { timeout: 10_000 });
-      await expect(page.getByRole('dialog', { name: 'Preview' }).getByRole('radio'), slug).toHaveCount(2);
+      // Two sides (supported mugs also have a 2D | 3D choice, Phase 4 M7).
+      await expect(page.getByRole('dialog', { name: 'Preview' }).getByRole('radiogroup', { name: 'Side to preview' }).getByRole('radio'), slug).toHaveCount(2);
       await page.keyboard.press('Escape');
       await page.getByTestId('print-check-button').click();
       const dialog = page.getByRole('dialog', { name: 'Print check and proof' });

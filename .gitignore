@@ -51,3 +51,6 @@ docs/research/aaraprint-original/*
 
 # Local Claude Code skills
 .claude/
+
+# Blender automatic backups (the master is the .blend next to them)
+*.blend1

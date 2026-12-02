@@ -23,6 +23,10 @@ import { READINESS_LABELS } from '../preflight/print-status';
 import { usePrintReportFor } from '../preflight/use-print-report';
 import { canPan, panBy, percentOf, PREVIEW_PRESETS, previewFit, previewLimits, printSpace, stepPreviewPercent, viewportFor, zoomToPercent, type PreviewZoom } from './preview-view';
 import { usePreviewReady } from './readiness';
+import { hasMug3D, mugMaterials, MUG_REFERENCE_LABEL } from '../preview-3d/mug-model';
+import { Mug3DPreviewSlot } from '../preview-3d/preview-3d';
+import { MUG_3D_FAILED, MUG_3D_NO_WEBGL } from '../preview-3d/renderer-3d';
+import { usePrefersReducedMotion, webglAvailable } from '../preview-3d/support';
 import { previewRenderer } from './renderer';
 
 /**
@@ -87,7 +91,23 @@ export function PreviewDialog({ review }: { review?: ReviewSlot } = {}) {
   const [attempt, setAttempt] = useState(0);
   // Review's view: the preview or the print check (M6). Kept on retry.
   const [printView, setPrintView] = useState(false);
-  const body = { document, surface, profile, view: productOnly ? 'product' : view, productOnly, onView: setView, onSide: setSideId, onRetry: () => setAttempt((n) => n + 1) } as const;
+  // 2D or 3D (Phase 4 M7, supported mugs only): 2D on every opening; kept on retry.
+  const [dimension, setDimension] = useState<PreviewDimension>('2d');
+  const [notice3d, setNotice3d] = useState<string | null>(null);
+  const body = {
+    document,
+    surface,
+    profile,
+    view: productOnly ? 'product' : view,
+    productOnly,
+    dimension,
+    notice3d,
+    onDimension: setDimension,
+    onNotice3d: setNotice3d,
+    onView: setView,
+    onSide: setSideId,
+    onRetry: () => setAttempt((n) => n + 1),
+  } as const;
 
   return (
     <DialogPrimitive.Portal>
@@ -108,10 +128,14 @@ export function PreviewDialog({ review }: { review?: ReviewSlot } = {}) {
   );
 }
 
+/** Keys that belong to a segmented choice (2D | 3D): they never reach the editor behind the dialog. */
+const SEGMENT_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+
 /** Editor shortcut keys (with Ctrl/⌘) whose browser default must not run either (bookmark, save page…). */
 const EDITOR_KEYS = new Set(['z', 'y', 'd', 's', '[', ']', '{', '}', ';']);
 
 type PreviewMode = ProductViewMode;
+type PreviewDimension = '2d' | '3d';
 
 /** Shown when "On the product" is chosen but this side's photo can't be shown. */
 export const PRODUCT_VIEW_UNAVAILABLE = 'On-product preview unavailable for this product.';
@@ -139,12 +163,18 @@ interface BodyProps {
   checks?: PrintCheckState;
   printView?: boolean;
   onPrintView?(on: boolean): void;
+  /** 2D, or the 3D mug (Phase 4 M7); only supported mugs offer 3D. */
+  dimension?: PreviewDimension;
+  /** Why the preview went back to 2D, shown without blocking anything. */
+  notice3d?: string | null;
+  onDimension?(dimension: PreviewDimension): void;
+  onNotice3d?(notice: string | null): void;
   onView(view: PreviewMode): void;
   onSide(id: string): void;
   onRetry(): void;
 }
 
-function PreviewBody({ document, surface, profile, view, productOnly = false, review, checks, printView = false, onPrintView, onView, onSide, onRetry }: BodyProps) {
+function PreviewBody({ document, surface, profile, view, productOnly = false, review, checks, printView = false, onPrintView, dimension = '2d', notice3d = null, onDimension, onNotice3d, onView, onSide, onRetry }: BodyProps) {
   const ready = usePreviewReady(document.surfaces);
   // Phones keep the header short: sides and zoom move to the bottom bar (and the view toggle on tablets too).
   const layout = useStudioUi().layout;
@@ -157,6 +187,29 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   // Review's print check view (M6): the whole print area, with its guides.
   const printing = Boolean(review && checks && printView);
   const reviewView: ReviewView = printing ? 'print' : 'preview';
+  // The 3D mug (Phase 4 M7): offered for supported mugs, never in the print check view. It reads
+  // the same design and product choices as the 2D preview and changes nothing.
+  const { product: catalogueProduct } = useStudioSession();
+  const offered3d = hasMug3D(profile) && Boolean(onDimension);
+  const threeD = offered3d && dimension === '3d' && !printing;
+  const mugColours = useMemo(() => (offered3d ? mugMaterials(catalogueProduct, document.product.configuration) : null), [offered3d, catalogueProduct, document.product.configuration]);
+  const reducedMotion = usePrefersReducedMotion();
+  const chooseDimension = (next: PreviewDimension) => {
+    if (next === '3d' && !webglAvailable()) {
+      onNotice3d?.(MUG_3D_NO_WEBGL);
+      onDimension?.('2d');
+      return;
+    }
+    onNotice3d?.(null);
+    onDimension?.(next);
+  };
+  const fallBack3d = useCallback(
+    (reason: 'no-webgl' | 'failed') => {
+      onNotice3d?.(reason === 'no-webgl' ? MUG_3D_NO_WEBGL : MUG_3D_FAILED);
+      onDimension?.('2d');
+    },
+    [onDimension, onNotice3d],
+  );
   // Each view starts fitted: the zoom belongs to the view it was set in.
   const [zoomState, setZoomState] = useState<{ view: ReviewView; zoom: PreviewZoom }>({ view: 'preview', zoom: { mode: 'fit' } });
   const zoom: PreviewZoom = zoomState.view === reviewView ? zoomState.zoom : FIT;
@@ -192,7 +245,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
    * design isn't changed, saved or exported with it. Only the photo for the side shown is loaded.
    */
   const offered = useProductViewOffered(profile, document.surfaces);
-  const wanted = offered && view === 'product' && !printing;
+  const wanted = offered && view === 'product' && !printing && !threeD;
   // The product colour is the design's (Product options, M4): the same tinted photo as the canvas.
   const { colour } = useProductColour(profile);
   const colourOffered = useProductColourOffered(profile, document.surfaces);
@@ -204,21 +257,21 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   const space = useMemo(() => (printing ? printSpace(print) : onProduct && productView && placed ? productSpace(productView, placed, print) : print), [printing, onProduct, productView, placed, print]);
   const shown = ready && (printing || product.status !== 'loading');
 
-  // The approval's thumbnail is always the preview (flat or on the product), never the print check
-  // view: from there, Review switches back and pictures the preview once it is drawn.
-  const printingNow = useRef(printing);
+  // The approval's thumbnail is always the 2D preview (flat or on the product), never the print
+  // check view or the 3D mug: from those, Review switches back and pictures the preview once drawn.
+  const printingNow = useRef(printing || threeD);
   const waiting = useRef<((url: string | null) => void)[]>([]);
   useEffect(() => {
-    printingNow.current = printing;
-  }, [printing]);
+    printingNow.current = printing || threeD;
+  }, [printing, threeD]);
   useEffect(() => {
-    if (printing || !shown || waiting.current.length === 0) return;
+    if (printing || threeD || !shown || waiting.current.length === 0) return;
     const frame = requestAnimationFrame(() => {
       const url = snap();
       for (const resolve of waiting.current.splice(0)) resolve(url);
     });
     return () => cancelAnimationFrame(frame);
-  }, [printing, shown, stageVersion, snap]);
+  }, [printing, threeD, shown, stageVersion, snap]);
   const capture = useCallback((): Promise<string | null> => {
     if (!printingNow.current) return Promise.resolve(snap());
     return new Promise((resolve) => {
@@ -233,8 +286,9 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       }, 5000);
       waiting.current.push(done);
       onPrintView?.(false);
+      onDimension?.('2d');
     });
-  }, [snap, onPrintView]);
+  }, [snap, onPrintView, onDimension]);
   const sized = available.width > 0 && available.height > 0;
   const viewport = useMemo(() => (sized ? viewportFor(zoom, available, space) : { scale: 0, x: 0, y: 0 }), [sized, zoom, available, space]);
   const fitPercent = sized ? percentOf(previewFit(available, space), space) : 100;
@@ -270,7 +324,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   // Ctrl/⌘ + wheel or a trackpad pinch zooms around the pointer; a plain wheel moves a zoomed piece.
   useEffect(() => {
     const area = areaRef.current;
-    if (!area || !sized) return;
+    if (!area || !sized || threeD) return;
     const onWheel = (event: WheelEvent) => {
       const rect = area.getBoundingClientRect();
       if (event.ctrlKey || event.metaKey) {
@@ -283,12 +337,12 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
     };
     area.addEventListener('wheel', onWheel, { passive: false });
     return () => area.removeEventListener('wheel', onWheel);
-  }, [sized, pannable, percent, viewport, available, space, zoomTo, setZoom]);
+  }, [sized, threeD, pannable, percent, viewport, available, space, zoomTo, setZoom]);
 
   // Dragging (mouse, pen or one finger) moves the piece once it's bigger than the screen.
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!pannable || event.button !== 0) return;
+    if (!pannable || threeD || event.button !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -329,7 +383,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
 
   // Arrow keys move a zoomed piece while the artwork has focus.
   const onArtworkKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!pannable) return;
+    if (!pannable || threeD) return;
     const distance = event.shiftKey ? 160 : 40;
     const moves: Record<string, [number, number]> = { ArrowLeft: [distance, 0], ArrowRight: [-distance, 0], ArrowUp: [0, distance], ArrowDown: [0, -distance] };
     const move = moves[event.key];
@@ -342,6 +396,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   const status = empty ? 'Your design is empty' : isBlank(surface) ? 'No artwork on this side' : null;
   const notes = [
     status,
+    !threeD && notice3d ? notice3d : null,
     wanted && !onProduct ? PRODUCT_VIEW_UNAVAILABLE : null,
     onProduct && colourUnavailable(product.view, colour, product.tint) ? COLOUR_UNAVAILABLE : null,
   ].filter((n): n is string => n !== null);
@@ -349,6 +404,29 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
     <>
       <ProductViewToggle label="Preview view" testId="preview-view-toggle" value={view} onChange={switchView} />
     </>
+  );
+  // 2D | 3D (Phase 4 M7): supported mugs only, not in the print check view.
+  const dimensionToggle = offered3d && !printing && (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps a few plain keys inside the radio group
+    <div
+      data-testid="preview-dimension-toggle"
+      className="shrink-0"
+      onKeyDown={(event) => {
+        if (!event.ctrlKey && !event.metaKey && !event.altKey && SEGMENT_KEYS.has(event.key)) event.stopPropagation();
+      }}
+    >
+      <SegmentedControl
+        label="2D or 3D preview"
+        size="sm"
+        options={[
+          { value: '2d', label: '2D' },
+          { value: '3d', label: '3D' },
+        ]}
+        value={threeD ? '3d' : '2d'}
+        onValueChange={(next) => chooseDimension(next === '3d' ? '3d' : '2d')}
+        className="pointer-coarse:*:h-11"
+      />
+    </div>
   );
   // Review (M6): Preview or Print check.
   const reviewToggle = review && checks && onPrintView && (
@@ -391,15 +469,18 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
         </div>
         {!phone && sided && <SidePicker document={document} active={surface.id} onSelect={switchSide} note={sideNote} />}
         {roomy && reviewToggle}
+        {roomy && dimensionToggle}
         {roomy && toggle}
-        {!phone && <ZoomControls percent={percent} limits={limits} fit={zoom.mode === 'fit'} onStep={step} onZoom={zoomTo} />}
+        {!phone && !threeD && <ZoomControls percent={percent} limits={limits} fit={zoom.mode === 'fit'} onStep={step} onZoom={zoomTo} />}
         <DialogPrimitive.Close asChild>
           <IconButton label={review ? review.closeLabel : 'Close preview'} icon={<X />} size="sm" tooltip={false} className="pointer-coarse:size-11" />
         </DialogPrimitive.Close>
       </header>
       <DialogPrimitive.Description id="studio-preview-description" className="sr-only">
         {review ? `${review.description} ` : ''}
-        {printing
+        {threeD
+          ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” could look on a mug, in 3D. ${MUG_REFERENCE_LABEL} Colours and the print area are approximate. Escape closes the preview.`
+          : printing
           ? `Print check of ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}”: the whole print area (${formatSize(size.width, size.height)} trim${print.bleedPx > 0 ? ' plus bleed' : ''}) with the trim, bleed and safe zone drawn, and anything worth checking outlined. Escape closes the review.`
           : onProduct
           ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” will look on the product (${formatSize(size.width, size.height)} print), shown on a product photo; colours and fit are approximate. Guides, bleed and editing controls are hidden. Escape closes the preview.`
@@ -412,21 +493,23 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       <section
         ref={areaRef}
         aria-roledescription="preview"
-        aria-label={`${sideName}${printing ? ' print check' : onProduct ? ' on the product' : ''}: ${status ?? `${visibleCount(surface)} ${visibleCount(surface) === 1 ? 'item' : 'items'}`}${printing && sideStatus ? `, ${READINESS_LABELS[sideStatus.status]} (${sideStatus.detail.toLowerCase()})` : ''}, ${formatSize(size.width, size.height)}.${pannable ? ' Arrow keys move around.' : ''}`}
+        aria-label={`${sideName}${threeD ? ' on the 3D mug' : printing ? ' print check' : onProduct ? ' on the product' : ''}: ${status ?? `${visibleCount(surface)} ${visibleCount(surface) === 1 ? 'item' : 'items'}`}${printing && sideStatus ? `, ${READINESS_LABELS[sideStatus.status]} (${sideStatus.detail.toLowerCase()})` : ''}, ${formatSize(size.width, size.height)}.${pannable ? ' Arrow keys move around.' : ''}`}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while zoomed in, so arrow keys can move around
-        tabIndex={pannable ? 0 : -1}
+        tabIndex={pannable && !threeD ? 0 : -1}
         data-testid="preview-area"
         data-zoom={zoom.mode}
-        data-view={printing ? 'print' : onProduct ? 'product' : 'flat'}
+        data-view={threeD ? '3d' : printing ? 'print' : onProduct ? 'product' : 'flat'}
         data-tint={onProduct ? product.tint : undefined}
         onKeyDown={onArtworkKey}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={cn('relative min-h-0 flex-1 overflow-hidden select-none focus-visible:-outline-offset-4', pannable ? 'cursor-grab touch-none active:cursor-grabbing' : 'touch-pan-y')}
+        className={cn('relative min-h-0 flex-1 overflow-hidden select-none focus-visible:-outline-offset-4', threeD ? 'touch-none' : pannable ? 'cursor-grab touch-none active:cursor-grabbing' : 'touch-pan-y')}
       >
-        {failed ? (
+        {threeD && mugColours ? (
+          <Mug3DPreviewSlot surfaces={document.surfaces} sideId={surface.id} materials={mugColours} ready={ready} reducedMotion={reducedMotion} onFallback={fallBack3d} />
+        ) : failed ? (
           <PreviewError onRetry={onRetry} />
         ) : (
           <>
@@ -470,7 +553,8 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
                   <p
                     key={note}
                     className="w-fit rounded-full bg-surface/90 px-3 py-1 text-center text-body-sm text-fg-muted shadow-1"
-                    data-testid={note === PRODUCT_VIEW_UNAVAILABLE ? 'preview-product-unavailable' : note === COLOUR_UNAVAILABLE ? 'preview-colour-unavailable' : 'preview-empty'}
+                    role={note === notice3d ? 'status' : undefined}
+                    data-testid={note === PRODUCT_VIEW_UNAVAILABLE ? 'preview-product-unavailable' : note === COLOUR_UNAVAILABLE ? 'preview-colour-unavailable' : note === notice3d ? 'preview-3d-notice' : 'preview-empty'}
                   >
                     {note}
                   </p>
@@ -483,8 +567,9 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
 
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface px-3 py-2 md:px-4">
         {phone && sided && <SidePicker document={document} active={surface.id} onSelect={switchSide} note={sideNote} />}
-        {phone && <ZoomControls percent={percent} limits={limits} fit={zoom.mode === 'fit'} onStep={step} onZoom={zoomTo} />}
+        {phone && !threeD && <ZoomControls percent={percent} limits={limits} fit={zoom.mode === 'fit'} onStep={step} onZoom={zoomTo} />}
         {!roomy && reviewToggle}
+        {!roomy && dimensionToggle}
         {!roomy && toggle}
         {printing ? (
           <div className={cn('flex min-w-0 flex-col gap-1', phone && 'w-full')}>
@@ -500,7 +585,9 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
         ) : (
           <p className={cn('text-caption text-fg-muted', phone && 'w-full')}>
             <span className="font-semibold text-fg">{sided ? surface.label : 'Design'}</span> ·{' '}
-            {onProduct
+            {threeD
+              ? `3D preview on a reference 11oz mug · ${MUG_REFERENCE_LABEL} Colours and print area approximate.`
+              : onProduct
               ? `on the product · ${formatSize(size.width, size.height)} print on a ${import.meta.env.DEV && profile.devFixtures ? 'stand-in photo (development only)' : 'product photo, colours approximate'}`
               : `${formatSize(size.width, size.height)}, trimmed · guides and bleed hidden`}
           </p>
