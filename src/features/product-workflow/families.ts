@@ -553,7 +553,12 @@ export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDef
     size: { kind: 'studio-dimensions', resizesPrintArea: true, evidence: { level: 'live', note: 'Presets need Apply size; clicking a preset alone changed nothing' } },
     options: [
       OTHER_PAGE_OPTIONS,
-      partColours(MUG_PARTS, MUG_PALETTE, { level: 'live', note: '12 presets + custom; "shading and highlights remain visible"' }),
+      {
+        ...partColours(MUG_PARTS, MUG_PALETTE, { level: 'live', note: '12 presets + custom; "shading and highlights remain visible"' }),
+        // Mugs with a catalogue Handle Colour (White/Black: its own SKU and price) choose the handle there.
+        partsSetByCatalogue: ['handle'],
+        hint: 'The product photo doesn’t change with these colours. They’re saved with your design as the colours to produce.',
+      },
       dimensions('size', 'Size', { level: 'live', note: 'cm/in presets + custom; artwork scales with the size' }, MUG_SIZES),
     ],
     capabilities: caps({ onProduct: true, wrap: true, productColour: true, sizeSelection: true }),

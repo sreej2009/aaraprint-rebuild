@@ -198,12 +198,15 @@ test('1–16 · a mug design in 2D and 3D, through reload, Review, approval and 
   // 10–11 · A supported mug colour (Studio part colour: Mug body) reaches the model; artwork stays.
   await openTool(page, 'Product options');
   await page.getByRole('list', { name: 'Mug body presets' }).getByRole('button', { name: 'Navy' }).click();
-  await page.getByRole('list', { name: 'Handle presets' }).getByRole('button', { name: 'Red' }).click();
+  await page.getByRole('list', { name: 'Inside & rim presets' }).getByRole('button', { name: 'Teal' }).click();
+  // The handle is the catalogue Handle Colour's (its own SKU): one control, on the product page.
+  await expect(page.getByRole('list', { name: 'Handle presets' })).toHaveCount(0);
   await saved(page);
   await openPreview(page);
   await choose3d(preview(page));
   await expect(mug3d(preview(page))).toHaveAttribute('data-body', '#172554');
-  await expect(mug3d(preview(page))).toHaveAttribute('data-handle', '#dc2626');
+  await expect(mug3d(preview(page))).toHaveAttribute('data-interior', '#0d9488');
+  await expect(mug3d(preview(page))).toHaveAttribute('data-handle', '#f7f7f5');
   await artworkDrawn(preview(page), 'back front');
   await settle3d(page);
   // Above the artwork panel the body is navy; the panel itself is still the indigo artwork.

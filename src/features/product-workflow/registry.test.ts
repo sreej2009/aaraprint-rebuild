@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type { ProductSummary } from '@/lib/catalogue/types';
 import { readProduct } from '@/features/studio/testing/catalogue-fixtures';
 import { PRODUCT_FAMILIES } from './families';
-import { applicableOptions, bindCatalogueOptions, catalogueGroupForRole, familyIdForSlug, listFamilies, productWorkflow, registeredSlugs } from './registry';
+import { applicableOptions, bindCatalogueOptions, catalogueGroupForRole, familyIdForSlug, listFamilies, partsSetByCatalogue, productWorkflow, registeredSlugs } from './registry';
+import type { StudioOptionDefinition } from './types';
 import { PRODUCT_FAMILY_IDS, type ProductFamilyId } from './types';
 
 const catalogue = JSON.parse(fs.readFileSync(path.resolve('public/api/v1/catalogue/products.json'), 'utf8')) as ProductSummary[];
@@ -186,5 +187,21 @@ describe('product-family registry: option definitions', () => {
     expect(ids('bag-backpack-american-tourister')).not.toContain('substrate-colour');
     expect(ids('apparel-tshirt-classic-cotton')).toContain('custom-product-colour');
     expect(ids('sign-poster-standard')).toContain('substrate-colour');
+  });
+
+  it('offers each mug part once: where a catalogue Handle Colour sets the handle (its own SKU), the Studio part colours are the body and inside & rim', () => {
+    const parts = (slug: string) => {
+      const option = applicableOptions(productWorkflow(slug)!, readProduct(slug)).find((o): o is StudioOptionDefinition => o.id === 'part-colour');
+      return option?.parts === 'per-product' ? option.parts : option?.parts?.map((p) => p.id);
+    };
+    for (const slug of ['mug-classic-photo', 'gift-mug-personalised', 'gift-mug-custom-decorative', 'mug-large-latte-15oz']) {
+      expect(parts(slug), slug).toEqual(['body', 'interior']);
+      const mugParts = productWorkflow(slug)!.options.find((o): o is StudioOptionDefinition => o.id === 'part-colour')!;
+      expect([...partsSetByCatalogue(mugParts, readProduct(slug))].map(([part, group]) => [part, group.name])).toEqual([['handle', 'Handle Colour']]);
+    }
+    // No catalogue handle option: all three parts, as before.
+    expect(parts('gift-mug-custom-black')).toEqual(['body', 'handle', 'interior']);
+    // Other families are untouched (pens keep their four parts).
+    expect(parts('pen-gold-click')).toEqual(['body', 'clip', 'tip', 'button1']);
   });
 });

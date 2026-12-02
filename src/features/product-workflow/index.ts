@@ -4,7 +4,7 @@
  */
 export * from './types';
 export { PRODUCT_FAMILIES, ORIGINAL_PRICING_BEHAVIOURS } from './families';
-export { applicableOptions, bindCatalogueOptions, catalogueGroupForRole, familyDefinition, familyIdForSlug, listFamilies, productWorkflow, registeredSlugs, type BoundCatalogueOption, type ProductWorkflow } from './registry';
+export { applicableOptions, bindCatalogueOptions, catalogueGroupForRole, familyDefinition, familyIdForSlug, listFamilies, partsSetByCatalogue, productWorkflow, registeredSlugs, type BoundCatalogueOption, type ProductWorkflow } from './registry';
 export {
   clampQuantity,
   emptyConfiguration,

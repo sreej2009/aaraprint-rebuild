@@ -248,15 +248,18 @@ describe('option-to-material mapping', () => {
     expect(mugMaterials(black, config({ options: { [finishGroup.id]: finish('finish-matte') } }))).toMatchObject({ finish: 'matte' });
   });
 
-  it('shows the Studio part colours (body, handle, inside & rim), which win over the catalogue option', () => {
+  it('shows the Studio part colours (body, inside & rim); the handle stays the catalogue Handle Colour, the one control for it', () => {
+    // A Studio handle colour saved before Handle Colour became the only handle control.
     const studio = {
       'part-colour:body': { type: 'colour', valueId: 'navy', hex: '#172554' },
       'part-colour:handle': { type: 'colour', valueId: null, hex: '#DC2626' },
       'part-colour:interior': { type: 'colour', valueId: 'teal', hex: '#0d9488' },
     } as const;
     const m = mugMaterials(personalised, config({ options: { [handleGroup.id]: handle('handle-black') }, studio }))!;
-    expect(m).toMatchObject({ body: '#172554', handle: '#dc2626', interior: '#0d9488' });
-    expect(m.sources).toEqual({ body: 'studio-part-colour', handle: 'studio-part-colour', interior: 'studio-part-colour', finish: 'product' });
+    expect(m).toMatchObject({ body: '#172554', handle: MUG_BLACK, interior: '#0d9488' });
+    expect(m.sources).toEqual({ body: 'studio-part-colour', handle: 'catalogue-option', interior: 'studio-part-colour', finish: 'product' });
+    // Without a catalogue handle option (Custom Mugs Black), the Studio handle colour is shown.
+    expect(mugMaterials(black, config({ studio }))).toMatchObject({ body: '#172554', handle: '#dc2626', interior: '#0d9488', sources: { handle: 'studio-part-colour' } });
   });
 
   it('ignores anything that is not a colour it can show', () => {

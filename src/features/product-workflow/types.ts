@@ -227,6 +227,14 @@ export interface StudioOptionDefinition extends OptionDefinitionBase {
    * source, not yet imported).
    */
   parts?: readonly SurfaceDefinition[] | 'per-product';
+  /**
+   * Part colours: parts that a catalogue option sets on products that have one. The option is found
+   * by its values' stable keys (`handle-white`, `handle-black` → `handle`). There it is the one
+   * control for the part (it picks the SKU and price), so the part isn't offered here as well.
+   */
+  partsSetByCatalogue?: readonly string[];
+  /** Shown with the option: what the choice does and doesn't change. */
+  hint?: string;
   /** Dimensions: allowed range per side, in millimetres. */
   rangeMm?: { min: number; max: number };
 }

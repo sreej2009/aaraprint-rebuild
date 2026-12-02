@@ -27,6 +27,8 @@ interface BaseProps {
   /** Quick picks under the field. */
   presets?: readonly ColorPreset[];
   className?: string;
+  /** Show the chosen colour's name after the label ("Mug body: Red", "Original", "Custom colour"). */
+  showValueName?: boolean;
 }
 
 /** A colour that's always set (text colour). */
@@ -54,13 +56,14 @@ export type ColorFieldProps = SolidProps | OptionalProps;
  * optional presets. With `noneLabel` the colour can also be switched off.
  */
 export function ColorField(props: ColorFieldProps) {
-  const { label, disabled = false, presets, className, noneLabel } = props;
+  const { label, disabled = false, presets, className, noneLabel, showValueName = false } = props;
   const emit = props.onChange as (value: string | null, info: ColorChangeInfo) => void;
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const none = props.value === null;
   const invalid = draft !== null && normaliseHex(draft) === null && !(noneLabel && draft.trim() === '');
   const current = normaliseHex(props.value ?? '') ?? '#000000';
+  const valueName = none ? noneLabel : (presets?.find((p) => p.hex.toLowerCase() === current.toLowerCase())?.label ?? 'Custom colour');
   // The native picker reports every change while open (`input`), then a final `change` when it
   // closes. React's onChange is the `input` event, so `change` is listened to directly.
   const picker = useRef<HTMLInputElement>(null);
@@ -103,6 +106,11 @@ export function ColorField(props: ColorFieldProps) {
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <label htmlFor={`${id}-hex`} className="text-caption text-fg-muted">
         {label}
+        {showValueName && valueName && (
+          <>
+            : <span className="font-medium text-fg" data-testid="colour-value-name">{valueName}</span>
+          </>
+        )}
       </label>
       <div className="flex items-center gap-2">
         <span

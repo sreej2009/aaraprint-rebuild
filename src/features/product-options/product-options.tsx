@@ -4,12 +4,13 @@ import { useStore } from 'zustand';
 import { Button, OptionChips, QuantityStepper, Switch } from '@/design-system';
 import { OptionGroupField } from '@/features/product/option-group-field';
 import type { Orientation } from '@/features/product-workflow/configuration';
-import { applicableOptions, bindCatalogueOptions, type ProductWorkflow } from '@/features/product-workflow/registry';
+import { applicableOptions, bindCatalogueOptions, partsSetByCatalogue, type ProductWorkflow } from '@/features/product-workflow/registry';
 import type { EntryOptionDefinition, OrderOptionDefinition, StudioOptionDefinition } from '@/features/product-workflow/types';
 import { issuesFor, type ConfigurationIssue } from '@/features/product-workflow/validation';
+import { MUG_3D_PRODUCTS } from '@/features/studio/preview-3d/mug-model';
 import type { StudioStore } from '@/features/studio/store';
 import type { Product } from '@/lib/catalogue/types';
-import { StudioOptionField } from './studio-option-field';
+import { StudioOptionField, type FixedPart } from './studio-option-field';
 
 /**
  * Product options from the product-family registry (Phase 4 M2), rendered for one product and
@@ -57,6 +58,28 @@ export function ProductOptions({ product, workflow, store, issues, mode = 'page'
   const orderQuantity = orderOption && editable(orderOption.behaviour) ? orderOption : undefined;
   const studioOptions = useMemo(() => (designable ? applicableOptions(workflow, product).filter((o): o is StudioOptionDefinition => o.source === 'studio') : []), [designable, workflow, product]);
   const sameDesign = designable && workflow.sameDesignBothSides.available ? workflow.sameDesignBothSides : null;
+  // Part colours a catalogue option sets (a mug's Handle Colour): chosen there, once. On the page
+  // that control is above; in the Studio it's shown read-only, as it changes the SKU and price.
+  const partColourHelp = (option: StudioOptionDefinition): { hint: string | undefined; fixedParts: FixedPart[] } => {
+    const original = workflow.options.find((o): o is StudioOptionDefinition => o.id === option.id && o.source === 'studio');
+    const parts = original?.parts && original.parts !== 'per-product' ? original.parts : [];
+    const fixed = [...partsSetByCatalogue(original ?? option, product)].map(([partId, group]) => {
+      const valueId = configuration.options[group.id];
+      return {
+        id: partId,
+        label: parts.find((p) => p.id === partId)?.label ?? group.name,
+        value: group.values.find((v) => v.id === valueId)?.label ?? 'Not chosen',
+        group: group.name,
+      };
+    });
+    const hints = [option.hint];
+    if (option.hint && MUG_3D_PRODUCTS[product.slug]) hints.push(inStudio ? 'See them on the mug in Preview, under 3D.' : 'See them on the mug in the Design Studio’s 3D preview.');
+    if (!inStudio) for (const f of fixed) hints.push(`${f.label}: chosen with ${f.group} above.`);
+    return {
+      hint: hints.filter(Boolean).join(' ') || undefined,
+      fixedParts: inStudio ? fixed.map((f) => ({ id: f.id, label: f.label, value: f.value, note: `Chosen with ${f.group} on the product page, where it sets the price.` })) : [],
+    };
+  };
   const orientationIssues = orientation ? issuesFor(issues, orientation.id) : [];
 
   return (
@@ -131,7 +154,7 @@ export function ProductOptions({ product, workflow, store, issues, mode = 'page'
           </div>
           {studioOptions.map((option) => (
             <div key={option.id} data-option={option.id} data-option-source="studio">
-              <StudioOptionField option={option} choices={configuration.studio} onChoose={(key, choice) => actions.setStudioChoice(key, choice)} />
+              <StudioOptionField option={option} choices={configuration.studio} onChoose={(key, choice) => actions.setStudioChoice(key, choice)} {...(option.role === 'part-colour' ? partColourHelp(option) : {})} />
             </div>
           ))}
           {sameDesign && (

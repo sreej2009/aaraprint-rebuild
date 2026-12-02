@@ -11,6 +11,7 @@ import {
   type ProductFamilyId,
   type ProductOptionDefinition,
   type SameDesignBehaviour,
+  type StudioOptionDefinition,
   type SurfaceDefinition,
   type WorkspaceKind,
   type WorkspaceView,
@@ -181,9 +182,31 @@ export function catalogueGroupForRole(workflow: Pick<ProductWorkflow, 'options'>
  */
 export function applicableOptions(workflow: Pick<ProductWorkflow, 'options'>, product: Pick<Product, 'optionGroups'>): ProductOptionDefinition[] {
   const hasColour = catalogueGroupForRole(workflow, product, 'product-colour') !== undefined;
-  return workflow.options.filter((option) => {
-    if (option.role === 'substrate-colour') return !hasColour;
-    if (option.role === 'custom-product-colour') return hasColour;
-    return true;
-  });
+  return workflow.options
+    .filter((option) => {
+      if (option.role === 'substrate-colour') return !hasColour;
+      if (option.role === 'custom-product-colour') return hasColour;
+      return true;
+    })
+    .flatMap((option) => {
+      // A part a catalogue option sets (Handle Colour) has that one control, not a second one here.
+      if (option.source !== 'studio' || !option.parts || option.parts === 'per-product') return [option];
+      const set = partsSetByCatalogue(option, product);
+      if (set.size === 0) return [option];
+      const parts = option.parts.filter((part) => !set.has(part.id));
+      return parts.length > 0 ? [{ ...option, parts }] : [];
+    });
+}
+
+/**
+ * The parts of a part-colour option that this product's catalogue options set, with the group
+ * that sets each: a group whose every value key names the part (`handle-white`, `handle-black`).
+ */
+export function partsSetByCatalogue(option: Pick<StudioOptionDefinition, 'partsSetByCatalogue'>, product: Pick<Product, 'optionGroups'>): Map<string, OptionGroup> {
+  const set = new Map<string, OptionGroup>();
+  for (const part of option.partsSetByCatalogue ?? []) {
+    const group = product.optionGroups.find((g) => g.values.length > 0 && g.values.every((v) => v.key.startsWith(`${part}-`)));
+    if (group) set.set(part, group);
+  }
+  return set;
 }

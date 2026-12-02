@@ -285,3 +285,53 @@ describe('persistence through the Studio save controller', () => {
     expect(repository.designs.size).toBe(0);
   });
 });
+
+describe('mug colours (Classic Photo Mug): one control per part, the choice always visible', () => {
+  it('the handle is chosen once, with the catalogue Handle Colour, which sets the SKU and price', async () => {
+    const { product, store, user } = renderPanel('mug-classic-photo');
+    const region = options();
+    expect(within(region).getAllByRole('radiogroup', { name: /Handle/ })).toHaveLength(1);
+    expect(within(region).queryByRole('list', { name: 'Handle presets' })).toBeNull();
+    expect(within(region).queryByRole('textbox', { name: 'Handle, hex code' })).toBeNull();
+    const parts = within(region).getByRole('group', { name: 'Product colours' });
+    expect(within(parts).getByRole('list', { name: 'Mug body presets' })).toBeInTheDocument();
+    expect(within(parts).getByRole('list', { name: 'Inside & rim presets' })).toBeInTheDocument();
+    expect(parts).toHaveAccessibleDescription(/The product photo doesn’t change with these colours..*3D preview. Handle: chosen with Handle Colour above./);
+
+    expect(price()).toHaveTextContent('SKU MUG-CLASSIC-PHOTO-HANDLE-WHITE');
+    await user.click(within(region).getByRole('radio', { name: /^Black/ }));
+    expect(config(store).options[group(product, 'Handle Colour').id]).toBe(value(product, 'Handle Colour', 'Black'));
+    expect(price()).toHaveTextContent('SKU MUG-CLASSIC-PHOTO-HANDLE-BLACK');
+    expect(price()).toHaveTextContent('₹369');
+  });
+
+  it('a chosen part colour is marked and named at once: preset ring and tick, "Mug body: Navy"', async () => {
+    const { store, user } = renderPanel('mug-classic-photo');
+    const parts = within(options()).getByRole('group', { name: 'Product colours' });
+    const names = () => within(parts).getAllByTestId('colour-value-name').map((n) => n.textContent);
+    expect(names()).toEqual(['Original', 'Original']);
+    const navy = within(within(parts).getByRole('list', { name: 'Mug body presets' })).getByRole('button', { name: 'Navy' });
+    await user.click(navy);
+    expect(navy).toHaveAttribute('aria-pressed', 'true');
+    expect(names()).toEqual(['Navy', 'Original']);
+    expect(within(parts).getByRole('textbox', { name: 'Mug body, hex code' })).toHaveValue('#172554');
+    expect(config(store).studio['part-colour:body']).toEqual({ type: 'colour', valueId: 'navy', hex: '#172554' });
+    await user.click(within(within(parts).getByRole('list', { name: 'Mug body presets' })).getByRole('button', { name: 'Original' }));
+    expect(names()).toEqual(['Original', 'Original']);
+  });
+
+  it('in the Studio panel the handle is shown read-only with the Handle Colour chosen on the page', async () => {
+    const { product, session } = sessionFor('mug-classic-photo');
+    session.store.getState().actions.setProductOption(group(product, 'Handle Colour').id, value(product, 'Handle Colour', 'Black'));
+    const { ProductOptions } = await import('./product-options');
+    render(
+      <TooltipProvider>
+        <ProductOptions product={product} workflow={session.workflow!} store={session.store} issues={[]} mode="studio" />
+      </TooltipProvider>,
+    );
+    const parts = screen.getByRole('group', { name: 'Product colours' });
+    expect(within(parts).queryByRole('list', { name: 'Handle presets' })).toBeNull();
+    expect(parts.querySelector('[data-fixed-part="handle"]')).toHaveTextContent('Handle: BlackChosen with Handle Colour on the product page, where it sets the price.');
+    expect(parts).toHaveAccessibleDescription(/See them on the mug in Preview, under 3D./);
+  });
+});

@@ -15,12 +15,23 @@ export interface StudioOptionFieldProps {
   /** The configuration's Studio choices. */
   choices: Record<string, StudioChoice>;
   onChoose(key: string, choice: StudioChoice | null): void;
+  /** Shown with the option (defaults to the option's own hint). */
+  hint?: string;
+  /** Part colours: parts chosen elsewhere (a catalogue option), shown read-only with their value. */
+  fixedParts?: readonly FixedPart[];
+}
+
+export interface FixedPart {
+  id: string;
+  label: string;
+  value: string;
+  note: string;
 }
 
 const knownValues = (option: StudioOptionDefinition): readonly StudioChoiceValue[] => (option.values.status === 'known' ? option.values.values : []);
 
-export function StudioOptionField({ option, choices, onChoose }: StudioOptionFieldProps) {
-  if (option.type === 'colour') return <ColourOption option={option} choices={choices} onChoose={onChoose} />;
+export function StudioOptionField({ option, choices, onChoose, hint, fixedParts }: StudioOptionFieldProps) {
+  if (option.type === 'colour') return <ColourOption option={option} choices={choices} onChoose={onChoose} hint={hint ?? option.hint} fixedParts={fixedParts} />;
   if (option.type === 'dimensions') return <DimensionsOption option={option} choices={choices} onChoose={onChoose} />;
   return <ChoiceOption option={option} choices={choices} onChoose={onChoose} />;
 }
@@ -51,7 +62,7 @@ function ChoiceOption({ option, choices, onChoose }: StudioOptionFieldProps) {
   );
 }
 
-function ColourOption({ option, choices, onChoose }: StudioOptionFieldProps) {
+function ColourOption({ option, choices, onChoose, hint, fixedParts = [] }: StudioOptionFieldProps) {
   if (option.parts === 'per-product') {
     return <Unavailable label={option.label} note="The parts that can be recoloured differ by product and are chosen in the Design Studio later." />;
   }
@@ -73,6 +84,7 @@ function ColourOption({ option, choices, onChoose }: StudioOptionFieldProps) {
         key={key}
         label={label}
         noneLabel="Original"
+        showValueName={Boolean(option.parts)}
         value={chosen?.type === 'colour' ? chosen.hex : null}
         presets={presets}
         // The native picker reports every move while it's open; only the final colour is a choice.
@@ -86,9 +98,22 @@ function ColourOption({ option, choices, onChoose }: StudioOptionFieldProps) {
   if (!option.parts) return field(option.id, option.label);
   const parts: readonly SurfaceDefinition[] = option.parts;
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex flex-col gap-3" aria-describedby={hint ? `${option.id}-hint` : undefined}>
       <legend className="mb-1 text-body-sm font-semibold text-fg">{option.label}</legend>
+      {hint && (
+        <p id={`${option.id}-hint`} className="-mt-2 text-caption text-fg-muted" data-option-hint>
+          {hint}
+        </p>
+      )}
       {parts.map((part) => field(`${option.id}:${part.id}`, part.label))}
+      {fixedParts.map((part) => (
+        <div key={part.id} className="flex flex-col gap-0.5" data-fixed-part={part.id}>
+          <span className="text-caption text-fg-muted">
+            {part.label}: <span className="font-medium text-fg">{part.value}</span>
+          </span>
+          <span className="text-caption text-fg-muted">{part.note}</span>
+        </div>
+      ))}
     </fieldset>
   );
 }

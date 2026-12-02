@@ -204,8 +204,9 @@ const STUDIO_PARTS = { body: 'part-colour:body', handle: 'part-colour:handle', i
  *
  * 1. the product's own blank (white, or black for Custom Mugs Black);
  * 2. its catalogue option where the option names a part (Handle Colour, Finish), as selected;
- * 3. a Studio part colour (Mug body, Handle, Inside & rim) the customer chose, which the Studio
- *    saves "as the colour to produce" — so it wins over the catalogue option for the picture.
+ * 3. a Studio part colour (Mug body, Inside & rim; Handle where no catalogue option sets it) the
+ *    customer chose, which the Studio saves "as the colour to produce". A part a catalogue option
+ *    sets keeps that option's colour: it's what the SKU orders, and the only control offered.
  *
  * Options that can't map safely (none among the supported products today) leave the part as is.
  */
@@ -230,6 +231,9 @@ export function mugMaterials(product: Pick<Product, 'slug' | 'optionGroups' | 'v
   }
 
   for (const part of ['body', 'handle', 'interior'] as const) {
+    // A part the catalogue option sets (Handle Colour: its own SKU) is chosen there only; a Studio
+    // colour saved for it before that rule doesn't override what's ordered.
+    if (out.sources[part] === 'catalogue-option') continue;
     const choice = configuration.studio[STUDIO_PARTS[part]];
     if (choice?.type === 'colour' && /^#[0-9a-f]{6}$/i.test(choice.hex)) {
       out[part] = choice.hex.toLowerCase();
