@@ -1,12 +1,13 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { Spinner } from '@/design-system';
 import type { Preview3DAppearance } from './product-3d';
-import { bottle3DRenderer, mug3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
+import { bottle3DRenderer, mug3DRenderer, umbrella3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
 import type { SurfaceDesign } from '../schema/types';
 
 /**
- * The 3D preview in Preview and Review (Phase 4 M7 mug, Drinkware V1 bottle). Only this small
- * wrapper is in the Studio's bundle (each model's drawing is a lazy chunk, see renderer-3d.ts).
+ * The 3D preview in Preview and Review (Phase 4 M7 mug, Drinkware V1 bottle, Umbrella
+ * Reference V1). Only this small wrapper is in the Studio's bundle (each model's drawing is a lazy
+ * chunk, see renderer-3d.ts).
  * Anything that goes wrong — the model or a texture fails, the drawing throws, WebGL is lost —
  * calls `onFallback`, and the Preview goes back to 2D: the design, its approval and the cart never
  * depend on 3D.
@@ -26,8 +27,11 @@ export function Preview3DSlot({ appearance, onFallback, ...rest }: Preview3DSlot
   if (appearance.kind === 'mug') {
     const { Preview } = mug3DRenderer();
     drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
-  } else {
+  } else if (appearance.kind === 'bottle') {
     const { Preview } = bottle3DRenderer();
+    drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
+  } else {
+    const { Preview } = umbrella3DRenderer();
     drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
   }
   return (

@@ -53,6 +53,8 @@ export interface Preview3DShellProps {
   artwork: ReactNode;
   rig: { current: RigApi | null };
   fov: number;
+  /** The camera's far plane (m); the default suits a mug or a bottle. */
+  far?: number;
   initialPosition: [number, number, number];
   views?: readonly ExtraView[];
   onError(error: unknown): void;
@@ -60,7 +62,7 @@ export interface Preview3DShellProps {
   children: ReactNode;
 }
 
-export function Preview3DShell({ testId, data, ariaLabel, artwork, rig, fov, initialPosition, views = [], onError, children }: Preview3DShellProps) {
+export function Preview3DShell({ testId, data, ariaLabel, artwork, rig, fov, far = 5, initialPosition, views = [], onError, children }: Preview3DShellProps) {
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const api = rig.current;
     if (!api) return;
@@ -100,7 +102,7 @@ export function Preview3DShell({ testId, data, ariaLabel, artwork, rig, fov, ini
         <Canvas
           frameloop="demand"
           dpr={[1, 2]}
-          camera={{ fov, near: 0.01, far: 5, position: initialPosition }}
+          camera={{ fov, near: 0.01, far, position: initialPosition }}
           gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
           onCreated={({ gl }) => {
             gl.toneMapping = NeutralToneMapping;

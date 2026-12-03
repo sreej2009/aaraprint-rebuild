@@ -1,13 +1,15 @@
 import { lazy, type ComponentType } from 'react';
 import type { BottleMaterials } from './bottle-model';
 import type { MugMaterials } from './mug-model';
+import type { UmbrellaMaterials } from './umbrella-model';
 import type { SurfaceDesign } from '../schema/types';
 
 /**
- * Where the 3D preview's drawings come from (Phase 4 M7 mug, Drinkware V1 bottle). Each model's
- * drawing is its own lazy chunk: three.js, React Three Fiber and the model load the first time 3D
- * is chosen for that product, never with the page. jsdom has no WebGL, so tests swap in stand-ins
- * with `setMug3DRendererForTests` / `setBottle3DRendererForTests`.
+ * Where the 3D preview's drawings come from (Phase 4 M7 mug, Drinkware V1 bottle, Umbrella
+ * Reference V1). Each model's drawing is its own lazy chunk: three.js, React Three Fiber and the
+ * model load the first time 3D is chosen for that product, never with the page. jsdom has no WebGL, so tests swap in stand-ins
+ * with `setMug3DRendererForTests` / `setBottle3DRendererForTests` /
+ * `setUmbrella3DRendererForTests`.
  */
 
 interface Preview3DCommonProps {
@@ -32,6 +34,10 @@ export interface Bottle3DPreviewProps extends Preview3DCommonProps {
   materials: BottleMaterials;
 }
 
+export interface Umbrella3DPreviewProps extends Preview3DCommonProps {
+  materials: UmbrellaMaterials;
+}
+
 export type Mug3DFallbackReason = 'no-webgl' | 'failed';
 
 export const MUG_3D_NO_WEBGL = 'The 3D preview isn’t available on this device, so you’re seeing the 2D preview.';
@@ -39,8 +45,10 @@ export const MUG_3D_FAILED = 'The 3D preview couldn’t be loaded, so you’re s
 
 const browserMug: ComponentType<Mug3DPreviewProps> = lazy(() => import('./mug-3d-preview'));
 const browserBottle: ComponentType<Bottle3DPreviewProps> = lazy(() => import('./bottle-3d-preview'));
+const browserUmbrella: ComponentType<Umbrella3DPreviewProps> = lazy(() => import('./umbrella-3d-preview'));
 let mugOverride: ComponentType<Mug3DPreviewProps> | null = null;
 let bottleOverride: ComponentType<Bottle3DPreviewProps> | null = null;
+let umbrellaOverride: ComponentType<Umbrella3DPreviewProps> | null = null;
 
 export function mug3DRenderer(): { Preview: ComponentType<Mug3DPreviewProps> } {
   return { Preview: mugOverride ?? browserMug };
@@ -50,10 +58,18 @@ export function bottle3DRenderer(): { Preview: ComponentType<Bottle3DPreviewProp
   return { Preview: bottleOverride ?? browserBottle };
 }
 
+export function umbrella3DRenderer(): { Preview: ComponentType<Umbrella3DPreviewProps> } {
+  return { Preview: umbrellaOverride ?? browserUmbrella };
+}
+
 export function setMug3DRendererForTests(next: ComponentType<Mug3DPreviewProps> | null): void {
   mugOverride = next;
 }
 
 export function setBottle3DRendererForTests(next: ComponentType<Bottle3DPreviewProps> | null): void {
   bottleOverride = next;
+}
+
+export function setUmbrella3DRendererForTests(next: ComponentType<Umbrella3DPreviewProps> | null): void {
+  umbrellaOverride = next;
 }

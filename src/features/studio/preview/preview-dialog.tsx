@@ -487,7 +487,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       <DialogPrimitive.Description id="studio-preview-description" className="sr-only">
         {review ? `${review.description} ` : ''}
         {threeD
-          ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” could look on a ${model3d?.noun ?? 'product'}, in 3D. ${model3d?.referenceLabel ?? ''} Colours and the print area are approximate. Escape closes the preview.`
+          ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” could look on ${/^[aeiou]/i.test(model3d?.noun ?? 'product') ? 'an' : 'a'} ${model3d?.noun ?? 'product'}, in 3D. ${model3d?.referenceLabel ?? ''} Colours and the print area are approximate. Escape closes the preview.`
           : printing
           ? `Print check of ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}”: the whole print area (${formatSize(size.width, size.height)} trim${print.bleedPx > 0 ? ' plus bleed' : ''}) with the trim, bleed and safe zone drawn, and anything worth checking outlined. Escape closes the review.`
           : onProduct

@@ -11,7 +11,16 @@ import type { StudioProfile } from '../profile/types';
 import { StudioApp } from '../shell/studio-app';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
 import { bottleNotModelledMessage } from './product-3d';
-import { MUG_3D_FAILED, MUG_3D_NO_WEBGL, setBottle3DRendererForTests, setMug3DRendererForTests, type Bottle3DPreviewProps, type Mug3DPreviewProps } from './renderer-3d';
+import {
+  MUG_3D_FAILED,
+  MUG_3D_NO_WEBGL,
+  setBottle3DRendererForTests,
+  setMug3DRendererForTests,
+  setUmbrella3DRendererForTests,
+  type Bottle3DPreviewProps,
+  type Mug3DPreviewProps,
+  type Umbrella3DPreviewProps,
+} from './renderer-3d';
 import { setWebglAvailableForTests } from './support';
 
 /**
@@ -65,6 +74,22 @@ function StubBottle(props: Bottle3DPreviewProps) {
   );
 }
 
+const drawnUmbrellas: Umbrella3DPreviewProps[] = [];
+function StubUmbrella(props: Umbrella3DPreviewProps) {
+  if (failing.on) throw new Error('WebGL went away');
+  drawnUmbrellas.push(props);
+  return (
+    <div
+      data-testid="umbrella-3d-stub"
+      data-side={props.sideId}
+      data-sides={props.surfaces.map((s) => `${s.id}:${s.elements.length}`).join(' ')}
+      data-canopy={props.materials.canopy ?? 'model'}
+      data-colour={props.materials.colourLabel ?? ''}
+      data-model={props.materials.modelId}
+    />
+  );
+}
+
 const realMatchMedia = window.matchMedia;
 function setWidth(width: number) {
   window.matchMedia = ((query: string) => ({
@@ -79,9 +104,11 @@ beforeEach(() => {
   failing.on = false;
   drawn.length = 0;
   drawnBottles.length = 0;
+  drawnUmbrellas.length = 0;
   setPreviewRendererForTests(stub2d);
   setMug3DRendererForTests(Stub3D);
   setBottle3DRendererForTests(StubBottle);
+  setUmbrella3DRendererForTests(StubUmbrella);
   setWebglAvailableForTests(true);
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
   // jsdom loads no images: the mug photo (2D on the product) resolves at once.
@@ -92,6 +119,7 @@ afterEach(() => {
   setPreviewRendererForTests(null);
   setMug3DRendererForTests(null);
   setBottle3DRendererForTests(null);
+  setUmbrella3DRendererForTests(null);
   setWebglAvailableForTests(null);
   setGraphicsLibraryForTests(null);
   setImageLoaderForTests(null);
@@ -369,5 +397,100 @@ describe('the aluminium bottle (Drinkware V1)', () => {
     await user.click(choose('3D'));
     expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
     expect(within(dialog()).queryByTestId('bottle-3d-stub')).not.toBeInTheDocument();
+  });
+});
+
+describe('the single-fold umbrella (Umbrella Reference V1)', () => {
+  const SLUG = 'umbrella-single-fold';
+  const umbrellaProduct = readProduct(SLUG);
+  const variantIn = (colour: string) => {
+    const value = umbrellaProduct.optionGroups.find((g) => g.name === 'Canopy Colour')!.values.find((v) => v.label === colour)!;
+    const quantity = umbrellaProduct.optionGroups.find((g) => g.name === 'Quantity')!.values[0]!;
+    return umbrellaProduct.variants.find((v) => v.optionValueIds.includes(value.id) && v.optionValueIds.includes(quantity.id))!;
+  };
+
+  it('offers 2D | 3D, starts on 2D and draws nothing 3D until chosen', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog()).queryByTestId('umbrella-3d-stub')).not.toBeInTheDocument();
+    expect(drawnUmbrellas).toHaveLength(0);
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+  });
+
+  it('draws both sides on the umbrella, faces the side chosen, says it is a reference, and goes back to the same 2D preview', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    const before = within(dialog()).getByTestId('preview-area').getAttribute('aria-label');
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('umbrella-3d-stub');
+    // The umbrella's own drawing, never the mug's or a bottle's.
+    expect(drawn).toHaveLength(0);
+    expect(drawnBottles).toHaveLength(0);
+    expect(stub).toHaveAttribute('data-side', 'front');
+    expect(stub.dataset.sides).toMatch(/^front:\d+ back:\d+$/);
+    expect(stub).toHaveAttribute('data-model', 'umbrella-single-fold-reference-v1');
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', '3d');
+    expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toMatch(/^Front side on the 3D umbrella: /);
+    expect(dialog()).toHaveAccessibleDescription(/could look on an umbrella, in 3D\. Reference V1 — supplier dimensions\/template pending\./);
+    expect(within(dialog()).getByText(/· 3D preview on a reference single-fold umbrella · Reference V1 — supplier dimensions\/template pending\. Colours and print area approximate\./)).toBeInTheDocument();
+
+    const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+    for (const side of ['Back', 'Front', 'Back'] as const) {
+      await user.click(within(sides).getByRole('radio', { name: new RegExp(`^${side}`) }));
+      expect(within(dialog()).getByTestId('umbrella-3d-stub')).toHaveAttribute('data-side', side.toLowerCase());
+    }
+
+    await user.click(choose('2D'));
+    expect(within(dialog()).queryByTestId('umbrella-3d-stub')).not.toBeInTheDocument();
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+    await user.click(within(sides).getByRole('radio', { name: /^Front/ }));
+    expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toBe(before);
+  });
+
+  it('colours the canopy with the design’s Canopy Colour (the catalogue variant, then Product options)', async () => {
+    const user = renderStudio(SLUG, { variantId: variantIn('Navy').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('umbrella-3d-stub')).toHaveAttribute('data-canopy', '#243052');
+    expect(within(dialog()).getByTestId('umbrella-3d-stub')).toHaveAttribute('data-colour', 'Navy');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Preview' })).not.toBeInTheDocument());
+
+    const rail = screen.getByRole('navigation', { name: 'Design tools' });
+    if (!screen.queryByRole('complementary', { name: 'Product options' })) await user.click(within(rail).getByRole('button', { name: 'Product options' }));
+    const canopy = await screen.findByRole('radiogroup', { name: /^Canopy Colour/ });
+    await user.click(within(canopy).getByRole('radio', { name: /^Green/ }));
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('umbrella-3d-stub')).toHaveAttribute('data-canopy', '#1f6a3d');
+    expect(within(dialog()).getByTestId('umbrella-3d-stub')).toHaveAttribute('data-colour', 'Green');
+  });
+
+  it('is not offered for other umbrellas or rainwear', async () => {
+    for (const slug of ['umbrella-golf', 'umbrella-single-fold-bulk', 'rainwear-waterproof-jacket-standard']) {
+      const user = renderStudio(slug);
+      await openPreview(user);
+      expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      document.body.innerHTML = '';
+    }
+    expect(drawnUmbrellas).toHaveLength(0);
+  });
+
+  it('falls back to 2D when the drawing fails, and without WebGL', async () => {
+    failing.on = true;
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
+    expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED);
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+    failing.on = false;
+    setWebglAvailableForTests(false);
+    await user.click(choose('3D'));
+    expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
+    expect(within(dialog()).queryByTestId('umbrella-3d-stub')).not.toBeInTheDocument();
   });
 });

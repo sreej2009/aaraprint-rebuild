@@ -232,6 +232,9 @@ No artwork, logo or branding is baked into the model.
   until the supplier confirms they share it.
 - **Not integrated.** There is no web preview, Studio or catalogue use yet. That is a separate
   milestone, after supplier data or an explicit decision.
+- **Update (integration milestone):** the owner then approved the model, and it is now the 3D
+  preview of `umbrella-single-fold` in the Studio's Preview. See §10 Integration. The model, its
+  status and the findings above are unchanged.
 
 ## 9. Supplier information still required
 
@@ -254,3 +257,143 @@ No artwork, logo or branding is baked into the model.
   `.blend` and manifest regenerate.
 - **For the print (5–9):** this becomes a print mapping file, without remodelling. Each panel already
   has proportional UVs and a full-canopy atlas.
+
+## 10. Integration
+
+> **Reference V1 — supplier dimensions/template pending.** The integration changes nothing about
+> that: the 3D umbrella is a preview aid, not a production model or a print template.
+
+**What was integrated:** the existing GLB, unchanged, as the optional 3D preview of
+`umbrella-single-fold` in Preview. The Blender model, `.blend`, GLB, manifest and geometry were not
+modified or regenerated. Nothing changed in the catalogue, launch list, prices, availability, SKUs,
+cart or checkout, Mug V1 or Drinkware V1. The product is still **Coming Soon**.
+
+### React model registration
+
+- **Registered product:** `umbrella-single-fold` only (`UMBRELLA_3D_PRODUCTS` in
+  `src/features/studio/preview-3d/umbrella-model.ts`, read from the manifest's `productId`).
+- **Who is excluded:** `umbrella3DSupport(profile)` also requires the `umbrella` family and the
+  canvas the mapping was made for (1800 × 2400 px). Every other product gets no 2D | 3D choice:
+  - the 14 other umbrellas (golf, two-fold, three-fold, photo, promotional, and the separate
+    `umbrella-single-fold-bulk`);
+  - rainwear;
+  - the canopy tent.
+- **Not catalogue data:** the registration lives in the 3D layer. No product definition was edited.
+- **Registry entry:** `preview3DFor` in `product-3d.ts` returns the umbrella model (kind `umbrella`,
+  noun "umbrella"). The mug and bottle are checked first and are unchanged.
+
+### Shared architecture used
+
+The umbrella uses the same pieces as Mug V1 and Drinkware V1, not a separate engine:
+
+| Piece | File | Umbrella use |
+| --- | --- | --- |
+| Model registry | `product-3d.ts` | A third kind, `umbrella` |
+| Lazy renderer | `renderer-3d.ts` | Its own lazy chunk, `umbrella-3d-preview`, plus a test stand-in setter |
+| Error boundary and Suspense | `preview-3d.tsx` | An `umbrella` branch |
+| 2D \| 3D toggle, notices, fallback | `preview-dialog.tsx` | Unchanged (only the article: "an umbrella") |
+| Shell, orbit, keys, lighting, camera rig, artwork drawing | `scene-kit.tsx` | Reused. One addition: an optional `far` plane (default 5 m, unchanged for mug and bottle; 20 m for the 1.1 m-wide umbrella) |
+| Artwork canvases | `use-artwork-canvases.ts` | Unchanged |
+
+- **Umbrella-specific camera:** FOV 30°, seen from 66° (a little above the canopy edge), fitted to
+  the model's 1140 × 859 mm bounding box. There is no contact shadow: the canopy is the widest part,
+  well above the floor.
+- **Controls:** Turn left/right, Zoom in/out, **3/4 view**, Reset 3D view.
+
+### Artwork mapping: Front → Panel_01, Back → Panel_05
+
+- **Configuration:** `assets/3d/umbrellas/umbrella-single-fold/print-mapping.json`, a data file
+  next to the model, so a supplier template can replace it without touching the model. It is
+  validated on load against the manifest (`parseUmbrellaPrintMapping`).
+- **Front** goes on the **outside of `Panel_01`** (0°, facing +Z). **Back** goes on the
+  **outside of the opposite `Panel_05`** (180°).
+- **Placement:** each side is drawn at the Studio print area's own size, 152.4 × 203.2 mm, so it is
+  never stretched. It is centred on the panel's centre line, with its centre 430 mm from the crown.
+  - That leaves about 51 mm of fabric to each seam and about 124 mm above the hem.
+  - This is a reference choice, not a supplier position.
+- **How it is drawn:**
+  - Through each panel's own UVs (`panel_uv`, TEXCOORD_0). The UV layout is not changed.
+  - At runtime, the outside shells of `Panel_01` and `Panel_05` get a material of their own. Each
+    carries a canvas texture: the canopy colour, with that side's artwork.
+  - The texture covers only the panel's UV island (about 1112 × 1536 px), using the texture's
+    repeat and offset.
+  - The artwork is drawn by the Studio's own `Artwork` renderer, exactly as in the editor and the 2D
+    preview: text, uploaded photos, graphics, shapes and background colour.
+  - Nothing is baked into the GLB.
+- **Where artwork never goes:**
+  - the other six panels;
+  - the inside of the canopy;
+  - frame, ribs, shaft, tips and handle.
+- **Not implemented:** full-canopy wrap, inside printing, bleed, safe zone and seam allowance.
+- **Caching:** each panel texture is repainted only when its own side's artwork or the canopy
+  colour changes, never on every frame or render. Textures and materials are disposed when the 3D
+  view closes.
+- **Front ↔ Back:** the view turns to the chosen side's panel. Each panel keeps its own texture, so
+  switching never moves or mixes artwork.
+
+### Colour
+
+- **Source:** the canopy (outside and inside) takes the design's existing **Canopy Colour**. This is
+  the same colour the 2D product photo is tinted with:
+  1. the design's own choice;
+  2. otherwise, the default variant's colour (Black).
+- **Fallback:** if a product had no colours, the canopy would keep the model's own neutral fabric.
+- **Unchanged parts:** frame, shaft, tips and handle always keep the model's materials.
+- **No new options:** no colour options were added.
+
+### 2D default, lazy loading and fallback
+
+- **2D first:** Preview always opens on 2D. Nothing 3D is requested until 3D is chosen: not
+  three.js, not the umbrella chunk, not the GLB (551,524 bytes, unchanged). The GLB is never
+  preloaded.
+- **On choosing 3D:** only the umbrella's own chunk and model load. A "Loading 3D preview…" state
+  shows meanwhile.
+- **Back to 2D:** choosing 2D shows the same 2D preview, on the same side.
+- **Fallback** goes back to 2D with the shared notice; the design, its approval and the cart never
+  depend on 3D. It covers:
+  - no WebGL;
+  - a GLB that fails to load (404);
+  - an invalid file;
+  - a model without the mapped panels;
+  - a lost WebGL context.
+- **Accessibility:** same as the mug and bottle:
+  - a labelled 2D | 3D radio group;
+  - a focusable 3D view (role `application`) with arrow keys, +/−, Home and Escape, and no focus
+    trap;
+  - buttons for every action;
+  - reduced motion jumps instead of easing.
+
+### Tests
+
+- **Unit** (`umbrella-model.test.ts`, 24 tests):
+  - manifest and mapping validation and rejections;
+  - the GLB read-only (size, materials, no textures, panels at +Z/−Z, UV orientation);
+  - product isolation across every umbrella profile, rainwear and the tent;
+  - texture layout maths;
+  - colour resolution.
+- **Component** (`preview-3d.test.tsx`, umbrella block): 2D default, both sides, side switching,
+  canopy colour from the variant and from Product options, isolation, fallback.
+- **Browser** (`e2e/studio-umbrellapreview.spec.ts`, production build), checked by the WebGL
+  pixels:
+  - Front on Panel_01 and Back on Panel_05;
+  - three Front ↔ Back rounds with no stale artwork;
+  - editing the Front (a graphic) and then the Back (an uploaded photo), each reaching only its own
+    panel;
+  - canopy colour not reaching the artwork or handle;
+  - reload;
+  - no-WebGL, 404 and invalid-GLB fallback;
+  - other umbrellas, rainwear and the tent;
+  - 1440, 1280, 820, 390 and 360 px with axe;
+  - keyboard and reduced motion.
+
+### Reference V1 limitations (unchanged by integration)
+
+- **Model:** generic dimensions (27 in rib, about 1200 mm open), an inferred 8-panel canopy, and an
+  open state only. It is not the supplier's blank.
+- **Front and Back** are a modelling assumption: one exterior panel each. The original Studio's
+  "Inside panel" Back is not modelled.
+- **Placement and size are approximate.** The 152.4 × 203.2 mm area comes from the Studio canvas,
+  not the supplier, and there is no printable-area, bleed or safe-zone data.
+- **The 3D view does not prove printability.** The Studio's 2D print check remains the reference
+  for the print file.
+- **Lighting:** colours under the studio lighting are approximate. The footer says so.

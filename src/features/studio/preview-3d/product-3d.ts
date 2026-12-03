@@ -3,19 +3,21 @@ import type { Product } from '@/lib/catalogue/types';
 import type { StudioProfile } from '../profile/types';
 import { BOTTLE_REFERENCE_LABEL, bottle3DSupport, bottleMaterials, bottleModel, bottleModelledLabels, capacityText, type BottleMaterials } from './bottle-model';
 import { hasMug3D, MUG_REFERENCE_LABEL, mugMaterials, type MugMaterials } from './mug-model';
+import { UMBRELLA_REFERENCE_LABEL, umbrella3DSupport, umbrellaMaterials, type UmbrellaMaterials } from './umbrella-model';
 
 /**
- * The 3D preview's product models (Phase 4 M7 mug, Drinkware V1 bottle) behind one entry point.
+ * The 3D preview's product models (Phase 4 M7 mug, Drinkware V1 bottle, Umbrella Reference
+ * V1 single-fold umbrella) behind one entry point.
  * Preview and Review ask `preview3DFor(profile)` whether a product has a 3D model, and the model
  * what it draws for the design's product configuration. Each model keeps its own geometry,
  * materials, print mapping and camera in its own modules; the 2D | 3D toggle, the lazy loading
  * and the fallback to 2D are shared.
  */
 
-export type Preview3DKind = 'mug' | 'bottle';
+export type Preview3DKind = 'mug' | 'bottle' | 'umbrella';
 
 /** What a model draws for one design: its kind and its part colours / configuration. */
-export type Preview3DAppearance = { kind: 'mug'; materials: MugMaterials } | { kind: 'bottle'; materials: BottleMaterials };
+export type Preview3DAppearance = { kind: 'mug'; materials: MugMaterials } | { kind: 'bottle'; materials: BottleMaterials } | { kind: 'umbrella'; materials: UmbrellaMaterials };
 
 /** `description`, when given, names the exact model drawn (e.g. its capacity) in place of the model's general one. */
 export type Preview3DState = { status: 'ready'; appearance: Preview3DAppearance; description?: string } | { status: 'unavailable'; message: string };
@@ -64,9 +66,26 @@ const BOTTLE: Preview3DModel = {
   },
 };
 
+/** The umbrella's canopy takes the product colour the profile lists, so its model reads the profile. */
+type UmbrellaProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'productView' | 'productColours' | 'mode'>;
+
+function umbrellaModel(profile: UmbrellaProfile): Preview3DModel {
+  return {
+    kind: 'umbrella',
+    noun: 'umbrella',
+    description: '3D preview on a reference single-fold umbrella',
+    referenceLabel: UMBRELLA_REFERENCE_LABEL,
+    state(product, configuration) {
+      const materials = umbrellaMaterials(profile, product, configuration);
+      return materials ? { status: 'ready', appearance: { kind: 'umbrella', materials } } : { status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED };
+    },
+  };
+}
+
 /** The 3D model for a product, or null when it has none (no 2D | 3D toggle is shown). */
-export function preview3DFor(profile: Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides'>): Preview3DModel | null {
+export function preview3DFor(profile: UmbrellaProfile): Preview3DModel | null {
   if (hasMug3D(profile)) return MUG;
   if (bottle3DSupport(profile).supported) return BOTTLE;
+  if (umbrella3DSupport(profile).supported) return umbrellaModel(profile);
   return null;
 }

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "status": "reference-v1",
+  "supplierTemplate": false,
+  "label": "Reference V1 — supplier print template pending.",
+  "note": "Where the Studio's Front and Back artwork is shown on the reference umbrella in the 3D preview. A modelling assumption for the preview only, NOT a production print template: no full-canopy wrap, no inside printing, no supplier panel numbering, bleed, safe zone or seam allowance is assumed. The supplier's template replaces this file; the model does not change (docs/research/UMBRELLA_3D_AUDIT.md §9, UMBRELLA_3D_V1_REPORT.md).",
+  "model": "umbrella-single-fold-reference-v1",
+  "canvas": {
+    "widthPx": 1800,
+    "heightPx": 2400,
+    "dpi": 300,
+    "source": "The Studio print area of umbrella-single-fold (catalogue print config: 1800 x 2400 px at 300 dpi), one per side."
+  },
+  "studioPrintAreaMm": {
+    "width": 152.4,
+    "height": 203.2,
+    "status": "SOURCE-DERIVED: canvas / dpi. Not a supplier measurement."
+  },
+  "layout": "front-back-reference-panels",
+  "uvSet": "panel_uv",
+  "surface": "exterior",
+  "placementNote": "Each side is drawn at the Studio print area's own size (152.4 x 203.2 mm), centred on its panel's centre line, its centre 430 mm from the crown measured along that line. A reference choice that keeps the whole area on one panel with fabric to spare at both seams and above the hem; not a supplier position.",
+  "sides": [
+    {
+      "sideId": "front",
+      "label": "Front",
+      "panel": "Panel_01",
+      "centreAzimuthDeg": 0.0,
+      "widthMm": 152.4,
+      "heightMm": 203.2,
+      "centreFromCrownMm": 430.0
+    },
+    {
+      "sideId": "back",
+      "label": "Back",
+      "panel": "Panel_05",
+      "centreAzimuthDeg": 180.0,
+      "widthMm": 152.4,
+      "heightMm": 203.2,
+      "centreFromCrownMm": 430.0
+    }
+  ]
+}
