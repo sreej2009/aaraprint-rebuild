@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "modelId": "aluminium-bottle-1l",
+  "modelVersion": "1.0.0",
+  "productionStatus": "reference-v1",
+  "supplierCertified": false,
+  "label": "Reference V1 — supplier dimensions/template pending.",
+  "statusNote": "Generic reference 1 L aluminium screw-cap bottle, not Aaraprint's or a supplier's certified blank. Its proportions are derived (80 mm body, the 500 ml reference's neck and screw cap, the wall height solved from the capacity), not measured. Dimensions, the cap and the print surface are V1 references and change when the supplier drawing and print template arrive (docs/research/DRINKWARE_V1_REPORT.md).",
+  "represents": {
+    "lid": "Screw Cap",
+    "capacity": "1L",
+    "note": "Only this lid and capacity are modelled; other Lid Type and Capacity values are not drawn in 3D."
+  },
+  "referenceCapacity": {
+    "nominalMl": 1000,
+    "brimfulMl": 1160.7,
+    "status": "reference (computed from the reference profile with a 0.5 mm wall)"
+  },
+  "nominalDimensionsMm": {
+    "bodyOuterDiameter": 80.0,
+    "straightWallBottom": 6.0,
+    "straightWallTop": 211.0,
+    "straightWallHeight": 205.0,
+    "shoulderTop": 252.0,
+    "neckOuterDiameter": 31.0,
+    "beadDiameter": 34.4,
+    "capDiameter": 38.0,
+    "capBottom": 259.5,
+    "capTop": 280.0,
+    "capHeight": 20.5,
+    "loopWidth": 28.2,
+    "loopTop": 299.6,
+    "baseFilletRadius": 6.0,
+    "overallDiameter": 80.0,
+    "overallDepth": 80.0,
+    "overallHeight": 299.6
+  },
+  "source": {
+    "blend": "aluminium-bottle-1l.blend",
+    "buildScript": "build-aluminium-bottle-1l.py",
+    "glb": "aluminium-bottle-1l.glb",
+    "blenderVersion": "5.3.0"
+  },
+  "glb": {
+    "units": "metres",
+    "upAxis": "+Y",
+    "origin": "centre of the base",
+    "frontDirection": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "nodes": {
+      "root": "aluminium-bottle-1l",
+      "body": "bottle_body",
+      "cap": "bottle_cap"
+    }
+  },
+  "printSurface": {
+    "material": "bottle_print",
+    "uvSet": "TEXCOORD_0",
+    "zBottomMm": 6.0,
+    "zTopMm": 211.0,
+    "heightMm": 205.0,
+    "circumferenceMm": 251.327,
+    "uvSeamAzimuthDeg": -90.0,
+    "mapping": "One UV island over the whole straight outer wall: u runs once around the bottle by angle, from the seam azimuth to the viewer's right (0..1); v runs from the bottom (0) to the top (1) of the straight wall (glTF: v = 0 at the top of the image). No artwork is in the model: the web app draws each Studio side onto this surface where print-mapping.json places it.",
+    "facesInSurface": 576
+  },
+  "materialRegions": [
+    {
+      "material": "bottle_body",
+      "role": "body",
+      "node": "bottle_body",
+      "baseColorLinear": [
+        0.9,
+        0.9,
+        0.89
+      ],
+      "roughness": 0.34,
+      "metalness": 0.25,
+      "clearcoat": 0.5,
+      "note": "Coated aluminium outside the print surface: shoulder and base edge"
+    },
+    {
+      "material": "bottle_print",
+      "role": "print-wall",
+      "node": "bottle_body",
+      "baseColorLinear": [
+        0.9,
+        0.9,
+        0.89
+      ],
+      "roughness": 0.34,
+      "metalness": 0.25,
+      "clearcoat": 0.5,
+      "note": "Straight outer wall: the web app lays the Front and Back artwork over the body colour here (print-mapping.json)"
+    },
+    {
+      "material": "bottle_base",
+      "role": "base",
+      "node": "bottle_body",
+      "baseColorLinear": [
+        0.86,
+        0.86,
+        0.85
+      ],
+      "roughness": 0.55,
+      "metalness": 0.25,
+      "clearcoat": 0.0,
+      "note": "Underside"
+    },
+    {
+      "material": "bottle_neck",
+      "role": "neck",
+      "node": "bottle_body",
+      "baseColorLinear": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "roughness": 0.28,
+      "metalness": 1.0,
+      "clearcoat": 0.0,
+      "note": "Bare aluminium neck and bead (not coloured)"
+    },
+    {
+      "material": "bottle_cap",
+      "role": "cap",
+      "node": "bottle_cap",
+      "baseColorLinear": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "clearcoat": 0.15,
+      "note": "Screw cap and carry loop (moulded plastic)"
+    }
+  ],
+  "metrics": {
+    "triangles": 12736,
+    "vertices": 6372,
+    "radialSegments": 96,
+    "glbBytes": 327544,
+    "textures": 0
+  }
+}

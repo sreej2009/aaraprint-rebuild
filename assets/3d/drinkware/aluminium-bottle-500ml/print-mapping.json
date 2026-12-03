@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "reference-v1",
+  "supplierTemplate": false,
+  "label": "Reference V1 — supplier print template pending.",
+  "note": "Where each Studio side is drawn on the reference bottle's print surface, for the 3D preview only. Hand-edited, read at run time: change these numbers (no Blender rebuild) when the supplier print template arrives. This is a preview mapping, not production geometry.",
+  "model": "aluminium-bottle-500ml",
+  "canvas": {
+    "widthPx": 2250,
+    "heightPx": 2100,
+    "dpi": 300,
+    "source": "Existing Studio print config for drinkware-bottle-aluminium (2250 x 2100 px per side, 300 DPI, bleed 0, safe zone 60 px)."
+  },
+  "studioPrintAreaMm": {
+    "width": 190.5,
+    "height": 177.8,
+    "status": "The Studio's print area per side (2250 x 2100 px at 300 DPI). Not confirmed production geometry: 190.5 mm is wider than half the reference bottle's 213.6 mm circumference, so Front and Back cannot both be shown at this size as separate panels. The preview scales each side to the panel size below and keeps its proportions."
+  },
+  "layout": "separate-panels",
+  "layoutNote": "V1 assumption: Front and Back are independent panels on opposite sides of the bottle. They are NOT treated as one continuous wrap. Physical print mapping (wrap or panels, seam, overlap) is pending supplier confirmation.",
+  "minimumSeamGapMm": 4,
+  "sides": [
+    {
+      "sideId": "front",
+      "label": "Front",
+      "centreAzimuthDeg": 0,
+      "widthMm": 96,
+      "heightMm": 89.6,
+      "centreZMm": 74
+    },
+    {
+      "sideId": "back",
+      "label": "Back",
+      "centreAzimuthDeg": 180,
+      "widthMm": 96,
+      "heightMm": 89.6,
+      "centreZMm": 74
+    }
+  ]
+}

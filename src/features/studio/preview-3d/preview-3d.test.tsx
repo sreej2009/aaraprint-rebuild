@@ -10,7 +10,8 @@ import { setPreviewRendererForTests, type PreviewCanvasProps, type PreviewThumbn
 import type { StudioProfile } from '../profile/types';
 import { StudioApp } from '../shell/studio-app';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
-import { MUG_3D_FAILED, MUG_3D_NO_WEBGL, setMug3DRendererForTests, type Mug3DPreviewProps } from './renderer-3d';
+import { bottleNotModelledMessage } from './product-3d';
+import { MUG_3D_FAILED, MUG_3D_NO_WEBGL, setBottle3DRendererForTests, setMug3DRendererForTests, type Bottle3DPreviewProps, type Mug3DPreviewProps } from './renderer-3d';
 import { setWebglAvailableForTests } from './support';
 
 /**
@@ -47,6 +48,23 @@ function Stub3D(props: Mug3DPreviewProps) {
   );
 }
 
+const drawnBottles: Bottle3DPreviewProps[] = [];
+function StubBottle(props: Bottle3DPreviewProps) {
+  if (failing.on) throw new Error('WebGL went away');
+  drawnBottles.push(props);
+  return (
+    <div
+      data-testid="bottle-3d-stub"
+      data-side={props.sideId}
+      data-sides={props.surfaces.map((s) => `${s.id}:${s.elements.length}`).join(' ')}
+      data-body={props.materials.body}
+      data-cap={props.materials.cap}
+      data-selections={props.materials.selections.map((s) => s.label).join(' ')}
+      data-model={props.materials.modelId ?? ''}
+    />
+  );
+}
+
 const realMatchMedia = window.matchMedia;
 function setWidth(width: number) {
   window.matchMedia = ((query: string) => ({
@@ -60,8 +78,10 @@ function setWidth(width: number) {
 beforeEach(() => {
   failing.on = false;
   drawn.length = 0;
+  drawnBottles.length = 0;
   setPreviewRendererForTests(stub2d);
   setMug3DRendererForTests(Stub3D);
+  setBottle3DRendererForTests(StubBottle);
   setWebglAvailableForTests(true);
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
   // jsdom loads no images: the mug photo (2D on the product) resolves at once.
@@ -71,12 +91,13 @@ afterEach(() => {
   window.matchMedia = realMatchMedia;
   setPreviewRendererForTests(null);
   setMug3DRendererForTests(null);
+  setBottle3DRendererForTests(null);
   setWebglAvailableForTests(null);
   setGraphicsLibraryForTests(null);
   setImageLoaderForTests(null);
 });
 
-function renderStudio(slug: string, { sample = true, width = 1440 }: { sample?: boolean; width?: number } = {}) {
+function renderStudio(slug: string, { sample = true, width = 1440, variantId = null }: { sample?: boolean; width?: number; variantId?: string | null } = {}) {
   setWidth(width);
   const product: Product = readProduct(slug);
   const profile: StudioProfile = readProfile(slug);
@@ -86,7 +107,7 @@ function renderStudio(slug: string, { sample = true, width = 1440 }: { sample?: 
         path: '/products/:slug/design',
         element: (
           <TooltipProvider>
-            <StudioApp product={product} profile={profile} variantId={null} initialSurface={null} initialTool={null} sample={sample} />
+            <StudioApp product={product} profile={profile} variantId={variantId} initialSurface={null} initialTool={null} sample={sample} />
           </TooltipProvider>
         ),
       },
@@ -215,5 +236,138 @@ describe('fallback', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await openPreview(user);
     expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('the aluminium bottle (Drinkware V1)', () => {
+  const SLUG = 'drinkware-bottle-aluminium';
+  const bottleProduct = readProduct(SLUG);
+  const variant = (lid: string, capacity: string) =>
+    bottleProduct.variants.find((v) =>
+      bottleProduct.optionGroups.every((g) => {
+        const wanted = g.name === 'Lid Type' ? lid : capacity;
+        return g.values.some((value) => value.label === wanted && v.optionValueIds.includes(value.id));
+      }),
+    )!;
+
+  it('offers 2D | 3D, starts on 2D and draws nothing 3D until chosen', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog()).queryByTestId('bottle-3d-stub')).not.toBeInTheDocument();
+    expect(drawnBottles).toHaveLength(0);
+    expect(drawn).toHaveLength(0);
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+  });
+
+  it('draws both sides on the bottle, faces the side chosen, says it is a reference, and goes back to the same 2D preview', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    const before = within(dialog()).getByTestId('preview-area').getAttribute('aria-label');
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('bottle-3d-stub');
+    // The bottle's own drawing, never the mug's.
+    expect(within(dialog()).queryByTestId('mug-3d-stub')).not.toBeInTheDocument();
+    expect(drawn).toHaveLength(0);
+    expect(stub).toHaveAttribute('data-side', 'front');
+    expect(stub.dataset.sides).toMatch(/^front:\d+ back:\d+$/);
+    expect(stub).toHaveAttribute('data-selections', '500ml Screw Cap');
+    expect(stub).toHaveAttribute('data-model', 'aluminium-bottle-500ml');
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', '3d');
+    expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toMatch(/^Front side on the 3D bottle: /);
+    expect(dialog()).toHaveAccessibleDescription(/could look on a bottle, in 3D\. Reference V1 — supplier dimensions\/template pending\./);
+    expect(within(dialog()).getByText(/· 3D preview on a reference 500 ml aluminium bottle · Reference V1 — supplier dimensions\/template pending\. Colours and print area approximate\./)).toBeInTheDocument();
+
+    const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+    await user.click(within(sides).getByRole('radio', { name: /^Back/ }));
+    expect(within(dialog()).getByTestId('bottle-3d-stub')).toHaveAttribute('data-side', 'back');
+
+    await user.click(choose('2D'));
+    expect(within(dialog()).queryByTestId('bottle-3d-stub')).not.toBeInTheDocument();
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+    await user.click(within(sides).getByRole('radio', { name: /^Front/ }));
+    expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toBe(before);
+  });
+
+  it('shows the body and cap colours chosen in Product options (Studio part colours)', async () => {
+    const user = renderStudio(SLUG);
+    // Drinkware opens on Product options (registry); otherwise open it from the rail.
+    await screen.findByRole('region', { name: /^Design canvas: / });
+    if (!screen.queryByTestId('studio-product-facts')) await user.click(within(screen.getByRole('navigation', { name: 'Design tools' })).getByRole('button', { name: 'Product options' }));
+    const body = await screen.findByRole('textbox', { name: 'Bottle body colour, hex code' });
+    await user.clear(body);
+    await user.type(body, '#1E3A8A{Enter}');
+    const cap = screen.getByRole('textbox', { name: 'Cap / lid colour, hex code' });
+    await user.clear(cap);
+    await user.type(cap, '#DC2626{Enter}');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('bottle-3d-stub');
+    expect(stub).toHaveAttribute('data-body', '#1e3a8a');
+    expect(stub).toHaveAttribute('data-cap', '#dc2626');
+  });
+
+  it('draws the 1 L bottle for 1 L: its own model, its own footer, the same sides and colours', async () => {
+    const user = renderStudio(SLUG, { variantId: variant('Screw Cap', '1L').id });
+    await screen.findByRole('region', { name: /^Design canvas: / });
+    if (!screen.queryByTestId('studio-product-facts')) await user.click(within(screen.getByRole('navigation', { name: 'Design tools' })).getByRole('button', { name: 'Product options' }));
+    const body = await screen.findByRole('textbox', { name: 'Bottle body colour, hex code' });
+    await user.clear(body);
+    await user.type(body, '#14532D{Enter}');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('bottle-3d-stub');
+    expect(stub).toHaveAttribute('data-model', 'aluminium-bottle-1l');
+    expect(stub).toHaveAttribute('data-selections', '1L Screw Cap');
+    expect(stub).toHaveAttribute('data-body', '#14532d');
+    expect(stub.dataset.sides).toMatch(/^front:\d+ back:\d+$/);
+    expect(within(dialog()).getByText(/· 3D preview on a reference 1 L aluminium bottle · Reference V1 — supplier dimensions\/template pending\. Colours and print area approximate\./)).toBeInTheDocument();
+    // Only the 1 L model was ever asked for.
+    expect(drawnBottles.map((p) => p.materials.modelId)).toEqual(drawnBottles.map(() => 'aluminium-bottle-1l'));
+  });
+
+  it('stays on 2D, and says why, for a lid or capacity no reference model is', async () => {
+    for (const [lid, capacity] of [
+      ['Flip Cap', '500ml'],
+      ['Sipper Cap', '1L'],
+      ['Screw Cap', '750ml'],
+    ] as const) {
+      const user = renderStudio(SLUG, { variantId: variant(lid, capacity).id });
+      await openPreview(user);
+      await user.click(choose('3D'));
+      expect(choose('2D'), `${lid} ${capacity}`).toHaveAttribute('aria-checked', 'true');
+      expect(within(dialog()).queryByTestId('bottle-3d-stub')).not.toBeInTheDocument();
+      expect(within(dialog()).getByRole('status')).toHaveTextContent(
+        bottleNotModelledMessage([
+          ['500ml', 'Screw Cap'],
+          ['1L', 'Screw Cap'],
+        ]),
+      );
+      expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      document.body.innerHTML = '';
+    }
+    expect(drawnBottles).toHaveLength(0);
+  });
+
+  it('is not offered for other drinkware', async () => {
+    const user = renderStudio('drinkware-bottle-gym');
+    await openPreview(user);
+    expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' })).not.toBeInTheDocument();
+  });
+
+  it('falls back to 2D when the drawing fails, and without WebGL', async () => {
+    failing.on = true;
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
+    expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED);
+    failing.on = false;
+    setWebglAvailableForTests(false);
+    await user.click(choose('3D'));
+    expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
+    expect(within(dialog()).queryByTestId('bottle-3d-stub')).not.toBeInTheDocument();
   });
 });

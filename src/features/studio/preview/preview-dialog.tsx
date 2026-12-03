@@ -23,8 +23,8 @@ import { READINESS_LABELS } from '../preflight/print-status';
 import { usePrintReportFor } from '../preflight/use-print-report';
 import { canPan, panBy, percentOf, PREVIEW_PRESETS, previewFit, previewLimits, printSpace, stepPreviewPercent, viewportFor, zoomToPercent, type PreviewZoom } from './preview-view';
 import { usePreviewReady } from './readiness';
-import { hasMug3D, mugMaterials, MUG_REFERENCE_LABEL } from '../preview-3d/mug-model';
-import { Mug3DPreviewSlot } from '../preview-3d/preview-3d';
+import { preview3DFor } from '../preview-3d/product-3d';
+import { Preview3DSlot } from '../preview-3d/preview-3d';
 import { MUG_3D_FAILED, MUG_3D_NO_WEBGL } from '../preview-3d/renderer-3d';
 import { usePrefersReducedMotion, webglAvailable } from '../preview-3d/support';
 import { previewRenderer } from './renderer';
@@ -187,16 +187,24 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   // Review's print check view (M6): the whole print area, with its guides.
   const printing = Boolean(review && checks && printView);
   const reviewView: ReviewView = printing ? 'print' : 'preview';
-  // The 3D mug (Phase 4 M7): offered for supported mugs, never in the print check view. It reads
-  // the same design and product choices as the 2D preview and changes nothing.
+  // The 3D product (Phase 4 M7 mug, Drinkware V1 bottle): offered for products with a 3D model,
+  // never in the print check view. It reads the same design and product choices as the 2D preview
+  // and changes nothing. A configuration the model can't draw stays 2D and says why.
   const { product: catalogueProduct } = useStudioSession();
-  const offered3d = hasMug3D(profile) && Boolean(onDimension);
-  const threeD = offered3d && dimension === '3d' && !printing;
-  const mugColours = useMemo(() => (offered3d ? mugMaterials(catalogueProduct, document.product.configuration) : null), [offered3d, catalogueProduct, document.product.configuration]);
+  const model3d = useMemo(() => (onDimension ? preview3DFor(profile) : null), [onDimension, profile]);
+  const offered3d = model3d !== null;
+  const state3d = useMemo(() => model3d?.state(catalogueProduct, document.product.configuration) ?? null, [model3d, catalogueProduct, document.product.configuration]);
+  const appearance3d = state3d?.status === 'ready' ? state3d.appearance : null;
+  const threeD = offered3d && dimension === '3d' && !printing && appearance3d !== null;
   const reducedMotion = usePrefersReducedMotion();
   const chooseDimension = (next: PreviewDimension) => {
     if (next === '3d' && !webglAvailable()) {
       onNotice3d?.(MUG_3D_NO_WEBGL);
+      onDimension?.('2d');
+      return;
+    }
+    if (next === '3d' && state3d?.status === 'unavailable') {
+      onNotice3d?.(state3d.message);
       onDimension?.('2d');
       return;
     }
@@ -405,7 +413,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       <ProductViewToggle label="Preview view" testId="preview-view-toggle" value={view} onChange={switchView} />
     </>
   );
-  // 2D | 3D (Phase 4 M7): supported mugs only, not in the print check view.
+  // 2D | 3D (Phase 4 M7 mug, Drinkware V1 bottle): products with a 3D model only, not in the print check view.
   const dimensionToggle = offered3d && !printing && (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps a few plain keys inside the radio group
     <div
@@ -479,7 +487,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       <DialogPrimitive.Description id="studio-preview-description" className="sr-only">
         {review ? `${review.description} ` : ''}
         {threeD
-          ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” could look on a mug, in 3D. ${MUG_REFERENCE_LABEL} Colours and the print area are approximate. Escape closes the preview.`
+          ? `How ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}” could look on a ${model3d?.noun ?? 'product'}, in 3D. ${model3d?.referenceLabel ?? ''} Colours and the print area are approximate. Escape closes the preview.`
           : printing
           ? `Print check of ${sided ? `the ${surface.label.toLowerCase()} of ` : ''}“${document.name}”: the whole print area (${formatSize(size.width, size.height)} trim${print.bleedPx > 0 ? ' plus bleed' : ''}) with the trim, bleed and safe zone drawn, and anything worth checking outlined. Escape closes the review.`
           : onProduct
@@ -493,7 +501,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       <section
         ref={areaRef}
         aria-roledescription="preview"
-        aria-label={`${sideName}${threeD ? ' on the 3D mug' : printing ? ' print check' : onProduct ? ' on the product' : ''}: ${status ?? `${visibleCount(surface)} ${visibleCount(surface) === 1 ? 'item' : 'items'}`}${printing && sideStatus ? `, ${READINESS_LABELS[sideStatus.status]} (${sideStatus.detail.toLowerCase()})` : ''}, ${formatSize(size.width, size.height)}.${pannable ? ' Arrow keys move around.' : ''}`}
+        aria-label={`${sideName}${threeD ? ` on the 3D ${model3d?.noun ?? 'product'}` : printing ? ' print check' : onProduct ? ' on the product' : ''}: ${status ?? `${visibleCount(surface)} ${visibleCount(surface) === 1 ? 'item' : 'items'}`}${printing && sideStatus ? `, ${READINESS_LABELS[sideStatus.status]} (${sideStatus.detail.toLowerCase()})` : ''}, ${formatSize(size.width, size.height)}.${pannable ? ' Arrow keys move around.' : ''}`}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while zoomed in, so arrow keys can move around
         tabIndex={pannable && !threeD ? 0 : -1}
         data-testid="preview-area"
@@ -507,8 +515,8 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
         onPointerCancel={endDrag}
         className={cn('relative min-h-0 flex-1 overflow-hidden select-none focus-visible:-outline-offset-4', threeD ? 'touch-none' : pannable ? 'cursor-grab touch-none active:cursor-grabbing' : 'touch-pan-y')}
       >
-        {threeD && mugColours ? (
-          <Mug3DPreviewSlot surfaces={document.surfaces} sideId={surface.id} materials={mugColours} ready={ready} reducedMotion={reducedMotion} onFallback={fallBack3d} />
+        {threeD && appearance3d ? (
+          <Preview3DSlot appearance={appearance3d} surfaces={document.surfaces} sideId={surface.id} ready={ready} reducedMotion={reducedMotion} onFallback={fallBack3d} />
         ) : failed ? (
           <PreviewError onRetry={onRetry} />
         ) : (
@@ -586,7 +594,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
           <p className={cn('text-caption text-fg-muted', phone && 'w-full')}>
             <span className="font-semibold text-fg">{sided ? surface.label : 'Design'}</span> ·{' '}
             {threeD
-              ? `3D preview on a reference 11oz mug · ${MUG_REFERENCE_LABEL} Colours and print area approximate.`
+              ? `${(state3d?.status === 'ready' ? state3d.description : undefined) ?? model3d?.description ?? '3D preview'} · ${model3d?.referenceLabel ?? ''} Colours and print area approximate.`
               : onProduct
               ? `on the product · ${formatSize(size.width, size.height)} print on a ${import.meta.env.DEV && profile.devFixtures ? 'stand-in photo (development only)' : 'product photo, colours approximate'}`
               : `${formatSize(size.width, size.height)}, trimmed · guides and bleed hidden`}

@@ -54,3 +54,6 @@ docs/research/aaraprint-original/*
 
 # Blender automatic backups (the master is the .blend next to them)
 *.blend1
+
+# Python bytecode (Blender build scripts import the shared builder)
+__pycache__/
