@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "productId": "umbrella-single-fold",
+  "modelId": "umbrella-single-fold-reference-v1",
+  "modelVersion": "1.0.0",
+  "status": "reference-v1",
+  "productionStatus": "reference-v1",
+  "supplierCertified": false,
+  "supplierTemplateStatus": "pending",
+  "label": "Reference V1 — supplier dimensions/template pending.",
+  "statusNote": "Generic open single-fold umbrella built for the Aaraprint rebuild, not Aaraprint's or a supplier's certified blank. The 27 in rib and ~1200 mm open diameter are generic modelling references; the canopy profile is solved from them. Panel count, canopy depth, rib measuring convention, the print template and Front/Back meaning are all pending supplier confirmation (docs/research/UMBRELLA_3D_AUDIT.md, docs/research/UMBRELLA_3D_V1_REPORT.md).",
+  "reference": {
+    "ribIn": 27.0,
+    "ribMm": 685.8,
+    "ribConvention": "Arc length along the canopy surface from the crown (r = 6 mm) to the rib tip. The supplier's rib-measuring convention is UNKNOWN.",
+    "openDiameterMm": 1200.0,
+    "openDiameterConvention": "Rib tip to opposite rib tip, seen from above.",
+    "panelCount": 8,
+    "panelCountStatus": "INFERRED: the most-supported default (two underside photos and the original site's display code). Not confirmed by the supplier.",
+    "type": "standard single-fold umbrella, straight shaft, straight handle"
+  },
+  "artworkMapping": {
+    "mode": "front-back-reference-panels",
+    "status": "reference-v1 modelling assumption, NOT a production print template",
+    "front": {
+      "panel": "Panel_01",
+      "surface": "exterior",
+      "centreAzimuthDeg": 0.0
+    },
+    "back": {
+      "panel": "Panel_05",
+      "surface": "exterior",
+      "centreAzimuthDeg": 180.0
+    },
+    "note": "Front = one exterior canopy panel; Back = the opposite exterior panel. The original Studio labels the umbrella Back 'Inside panel' (UMBRELLA_3D_AUDIT.md §4); this Reference V1 does not model inside printing. No full-canopy wrap, inside printing, supplier panel numbering, bleed, safe zone or seam allowance is assumed. The supplier template replaces this.",
+    "notAssumed": [
+      "full-canopy wrap",
+      "inside printing",
+      "supplier panel numbering",
+      "production bleed",
+      "production safe zone",
+      "seam allowance",
+      "printable area"
+    ]
+  },
+  "uv": {
+    "panel_uv": "TEXCOORD_0. One island per panel, each in 0..1: v = 1 at the crown, 0 at the hem (artwork upright seen from outside); u = 0.5 on the panel's centre line, increasing to the viewer's right seen from outside. Flattened by distance along the centre line and along each row, one scale for u and v, so a rectangle in UV is a rectangle of the same proportions on the panel. The island is a gore shape (narrow at the crown).",
+    "canopy_atlas": "TEXCOORD_1. All 8 panels in one 0..1 space, 4 x 2 cells (Panel_01-04 top row, Panel_05-08 bottom row), one uniform scale for all panels: for a future full-canopy or per-panel template.",
+    "panelUvMmPerUnit": 655.22,
+    "inside": "The inside shell carries the same UVs (mirrored seen from inside) with its own material: no artwork reaches it unless a mapping targets umbrella_canopy_inside."
+  },
+  "dimensionsMm": {
+    "openDiameterAtRibTips": 1200.0,
+    "boundingWidthX": 1140.0,
+    "boundingDepthY": 1140.0,
+    "overallHeight": 859.0,
+    "canopyDepth": 310.9,
+    "canopyProfile": "z = -310.9 * ((r - 6.0) / 594.0) ** 1.85",
+    "shaftDiameter": 10.0,
+    "ribDiameter": 4.0,
+    "stretcherDiameter": 3.4,
+    "handleLength": 125.0,
+    "handleDiameter": 31.0,
+    "fabricThickness": 0.8
+  },
+  "glb": {
+    "file": "umbrella-single-fold-reference-v1.glb",
+    "units": "metres",
+    "upAxis": "+Y",
+    "origin": "on the shaft axis at the vertical centre of the bounding box",
+    "frontDirection": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "hierarchy": {
+      "root": "umbrella-single-fold",
+      "groups": [
+        "Canopy",
+        "Frame",
+        "Tips",
+        "Handle"
+      ]
+    }
+  },
+  "source": {
+    "blend": "umbrella-single-fold-reference-v1.blend",
+    "buildScript": "build-umbrella-single-fold.py",
+    "glb": "umbrella-single-fold-reference-v1.glb",
+    "blenderVersion": "5.3.0"
+  },
+  "panels": [
+    {
+      "panel": "Panel_01",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 0.0,
+      "betweenRibs": [
+        "Rib_01",
+        "Rib_02"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 0,
+        "row": 0
+      }
+    },
+    {
+      "panel": "Panel_02",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 45.0,
+      "betweenRibs": [
+        "Rib_02",
+        "Rib_03"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 1,
+        "row": 0
+      }
+    },
+    {
+      "panel": "Panel_03",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 90.0,
+      "betweenRibs": [
+        "Rib_03",
+        "Rib_04"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 2,
+        "row": 0
+      }
+    },
+    {
+      "panel": "Panel_04",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 135.0,
+      "betweenRibs": [
+        "Rib_04",
+        "Rib_05"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 3,
+        "row": 0
+      }
+    },
+    {
+      "panel": "Panel_05",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 180.0,
+      "betweenRibs": [
+        "Rib_05",
+        "Rib_06"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 0,
+        "row": 1
+      }
+    },
+    {
+      "panel": "Panel_06",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 225.0,
+      "betweenRibs": [
+        "Rib_06",
+        "Rib_07"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 1,
+        "row": 1
+      }
+    },
+    {
+      "panel": "Panel_07",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 270.0,
+      "betweenRibs": [
+        "Rib_07",
+        "Rib_08"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 2,
+        "row": 1
+      }
+    },
+    {
+      "panel": "Panel_08",
+      "material": "umbrella_canopy_outside",
+      "insideMaterial": "umbrella_canopy_inside",
+      "centreAzimuthDeg": 315.0,
+      "betweenRibs": [
+        "Rib_08",
+        "Rib_01"
+      ],
+      "centreLineMm": 655.22,
+      "hemWidthMm": 461.43,
+      "atlasCell": {
+        "column": 3,
+        "row": 1
+      }
+    }
+  ],
+  "materialRegions": [
+    {
+      "material": "umbrella_canopy_outside",
+      "role": "canopy-outside",
+      "baseColorLinear": [
+        0.3,
+        0.3,
+        0.31
+      ],
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "sheen": 0.45
+    },
+    {
+      "material": "umbrella_canopy_inside",
+      "role": "canopy-inside",
+      "baseColorLinear": [
+        0.2,
+        0.2,
+        0.21
+      ],
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "sheen": 0.25
+    },
+    {
+      "material": "umbrella_frame",
+      "role": "frame-metal",
+      "baseColorLinear": [
+        0.7,
+        0.71,
+        0.73
+      ],
+      "roughness": 0.32,
+      "metalness": 1.0
+    },
+    {
+      "material": "umbrella_handle",
+      "role": "handle",
+      "baseColorLinear": [
+        0.025,
+        0.025,
+        0.026
+      ],
+      "roughness": 0.78,
+      "metalness": 0.0
+    },
+    {
+      "material": "umbrella_tips",
+      "role": "tips",
+      "baseColorLinear": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "roughness": 0.42,
+      "metalness": 0.0,
+      "clearcoat": 0.2
+    }
+  ],
+  "counts": {
+    "panels": 8,
+    "ribs": 8,
+    "stretchers": 8,
+    "ribTips": 8
+  },
+  "metrics": {
+    "triangles": 21448,
+    "vertices": 10798,
+    "trianglesByGroup": {
+      "Canopy": 15744,
+      "Frame": 4320,
+      "Tips": 680,
+      "Handle": 704
+    },
+    "glbBytes": 551524,
+    "materials": 5,
+    "textures": 0
+  }
+}
