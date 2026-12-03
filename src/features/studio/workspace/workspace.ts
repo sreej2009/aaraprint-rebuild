@@ -1,5 +1,6 @@
-import { familyIdForSlug, productWorkflow, type ProductWorkflow } from '@/features/product-workflow/registry';
-import type { InitialTool, ProductFamilyId, WorkspaceKind, WorkspaceView } from '@/features/product-workflow/types';
+import { familyIdForSlug, partsSetByCatalogue, productWorkflow, type ProductWorkflow } from '@/features/product-workflow/registry';
+import type { InitialTool, ProductFamilyId, StudioOptionDefinition, WorkspaceKind, WorkspaceView } from '@/features/product-workflow/types';
+import type { Product } from '@/lib/catalogue/types';
 import type { ProductConfiguration } from '@/features/product-workflow/configuration';
 import type { StudioProfile } from '../profile/types';
 import type { DesignProductRef } from '../schema/types';
@@ -112,10 +113,24 @@ export function resolveWorkspace(product: Pick<DesignProductRef, 'slug' | 'famil
  */
 export const PART_COLOURS_NOT_SHOWN = 'Your product colours are saved with the design; the photo doesn’t show part colours yet.';
 
-export function partColoursNote(workspace: Pick<StudioWorkspace, 'workflow'> | undefined, configuration: Pick<ProductConfiguration, 'studio'>): string | null {
-  const hasParts = workspace?.workflow?.options.some((o) => o.source === 'studio' && o.role === 'part-colour');
-  if (!hasParts) return null;
-  return Object.keys(configuration.studio).some((key) => key === 'part-colour' || key.startsWith('part-colour:')) ? PART_COLOURS_NOT_SHOWN : null;
+export function partColoursNote(
+  workspace: Pick<StudioWorkspace, 'workflow'> | undefined,
+  configuration: Pick<ProductConfiguration, 'studio'> & Partial<Pick<ProductConfiguration, 'options'>>,
+  product?: Pick<Product, 'optionGroups' | 'variants'>,
+): string | null {
+  const parts = workspace?.workflow?.options.find((o): o is StudioOptionDefinition => o.source === 'studio' && o.role === 'part-colour');
+  if (!parts) return null;
+  // Parts a catalogue option sets (a mug's Handle Colour) are chosen there; the photo shows the
+  // default variant's, so another value isn't shown either. A Studio colour saved for such a part
+  // doesn't apply, so it doesn't count.
+  const setByCatalogue = product ? partsSetByCatalogue(parts, product) : new Map();
+  const defaults = product?.variants.find((v) => v.isDefault)?.optionValueIds ?? [];
+  const catalogueChanged = [...setByCatalogue.values()].some((group) => {
+    const chosen = configuration.options?.[group.id];
+    return chosen !== undefined && !defaults.includes(chosen);
+  });
+  const studioChosen = Object.keys(configuration.studio).some((key) => (key === 'part-colour' || key.startsWith('part-colour:')) && !setByCatalogue.has(key.slice('part-colour:'.length)));
+  return catalogueChanged || studioChosen ? PART_COLOURS_NOT_SHOWN : null;
 }
 
 /** Footer note when the original shows the product but this Studio can't yet (or not here). */

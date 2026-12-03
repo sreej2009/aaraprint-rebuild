@@ -187,8 +187,8 @@ function productColoursFor(product, register) {
  *          for every pen (centre 1160, 350; at most 700 × 104 frame px);
  *   mugs — one paired photo holding both sides: the front is its left half drawn at x 0 of a
  *          900 × 1086 frame, the back its right half drawn 176 px in; each mug has its own box.
- * Sides whose photo isn't in the recovered folders (the paper pen; four mugs) get no photo, and so
- * stay flat. No photo, frame or box is ever guessed.
+ * Sides whose photo isn't in the recovered folders (the paper pen; three mugs) get no photo, and so
+ * stay flat. No photo, frame or box is ever guessed; the one stand-in below is declared.
  */
 async function framedSide(family, slug, sideId, placements) {
   const none = { mockup: null, placement: null, photoFrame: null };
@@ -209,7 +209,14 @@ async function framedSide(family, slug, sideId, placements) {
     const mug = placements.mugs.products[slug];
     if (!mug) return none;
     const { sideWidth, backOffsetX } = placements.mugs;
-    ref = `products/mugs-2d/${mug.photo}`;
+    const standIn = MUG_PHOTO_STAND_INS[slug];
+    if (standIn) {
+      // Only a photo the original used with this very print box, in the same frame.
+      const source = placements.mugs.products[standIn.sameBoxAs];
+      if (!source || source.photo !== standIn.photo || source.box.join() !== mug.box.join()) throw new Error(`${slug}: stand-in ${standIn.photo} doesn't share its print box`);
+      mugPhotoStandIns.add(`${slug}: products/mugs-2d/${standIn.photo} (for ${mug.photo}, not recovered)`);
+    }
+    ref = `products/mugs-2d/${standIn?.photo ?? mug.photo}`;
     frame = placements.mugs.frame;
     box = mug.box;
     crop = { x: sideId === 'back' ? sideWidth : 0, y: 0, width: sideWidth, height: null };
@@ -233,6 +240,17 @@ async function framedSide(family, slug, sideId, placements) {
 
 /** Pen and mug photos the original refers to that aren't in the recovered folders (reported, not errors). */
 const unavailablePhotos = new Set();
+
+/**
+ * Mug photos shown in place of an original photo that was never recovered (reported in the meta).
+ * `classic-photo.png` exists on the live site but its rights are unknown (asset audit, 2 Dec 2026),
+ * so it is not used. The Classic Photo Mug is the same 11oz white ceramic mug as Personalised Mugs
+ * (same 2700 × 1050 wrap, and the original placed both at the same print box in the same frame),
+ * so it shows Personalised's owner-cleared photo (`mugs-2d/`, 13 Nov 2026). A picture only: the
+ * print box, canvas and print coordinates are the product's own and unchanged.
+ */
+const MUG_PHOTO_STAND_INS = { 'mug-classic-photo': { photo: 'personalised.png', sameBoxAs: 'gift-mug-personalised' } };
+const mugPhotoStandIns = new Set();
 
 async function modelAsset(product, family, missing) {
   const configured = product.print.model3d;
@@ -308,6 +326,7 @@ function buildMeta(profiles, skipped, missing) {
       withoutPlacements: profiles.filter((p) => p.productView && !p.sides.every((s) => s.placement)).map((p) => p.slug),
       withColours: profiles.filter((p) => p.productColours).length,
       unavailablePhotos: [...unavailablePhotos].sort(),
+      photoStandIns: [...mugPhotoStandIns].sort(),
       withoutColours: profiles.filter((p) => hasProductColours(p.family) && !p.productColours).map((p) => p.slug),
     },
     sizeAudit: {

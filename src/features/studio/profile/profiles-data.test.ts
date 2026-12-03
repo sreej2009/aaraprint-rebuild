@@ -82,7 +82,7 @@ describe('Studio profiles', () => {
 
   it('find every referenced mockup, mask and model in the recovered folders', () => {
     expect(meta.missing).toEqual([]);
-    expect(meta.withMockups).toBe(320 + 48 + 5); // + pens and mugs with photos (Phase 4 M4)
+    expect(meta.withMockups).toBe(320 + 48 + 6); // + pens and mugs with photos (Phase 4 M4; Classic Photo Mug's stand-in)
     const polo = profile('apparel-polo-classic').sides[0]?.mockup;
     expect(polo).toMatchObject({ ref: 'products/polo/front.png', width: 1254, height: 1254 });
     const umbrella = profile('umbrella-golf').sides[0]?.mockup;
@@ -91,7 +91,7 @@ describe('Studio profiles', () => {
 
   it('mark asset rights so unconfirmed assets are never used; only the owner-cleared photo-frame folders are cleared', () => {
     const mockups = [...profiles.values()].flatMap((p) => p.sides.flatMap((s) => (s.mockup ? [s.mockup] : [])));
-    expect(mockups).toHaveLength(640 + (48 + 5) * 2);
+    expect(mockups).toHaveLength(640 + (48 + 6) * 2);
     const photoFrame = /^products\/(umbrellas-rainwear|drinkware|pens|mugs)-2d\//;
     for (const m of mockups) {
       expect(m.rights, m.ref).toBe(photoFrame.test(m.ref) ? 'cleared' : 'unconfirmed');

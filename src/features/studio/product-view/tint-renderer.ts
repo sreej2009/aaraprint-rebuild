@@ -38,7 +38,7 @@ function remember<V>(cache: Map<string, V>, key: string, value: V, limit: number
 const pixelCache = new Map<string, Promise<Pixels>>();
 const sourceCache = new Map<string, Promise<TintSource>>();
 
-function loadPixels(url: string): Promise<Pixels> {
+export function loadPixels(url: string): Promise<Pixels> {
   const known = pixelCache.get(url);
   if (known) return known;
   const loading = new Promise<Pixels>((resolve, reject) => {

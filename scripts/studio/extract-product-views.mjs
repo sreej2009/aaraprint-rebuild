@@ -33,6 +33,7 @@ const CHUNK = '_next/static/chunks/1mx9q60dex768.js';
 const SOURCE = path.resolve(rootArg, CHUNK);
 const PEN_MUG_CHUNK = '_next/static/chunks/3zkk7bvc_w-nw.js';
 const OUT = path.join(ROOT, 'src', 'data', 'generated', 'studio', 'product-view-placements.json');
+const OUT_MUG_MASKS = path.join(ROOT, 'src', 'data', 'generated', 'studio', 'mug-part-masks.json');
 
 /** The two photo sets: the folder the original keys its table by, and the size constant's name. */
 const SETS = [
@@ -178,6 +179,52 @@ function mugs(code) {
   };
 }
 
+/**
+ * The original's mug photo part masks: for each paired photo, the front and back outlines of the
+ * mug body, handle and inside & rim (and metal trim), as SVG paths in half the photo's px (the
+ * original drew them scaled by 2). The original recoloured mug parts inside these. Two helpers
+ * build some paths (an ellipse for the opening, the body outline); they are matched exactly and
+ * replaced by the strings they return, so no code from the original is run here.
+ */
+const MUG_MASK_HELPERS =
+  'function l(e,a,t,r){let l=(a-e)/2,i=(r-t)/2;return`M${e} ${(t+r)/2}a${l} ${i} 0 1 0 ${a-e} 0a${l} ${i} 0 1 0 ${e-a} 0Z`}function i(e,a,t,r,l,i){return`M${e} ${r}C${e} ${t} ${a} ${t} ${a} ${r}L${a-1} ${l}C${a-1} ${i} ${e+1} ${i} ${e+1} ${l}Z`}let s=';
+const MUG_MASK_END = ',n=["body","handle","interior","trim"]';
+const ellipsePath = (x1, x2, y1, y2) => `M${x1} ${(y1 + y2) / 2}a${(x2 - x1) / 2} ${(y2 - y1) / 2} 0 1 0 ${x2 - x1} 0a${(x2 - x1) / 2} ${(y2 - y1) / 2} 0 1 0 ${x1 - x2} 0Z`;
+const bodyPath = (x1, x2, top, shoulder, bottom, base) => `M${x1} ${shoulder}C${x1} ${top} ${x2} ${top} ${x2} ${shoulder}L${x2 - 1} ${bottom}C${x2 - 1} ${base} ${x1 + 1} ${base} ${x1 + 1} ${bottom}Z`;
+const PATH = /^[MCLHVQZa0-9 .-]+$/;
+
+function mugPartMasks(code) {
+  const start = code.indexOf(MUG_MASK_HELPERS);
+  if (start < 0) fail('mug mask helpers not found (or changed)');
+  const end = code.indexOf(MUG_MASK_END, start);
+  if (end < 0) fail('mug mask map end not found');
+  const literal = code
+    .slice(start + MUG_MASK_HELPERS.length, end)
+    .replace(/:l\((\d+),(\d+),(\d+),(\d+)\)/g, (_, ...n) => `:${JSON.stringify(ellipsePath(...n.slice(0, 4).map(Number)))}`)
+    .replace(/:i\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)\)/g, (_, ...n) => `:${JSON.stringify(bodyPath(...n.slice(0, 6).map(Number)))}`)
+    .replace(/([{,])([a-z][a-z0-9-]*):/g, '$1"$2":');
+  let masks;
+  try {
+    masks = JSON.parse(literal);
+  } catch {
+    fail('mug mask map is not plain data');
+  }
+  const photos = {};
+  for (const [name, sides] of Object.entries(masks)) {
+    if (!Array.isArray(sides) || sides.length !== 2) fail(`mug mask ${name}: expected front and back`);
+    for (const side of sides) {
+      for (const part of ['body', 'handle', 'interior']) if (typeof side[part] !== 'string' || !PATH.test(side[part])) fail(`mug mask ${name}: bad ${part}`);
+      if (side.trim !== undefined && !(Array.isArray(side.trim) && side.trim.every((p) => typeof p === 'string' && PATH.test(p)))) fail(`mug mask ${name}: bad trim`);
+    }
+    photos[`${name}.png`] = sides;
+  }
+  return {
+    source: PEN_MUG_CHUNK,
+    note: 'Part outlines per paired photo, [front, back], as SVG paths in half the photo px (scale by 2 for photo px). Partition as in the original: inside the body + handle outline, trim, then inside & rim, then handle take their pixels in that order; the rest is the body.',
+    photos: Object.fromEntries(Object.entries(photos).sort(([a], [b]) => a.localeCompare(b))),
+  };
+}
+
 const code = await fs.readFile(SOURCE, 'utf8');
 const penMugCode = await fs.readFile(path.resolve(rootArg, PEN_MUG_CHUNK), 'utf8');
 const sets = {};
@@ -206,6 +253,7 @@ const json = JSON.stringify(register, null, 2)
   .replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, inner) => `[${inner.trim().split(/,\s*/).join(', ')}]`)
   .replace(/\[\s+("[^"]*"),\s+("[^"]*")\s+\]/g, '[$1, $2]');
 await fs.writeFile(OUT, `${json}\n`);
+await fs.writeFile(OUT_MUG_MASKS, `${JSON.stringify(mugPartMasks(penMugCode), null, 2)}\n`);
 console.log(
   `Product views: ${Object.entries(sets)
     .map(([id, s]) => `${id} ${Object.keys(s.entries).length}`)

@@ -5,12 +5,12 @@ import { Button, OptionChips, QuantityStepper, Switch } from '@/design-system';
 import { OptionGroupField } from '@/features/product/option-group-field';
 import type { Orientation } from '@/features/product-workflow/configuration';
 import { applicableOptions, bindCatalogueOptions, partsSetByCatalogue, type ProductWorkflow } from '@/features/product-workflow/registry';
-import type { EntryOptionDefinition, OrderOptionDefinition, StudioOptionDefinition } from '@/features/product-workflow/types';
+import type { EntryOptionDefinition, OrderOptionDefinition, StudioOptionDefinition, SurfaceDefinition } from '@/features/product-workflow/types';
 import { issuesFor, type ConfigurationIssue } from '@/features/product-workflow/validation';
-import { MUG_3D_PRODUCTS } from '@/features/studio/preview-3d/mug-model';
+import { mugPhotoShowsColours } from '@/features/studio/product-view/mug-tint';
 import type { StudioStore } from '@/features/studio/store';
 import type { Product } from '@/lib/catalogue/types';
-import { StudioOptionField, type FixedPart } from './studio-option-field';
+import { CataloguePartField, StudioOptionField, type CataloguePart } from './studio-option-field';
 
 /**
  * Product options from the product-family registry (Phase 4 M2), rendered for one product and
@@ -58,26 +58,39 @@ export function ProductOptions({ product, workflow, store, issues, mode = 'page'
   const orderQuantity = orderOption && editable(orderOption.behaviour) ? orderOption : undefined;
   const studioOptions = useMemo(() => (designable ? applicableOptions(workflow, product).filter((o): o is StudioOptionDefinition => o.source === 'studio') : []), [designable, workflow, product]);
   const sameDesign = designable && workflow.sameDesignBothSides.available ? workflow.sameDesignBothSides : null;
-  // Part colours a catalogue option sets (a mug's Handle Colour): chosen there, once. On the page
-  // that control is above; in the Studio it's shown read-only, as it changes the SKU and price.
-  const partColourHelp = (option: StudioOptionDefinition): { hint: string | undefined; fixedParts: FixedPart[] } => {
+  // Part colours a catalogue option sets (a mug's Handle Colour) have that one control. On the page
+  // it is the catalogue option above; in the Studio the part shows that same option's values among
+  // the part colours, and a choice is the same catalogue option change (variant, SKU and price
+  // through the catalogue resolver; one undo step; saved with the design).
+  const partColourHelp = (option: StudioOptionDefinition): { hint: string | undefined; catalogueParts: CataloguePart[]; partOrder: readonly SurfaceDefinition[] | undefined } => {
     const original = workflow.options.find((o): o is StudioOptionDefinition => o.id === option.id && o.source === 'studio');
     const parts = original?.parts && original.parts !== 'per-product' ? original.parts : [];
-    const fixed = [...partsSetByCatalogue(original ?? option, product)].map(([partId, group]) => {
-      const valueId = configuration.options[group.id];
-      return {
-        id: partId,
-        label: parts.find((p) => p.id === partId)?.label ?? group.name,
-        value: group.values.find((v) => v.id === valueId)?.label ?? 'Not chosen',
-        group: group.name,
-      };
-    });
-    const hints = [option.hint];
-    if (option.hint && MUG_3D_PRODUCTS[product.slug]) hints.push(inStudio ? 'See them on the mug in Preview, under 3D.' : 'See them on the mug in the Design Studio’s 3D preview.');
-    if (!inStudio) for (const f of fixed) hints.push(`${f.label}: chosen with ${f.group} above.`);
+    const set = [...partsSetByCatalogue(original ?? option, product)].map(([partId, group]) => ({ id: partId, label: parts.find((p) => p.id === partId)?.label ?? group.name, group }));
+    // Mugs with a model show their colours on the Studio's mug (2D and 3D); the page photo doesn't change.
+    const shown = option.hint !== undefined && mugPhotoShowsColours(product.slug);
+    const hints = shown
+      ? [inStudio ? 'Shown on the mug as you choose them, here and in Preview (2D and 3D). Saved with your design as the colours to produce.' : `${option.hint} In the Design Studio they’re shown on the mug, in 2D and in the 3D preview.`]
+      : [option.hint];
+    if (!inStudio) for (const s of set) hints.push(`${s.label}: chosen with ${s.group.name} above.`);
+    const noun = workflow.family.id === 'mug' ? 'mug' : 'product';
     return {
       hint: hints.filter(Boolean).join(' ') || undefined,
-      fixedParts: inStudio ? fixed.map((f) => ({ id: f.id, label: f.label, value: f.value, note: `Chosen with ${f.group} on the product page, where it sets the price.` })) : [],
+      catalogueParts: inStudio
+        ? set.map((s) => ({
+            id: s.id,
+            field: (
+              <CataloguePartField
+                label={s.label}
+                product={product}
+                group={s.group}
+                selection={configuration.options}
+                onChange={(groupId, valueId) => actions.setProductOption(groupId, valueId)}
+                hint={`${s.label} colour changes the ${noun} variant and price.`}
+              />
+            ),
+          }))
+        : [],
+      partOrder: inStudio && set.length > 0 ? parts : undefined,
     };
   };
   const orientationIssues = orientation ? issuesFor(issues, orientation.id) : [];

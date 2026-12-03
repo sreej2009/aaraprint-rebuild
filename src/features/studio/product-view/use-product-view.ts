@@ -6,6 +6,8 @@ import type { SurfaceDesign } from '../schema/types';
 import { StudioSessionContext } from '../shell/session-context';
 import { useStudio } from '../store';
 import { chooseColour, placeArtwork, productBounds, productColoursOf, productViewFor, tintFor, type PlacedArtwork, type ProductColours, type ProductView } from './product-view';
+import { mugTintFor } from './mug-tint';
+import { latestMugTint, useMugTint } from './mug-tint-renderer';
 import { latestTint, useTint } from './tint-renderer';
 
 /**
@@ -21,7 +23,7 @@ import { latestTint, useTint } from './tint-renderer';
  *
  * `tint`:
  *   'none'    — shown as photographed (no colour chosen, the photo is already that colour, or no mask)
- *   'applied' — recoloured with the mask
+ *   'applied' — recoloured with the mask (or, on a mug, its parts in the design's colours)
  *   'pending' — a new colour is being prepared; the photo's last tint (or the photo) stays on screen
  *   'failed'  — the tint couldn't be made; the photo is shown as photographed
  */
@@ -69,11 +71,21 @@ export function useProductView(profile: StudioProfile | null, surface: SurfaceDe
   const hex = view ? tintFor(view, colour) : null;
   const loaded = image?.status === 'loaded';
   const tinting = useTint(view?.mask && hex && loaded ? { photoUrl: view.url, maskUrl: view.mask.url, hex } : null);
+  // Mugs: the body, handle and inside & rim in the design's colours, the same ones 3D shows.
+  const catalogueProduct = useContext(StudioSessionContext)?.product;
+  const configuration = useStudio((s) => s.document.product.configuration);
+  const mugRequest = useMemo(() => (view && loaded && catalogueProduct ? mugTintFor(view, catalogueProduct, configuration) : null), [view, loaded, catalogueProduct, configuration]);
+  const mugTinting = useMugTint(mugRequest);
 
   if (!wanted) return FLAT;
   if (!view || !placed || !bounds || image?.status === 'error') return UNAVAILABLE;
   if (!loaded) return { status: 'loading', view, placed, bounds, photo: null, tint: 'none' };
   const base = { status: 'ready' as const, view, placed, bounds };
+  if (mugTinting) {
+    if (mugTinting.status === 'ready') return { ...base, photo: mugTinting.image, tint: 'applied' };
+    if (mugTinting.status === 'error') return { ...base, photo: image.image, tint: 'failed' };
+    return { ...base, photo: latestMugTint(view.url) ?? image.image, tint: 'pending' };
+  }
   if (!tinting) return { ...base, photo: image.image, tint: 'none' };
   if (tinting.status === 'ready') return { ...base, photo: tinting.image, tint: 'applied' };
   if (tinting.status === 'error') return { ...base, photo: image.image, tint: 'failed' };

@@ -63,6 +63,7 @@ test('one control per part; choices carry into the Studio, its 3D Preview and th
   await expect(region.getByRole('radiogroup', { name: /Handle/ })).toHaveCount(1);
   await expect(region.getByRole('list', { name: 'Handle presets' })).toHaveCount(0);
   await expect(partColours(region)).toContainText('The product photo doesn’t change with these colours.');
+  await expect(partColours(region)).toContainText('In the Design Studio they’re shown on the mug, in 2D and in the 3D preview.');
   await expect(partColours(region)).toContainText('Handle: chosen with Handle Colour above.');
   const photo = await mainPhoto(page).getAttribute('src');
 
@@ -80,9 +81,9 @@ test('one control per part; choices carry into the Studio, its 3D Preview and th
   await expect(page.getByText(/Black · ₹369/).first()).toBeVisible();
   await openTool(page, 'Product options');
   const studioParts = partColours(page);
-  await expect(names(studioParts)).toHaveText(['Navy', 'Teal']);
+  await expect(names(studioParts)).toHaveText(['Navy', 'Black', 'Teal']);
   await expect(studioParts.getByRole('list', { name: 'Handle presets' })).toHaveCount(0);
-  await expect(studioParts.locator('[data-fixed-part="handle"]')).toContainText('Handle: Black');
+  await expect(studioParts.getByRole('radiogroup', { name: 'Handle: Black' })).toBeVisible();
 
   // 3D Preview: the same colours on the model.
   await page.getByTestId('preview-button').click();
@@ -99,8 +100,8 @@ test('one control per part; choices carry into the Studio, its 3D Preview and th
   await expect(page.getByTestId('save-status')).toHaveAttribute('data-status', 'saved', { timeout: 10_000 });
   await page.reload();
   await openTool(page, 'Product options');
-  await expect(names(partColours(page))).toHaveText(['Navy', 'Teal']);
-  await expect(partColours(page).locator('[data-fixed-part="handle"]')).toContainText('Handle: Black');
+  await expect(names(partColours(page))).toHaveText(['Navy', 'Black', 'Teal']);
+  await expect(partColours(page).getByRole('radiogroup', { name: 'Handle: Black' })).toBeVisible();
 
   // Back on the product page (and after reloading it): the same saved choices.
   await page.goto(`/products/${SLUG}`);

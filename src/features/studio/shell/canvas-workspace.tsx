@@ -101,7 +101,8 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
     product.status === 'unavailable' ? CANVAS_PRODUCT_UNAVAILABLE : null,
     // The ordered colour can't be drawn on this side (no usable mask, or the tint failed): say so.
     onProduct && colourUnavailable(product.view, colour, product.tint) ? COLOUR_UNAVAILABLE : null,
-    onProduct ? partColoursNote(workspace, configuration) : null,
+    // Part colours the photo can't show; a mug whose parts are tinted shows them (M4: the original's outlines).
+    onProduct && product.tint !== 'applied' && product.tint !== 'pending' ? partColoursNote(workspace, configuration, session?.product) : null,
   ].filter(
     (note): note is string => note !== null,
   );

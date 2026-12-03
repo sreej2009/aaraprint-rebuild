@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { Button, ColorField, Field, Input, OptionChips } from '@/design-system';
+import { Fragment, useState, type ReactNode } from 'react';
+import { Button, ColorField, ColorSwatches, Field, Input, OptionChips } from '@/design-system';
+import { unavailableReason } from '@/features/product/selection';
 import { DIMENSION_RANGE_MM, type StudioChoice } from '@/features/product-workflow/configuration';
 import type { StudioChoiceValue, StudioOptionDefinition, SurfaceDefinition } from '@/features/product-workflow/types';
+import { swatchFor } from '@/lib/catalogue/colours';
+import type { OptionGroup, Product } from '@/lib/catalogue/types';
+import type { Selection } from '@/lib/pricing';
 
 /**
  * One Studio-only option from the registry (Phase 4 M2): a format or feature (chips), part or
@@ -17,21 +21,73 @@ export interface StudioOptionFieldProps {
   onChoose(key: string, choice: StudioChoice | null): void;
   /** Shown with the option (defaults to the option's own hint). */
   hint?: string;
-  /** Part colours: parts chosen elsewhere (a catalogue option), shown read-only with their value. */
-  fixedParts?: readonly FixedPart[];
+  /**
+   * Part colours: parts a catalogue option sets (a mug's Handle Colour), each with its field (that
+   * catalogue option's own values). They take their place among the family's parts (`partOrder`).
+   */
+  catalogueParts?: readonly CataloguePart[];
+  /** Part colours: every part of the family, in order (catalogue-set ones included). */
+  partOrder?: readonly SurfaceDefinition[];
 }
 
-export interface FixedPart {
+export interface CataloguePart {
   id: string;
+  field: ReactNode;
+}
+
+export interface CataloguePartFieldProps {
+  /** The part's name ("Handle"). */
   label: string;
-  value: string;
-  note: string;
+  product: Pick<Product, 'optionGroups' | 'variants'>;
+  /** The catalogue option that sets the part (Handle Colour). */
+  group: OptionGroup;
+  selection: Selection;
+  onChange(groupId: string, valueId: string): void;
+  hint?: string;
+}
+
+/**
+ * A part whose colour is a catalogue option (a mug's Handle Colour): that option's own values as
+ * swatches, and nothing else — no custom colour. A choice is a catalogue option change, so the
+ * variant, SKU and price follow through the catalogue resolver; unavailable values say why.
+ */
+export function CataloguePartField({ label, product, group, selection, onChange, hint }: CataloguePartFieldProps) {
+  const value = selection[group.id];
+  const chosen = group.values.find((v) => v.id === value);
+  return (
+    <div className="flex flex-col gap-1" data-catalogue-part={group.name}>
+      <span aria-hidden="true" className="text-caption text-fg-muted">
+        {label}
+        {chosen && (
+          <>
+            : <span className="font-medium text-fg" data-testid="colour-value-name">{chosen.label}</span>
+          </>
+        )}
+      </span>
+      <ColorSwatches
+        label={label}
+        hideLabel
+        hint={hint}
+        value={value}
+        onValueChange={(valueId) => onChange(group.id, valueId)}
+        options={group.values.map((v) => {
+          const swatch = swatchFor(v.label);
+          return { value: v.id, label: v.label, hex: swatch?.hex ?? '#ffffff', secondHex: swatch?.secondHex, priceDeltaCents: v.priceDeltaCents, unavailableReason: unavailableReason(product, selection, group.id, v.id) };
+        })}
+      />
+      {hint && (
+        <span aria-hidden="true" className="text-caption text-fg-muted">
+          {hint}
+        </span>
+      )}
+    </div>
+  );
 }
 
 const knownValues = (option: StudioOptionDefinition): readonly StudioChoiceValue[] => (option.values.status === 'known' ? option.values.values : []);
 
-export function StudioOptionField({ option, choices, onChoose, hint, fixedParts }: StudioOptionFieldProps) {
-  if (option.type === 'colour') return <ColourOption option={option} choices={choices} onChoose={onChoose} hint={hint ?? option.hint} fixedParts={fixedParts} />;
+export function StudioOptionField({ option, choices, onChoose, hint, catalogueParts, partOrder }: StudioOptionFieldProps) {
+  if (option.type === 'colour') return <ColourOption option={option} choices={choices} onChoose={onChoose} hint={hint ?? option.hint} catalogueParts={catalogueParts} partOrder={partOrder} />;
   if (option.type === 'dimensions') return <DimensionsOption option={option} choices={choices} onChoose={onChoose} />;
   return <ChoiceOption option={option} choices={choices} onChoose={onChoose} />;
 }
@@ -62,7 +118,7 @@ function ChoiceOption({ option, choices, onChoose }: StudioOptionFieldProps) {
   );
 }
 
-function ColourOption({ option, choices, onChoose, hint, fixedParts = [] }: StudioOptionFieldProps) {
+function ColourOption({ option, choices, onChoose, hint, catalogueParts = [], partOrder }: StudioOptionFieldProps) {
   if (option.parts === 'per-product') {
     return <Unavailable label={option.label} note="The parts that can be recoloured differ by product and are chosen in the Design Studio later." />;
   }
@@ -105,15 +161,11 @@ function ColourOption({ option, choices, onChoose, hint, fixedParts = [] }: Stud
           {hint}
         </p>
       )}
-      {parts.map((part) => field(`${option.id}:${part.id}`, part.label))}
-      {fixedParts.map((part) => (
-        <div key={part.id} className="flex flex-col gap-0.5" data-fixed-part={part.id}>
-          <span className="text-caption text-fg-muted">
-            {part.label}: <span className="font-medium text-fg">{part.value}</span>
-          </span>
-          <span className="text-caption text-fg-muted">{part.note}</span>
-        </div>
-      ))}
+      {(partOrder ?? parts).map((part) => {
+        const catalogue = catalogueParts.find((c) => c.id === part.id);
+        if (catalogue) return <Fragment key={part.id}>{catalogue.field}</Fragment>;
+        return parts.some((p) => p.id === part.id) ? field(`${option.id}:${part.id}`, part.label) : null;
+      })}
     </fieldset>
   );
 }

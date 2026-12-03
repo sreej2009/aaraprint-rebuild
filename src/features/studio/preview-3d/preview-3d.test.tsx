@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/design-system';
 import type { Product } from '@/lib/catalogue/types';
 import { setGraphicsLibraryForTests } from '../assets/graphics';
+import { setImageLoaderForTests } from '../assets/image-cache';
 import { setPreviewRendererForTests, type PreviewCanvasProps, type PreviewThumbnailProps } from '../preview/renderer';
 import type { StudioProfile } from '../profile/types';
 import { StudioApp } from '../shell/studio-app';
@@ -63,6 +64,8 @@ beforeEach(() => {
   setMug3DRendererForTests(Stub3D);
   setWebglAvailableForTests(true);
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
+  // jsdom loads no images: the mug photo (2D on the product) resolves at once.
+  setImageLoaderForTests(async () => new Image());
 });
 afterEach(() => {
   window.matchMedia = realMatchMedia;
@@ -70,6 +73,7 @@ afterEach(() => {
   setMug3DRendererForTests(null);
   setWebglAvailableForTests(null);
   setGraphicsLibraryForTests(null);
+  setImageLoaderForTests(null);
 });
 
 function renderStudio(slug: string, { sample = true, width = 1440 }: { sample?: boolean; width?: number } = {}) {
@@ -145,8 +149,9 @@ describe('2D | 3D', () => {
 
     await user.click(choose('2D'));
     expect(within(dialog()).queryByTestId('mug-3d-stub')).not.toBeInTheDocument();
-    // The side chosen in 3D is kept; the 2D drawing is the same component as before.
-    expect(within(dialog()).getByTestId('preview-canvas')).toHaveAttribute('data-side', 'back');
+    // The side chosen in 3D is kept; 2D is the mug photo again (Phase 4: the Classic Photo Mug's 2D view).
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
+    expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toMatch(/^Back side on the product: /);
     await user.click(within(sides).getByRole('radio', { name: /^Front/ }));
     expect(within(dialog()).getByTestId('preview-area').getAttribute('aria-label')).toBe(before);
   });
@@ -182,7 +187,7 @@ describe('fallback', () => {
     await user.click(choose('3D'));
     expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
     expect(within(dialog()).queryByTestId('mug-3d-stub')).not.toBeInTheDocument();
-    expect(within(dialog()).getByTestId('preview-canvas')).toBeInTheDocument();
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
     expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
   });
 
@@ -193,7 +198,7 @@ describe('fallback', () => {
     await user.click(choose('3D'));
     await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
     expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED);
-    expect(within(dialog()).getByTestId('preview-canvas')).toBeInTheDocument();
+    expect(within(dialog()).getByTestId('preview-area')).toHaveAttribute('data-view', 'product');
     // Trying again works once the problem is gone.
     failing.on = false;
     await user.click(choose('3D'));

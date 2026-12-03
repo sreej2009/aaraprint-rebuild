@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { familyIdForSlug, productWorkflow, registeredSlugs } from '@/features/product-workflow/registry';
+import { readProduct } from '../testing/catalogue-fixtures';
 import { PRODUCT_FAMILY_IDS, type ProductFamilyId } from '@/features/product-workflow/types';
 import type { StudioProfile } from '../profile/types';
 import { PART_COLOURS_NOT_SHOWN, partColoursNote, resolveWorkspace, workspaceNote, type StudioWorkspace } from './workspace';
@@ -133,5 +134,16 @@ describe('part colours (pens, mugs, drinkware)', () => {
     expect(partColoursNote(pen, { studio: { 'part-colour:body': { type: 'colour', valueId: null, hex: '#123456' } } })).toBe(PART_COLOURS_NOT_SHOWN);
     expect(partColoursNote(resolve('umbrella-golf', withPhoto), { studio: { 'part-colour:body': { type: 'colour', valueId: null, hex: '#123456' } } })).toBeNull();
     expect(partColoursNote(undefined, { studio: {} })).toBeNull();
+  });
+
+  it('mugs: a Handle Colour other than the photographed default is said too; a Studio handle colour (no longer applied) is not', () => {
+    const mug = resolve('mug-classic-photo', withPhoto);
+    const product = readProduct('mug-classic-photo');
+    const handle = product.optionGroups.find((g) => g.name === 'Handle Colour')!;
+    const id = (label: string) => handle.values.find((v) => v.label === label)!.id;
+    expect(partColoursNote(mug, { studio: {}, options: { [handle.id]: id('White') } }, product)).toBeNull();
+    expect(partColoursNote(mug, { studio: {}, options: { [handle.id]: id('Black') } }, product)).toBe(PART_COLOURS_NOT_SHOWN);
+    expect(partColoursNote(mug, { studio: { 'part-colour:handle': { type: 'colour', valueId: 'red', hex: '#dc2626' } }, options: { [handle.id]: id('White') } }, product)).toBeNull();
+    expect(partColoursNote(mug, { studio: { 'part-colour:body': { type: 'colour', valueId: 'navy', hex: '#172554' } }, options: { [handle.id]: id('White') } }, product)).toBe(PART_COLOURS_NOT_SHOWN);
   });
 });

@@ -37,7 +37,7 @@
       "note": "Oval card: drawn as an ellipse, as in the original Studio."
     }
   ],
-  "withMockups": 373,
+  "withMockups": 374,
   "with3dModel": 44,
   "productViews": {
     "byKind": {
@@ -48,10 +48,9 @@
       "rainwear": 20,
       "umbrella": 15
     },
-    "withPlacements": 136,
+    "withPlacements": 137,
     "withoutPlacements": [
       "gift-water-bottle-steel",
-      "mug-classic-photo",
       "mug-insulated-travel",
       "mug-large-latte-15oz",
       "mug-two-tone-colour",
@@ -59,12 +58,14 @@
     ],
     "withColours": 34,
     "unavailablePhotos": [
-      "mug-classic-photo: products/mugs-2d/classic-photo.png",
       "mug-insulated-travel: products/mugs-2d/insulated-travel.png",
       "mug-large-latte-15oz: products/mugs-2d/large-latte-15oz.png",
       "mug-two-tone-colour: products/mugs-2d/two-tone-colour.png",
       "pen-recycled-paper: products/pens-2d/paper-back-v2.png",
       "pen-recycled-paper: products/pens-2d/paper-front-v2.png"
+    ],
+    "photoStandIns": [
+      "mug-classic-photo: products/mugs-2d/personalised.png (for classic-photo.png, not recovered)"
     ],
     "withoutColours": [
       "umbrella-photo-print"
@@ -2279,7 +2280,7 @@
       },
       "products/mugs-2d/personalised.png": {
         "status": "cleared",
-        "products": 2
+        "products": 4
       },
       "products/pens-2d/classic-back.png": {
         "status": "cleared",

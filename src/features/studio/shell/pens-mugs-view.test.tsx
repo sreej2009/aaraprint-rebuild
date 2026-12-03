@@ -6,6 +6,8 @@ import { TooltipProvider } from '@/design-system';
 import { setGraphicsLibraryForTests } from '../assets/graphics';
 import { setImageLoaderForTests } from '../assets/image-cache';
 import { setPreviewRendererForTests, type PreviewCanvasProps, type ProductCanvasProps } from '../preview/renderer';
+import type { MugTintRequest } from '../product-view/mug-tint';
+import { setMugTintRendererForTests } from '../product-view/mug-tint-renderer';
 import type { StudioProfile } from '../profile/types';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
 import { StudioApp } from './studio-app';
@@ -56,6 +58,7 @@ afterEach(() => {
   setImageLoaderForTests(null);
   setGraphicsLibraryForTests(null);
   setPreviewRendererForTests(null);
+  setMugTintRendererForTests(null);
 });
 
 function renderStudio(slug: string, profile: StudioProfile = cleared(slug)) {
@@ -177,7 +180,7 @@ describe('mugs', () => {
   });
 
   it('a mug whose paired photo isn’t recovered stays flat with no choice; a real one isn’t offered or requested', async () => {
-    renderStudio('mug-classic-photo');
+    renderStudio('mug-insulated-travel');
     await screen.findByRole('region', { name: /^Design canvas: / });
     expect(canvasChoice()).toBeNull();
     document.body.innerHTML = '';
@@ -206,5 +209,64 @@ describe('nothing reaches the design', () => {
       expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
       expect(layerRows()).toEqual(layers);
     }
+  });
+});
+
+describe('mug part colours on the 2D photo', () => {
+  /** The tint renderer as a stand-in (jsdom has no canvas pixels): records what it was asked to draw. */
+  function recordTints(): MugTintRequest[] {
+    const asked: MugTintRequest[] = [];
+    setMugTintRendererForTests(async (request) => {
+      asked.push(request);
+      return document.createElement('canvas');
+    });
+    return asked;
+  }
+  const preset = (part: string, name: string) => within(screen.getByRole('list', { name: `${part} presets` })).getByRole('button', { name });
+
+  it('Classic Photo Mug: Mug body and Inside & rim are drawn on the photo in the 3D colours; no "photo doesn’t show" note', async () => {
+    const asked = recordTints();
+    const user = renderStudio('mug-classic-photo');
+    await onTheProduct();
+    expect(asked).toEqual([]); // as photographed until a colour changes
+    await user.click(preset('Mug body', 'Navy'));
+    await user.click(preset('Inside & rim', 'Teal'));
+    await waitFor(() => expect(asked.at(-1)?.colours).toEqual({ body: '#172554', handle: '#f7f7f5', interior: '#0d9488' }));
+    expect(asked.at(-1)?.photoUrl).toBe('/media/products/mugs-2d/personalised.png');
+    expect(screen.queryByTestId('canvas-part-colours')).toBeNull();
+    // The handle: the catalogue Handle Colour's own values, never a second (Studio) handle palette.
+    expect(screen.queryByRole('list', { name: 'Handle presets' })).toBeNull();
+    const facts = () => screen.getByTestId('studio-product-facts');
+    const product = readProduct('mug-classic-photo');
+    const handleGroup = product.optionGroups.find((g) => g.name === 'Handle Colour')!;
+    const blackVariant = product.variants.find((v) => v.optionValueIds.includes(handleGroup.values.find((x) => x.label === 'Black')!.id))!;
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Handle: White' })).getByRole('radio', { name: /^Black/ }));
+    // The 2D photo's handle follows at once; body and inside & rim keep their colours.
+    await waitFor(() => expect(asked.at(-1)?.colours).toEqual({ body: '#172554', handle: '#171717', interior: '#0d9488' }));
+    // The variant, SKU and price shown are the catalogue's for that value.
+    await waitFor(() => expect(facts()).toHaveTextContent(`SKU ${blackVariant.sku}`));
+    expect(screen.getByRole('radiogroup', { name: 'Handle: Black' })).toBeInTheDocument();
+    // The Preview's 2D shows the same tinted photo.
+    const { dialog } = await openPreviewOnProduct(user);
+    await waitFor(() => expect(within(dialog).getByTestId('preview-area')).toHaveAttribute('data-tint', 'applied'));
+  });
+
+  it('Custom Mugs Black (no catalogue handle): the Studio Handle colour stays editable and is drawn on the photo', async () => {
+    const asked = recordTints();
+    const user = renderStudio('gift-mug-custom-black');
+    await onTheProduct();
+    expect(document.querySelector('[data-catalogue-part]')).toBeNull();
+    await user.click(preset('Handle', 'Red'));
+    await waitFor(() => expect(asked.at(-1)?.colours).toEqual({ body: '#171717', handle: '#dc2626', interior: '#171717' }));
+    expect(asked.at(-1)?.photoUrl).toBe('/media/products/mugs-2d/custom-black.png');
+  });
+
+  it('a mug whose photo isn’t recoloured (Custom Decorative) keeps it as taken and says so', async () => {
+    const asked = recordTints();
+    const user = renderStudio('gift-mug-custom-decorative');
+    await onTheProduct();
+    await user.click(preset('Mug body', 'Navy'));
+    expect(await screen.findByTestId('canvas-part-colours')).toBeInTheDocument();
+    expect(asked).toEqual([]);
   });
 });

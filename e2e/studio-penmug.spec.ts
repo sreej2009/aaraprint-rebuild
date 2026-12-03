@@ -302,7 +302,7 @@ test.describe('desktop: rights, saving and proofs', () => {
       await onTheProduct(page);
     }
     expect(mediaRequests.filter((p) => /\/products\/(pens|mugs)-2d\//.test(p)).length).toBeGreaterThan(0);
-    for (const slug of ['mug-classic-photo', 'pen-recycled-paper']) {
+    for (const slug of ['mug-insulated-travel', 'pen-recycled-paper']) {
       await open(page, `/products/${slug}/design?sample=1`);
       await expect(canvasChoice(page), slug).toHaveCount(0);
       await expect(region(page), slug).toHaveAttribute('data-view', 'flat');

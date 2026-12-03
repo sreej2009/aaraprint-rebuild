@@ -140,14 +140,29 @@ describe('mugs: the original data', () => {
     expect(register.mugs.products['gift-mug-magic-colour-change']!.photo).toBe('colour-changing-magic.png');
   });
 
-  it('all 9 mugs get the mug view; 5 have their paired photo, 4 don’t (not recovered) and stay flat', () => {
+  it('all 9 mugs get the mug view; 6 have a paired photo, 3 don’t (not recovered) and stay flat', () => {
     const mugs = all.filter((p) => p.family === 'mug');
     expect(mugs.map((p) => p.productView)).toEqual(Array(9).fill('mug'));
     const withPhoto = mugs.filter((p) => p.sides.every((s) => s.mockup && s.placement)).map((p) => p.slug);
-    expect(withPhoto.sort()).toEqual(['gift-mug-custom-black', 'gift-mug-custom-decorative', 'gift-mug-magic-colour-change', 'gift-mug-personalised', 'mug-magic-colour-change']);
-    for (const slug of ['mug-classic-photo', 'mug-insulated-travel', 'mug-large-latte-15oz', 'mug-two-tone-colour']) {
+    expect(withPhoto.sort()).toEqual(['gift-mug-custom-black', 'gift-mug-custom-decorative', 'gift-mug-magic-colour-change', 'gift-mug-personalised', 'mug-classic-photo', 'mug-magic-colour-change']);
+    for (const slug of ['mug-insulated-travel', 'mug-large-latte-15oz', 'mug-two-tone-colour']) {
       expect(productViewFor(cleared(slug), 'front', library)).toEqual({ ok: false, reason: 'no-mockup' });
     }
+  });
+
+  it('Classic Photo Mug: its own photo was never recovered (and the live one’s rights are unknown), so it shows Personalised’s cleared photo at its own, identical print box', () => {
+    const classic = readProfile('mug-classic-photo');
+    const personalised = readProfile('gift-mug-personalised');
+    expect(register.mugs.products['mug-classic-photo']).toEqual({ photo: 'classic-photo.png', box: [450, 515, 390, 245] });
+    expect(register.mugs.products['mug-classic-photo']!.box).toEqual(register.mugs.products['gift-mug-personalised']!.box);
+    for (const side of ['front', 'back'] as const) {
+      const c = classic.sides.find((s) => s.id === side)!;
+      expect(c.mockup).toMatchObject({ ref: 'products/mugs-2d/personalised.png', rights: 'cleared' });
+      expect(c).toEqual({ ...personalised.sides.find((s) => s.id === side)!, label: c.label });
+    }
+    // The print stays the product's own: 2700 × 1050 at 300 DPI.
+    expect(classic.print).toMatchObject({ widthPx: 2700, heightPx: 1050, dpi: 300 });
+    expect(viewOf(classic).url).toBe('/media/products/mugs-2d/personalised.png');
   });
 
   it('front is the paired photo’s left half at x 0; back its right half drawn 176 px in; one photo for both', () => {
