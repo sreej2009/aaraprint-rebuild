@@ -1,12 +1,20 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation, useMatches } from 'react-router';
 import { SiteFooter, SiteHeader, SkipLink, UtilityBar } from '@/components/shell';
+import { HomeFooter } from '@/features/home/home-footer';
+import { HomeHeader } from '@/features/home/home-header';
+
+/** A route opts into the homepage's own header and footer with `export const handle = { chrome: 'home' }`. */
+function useHomeChrome() {
+  return useMatches().some((match) => (match.handle as { chrome?: string } | undefined)?.chrome === 'home');
+}
 
 /** Header, footer and main landmark shared by every storefront page. */
 export default function StorefrontLayout() {
   const mainRef = useRef<HTMLElement>(null);
   const { pathname, hash } = useLocation();
   const firstRender = useRef(true);
+  const home = useHomeChrome();
 
   // After client-side navigation, move focus to the new page so screen readers announce it.
   useEffect(() => {
@@ -20,12 +28,18 @@ export default function StorefrontLayout() {
   return (
     <>
       <SkipLink />
-      <UtilityBar />
-      <SiteHeader />
+      {home ? (
+        <HomeHeader />
+      ) : (
+        <>
+          <UtilityBar />
+          <SiteHeader />
+        </>
+      )}
       <main id="main-content" ref={mainRef} tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Outlet />
       </main>
-      <SiteFooter />
+      {home ? <HomeFooter /> : <SiteFooter />}
     </>
   );
 }

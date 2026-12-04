@@ -53,6 +53,21 @@
   --color-guide-safe: #0b7f5c;
   --color-guide-snap: #f23da4;
 
+  /* Homepage, Phase 5 ("Premium Creative Commerce"), in the logo's navy and orange: used by src/features/home only */
+  --color-home-canvas: #fafaf8; /* warm white page */
+  --color-home-ink: #191919; /* deep charcoal text and dark sections */
+  --color-home-ink-muted: #5b5a55; /* secondary text on the light homepage surfaces */
+  --color-home-on-ink-muted: #b4b2aa; /* secondary text on home-ink */
+  --color-home-line: #e4e1da; /* decorative rules */
+  --color-home-accent: #121c60; /* logo navy: actions, links and the navy bands */
+  --color-home-accent-hover: #0b1445;
+  --color-home-on-accent-muted: #b9bfdc; /* secondary text on navy */
+  --color-home-orange: #db4605; /* logo orange: large text, icons and fills only */
+  --color-home-orange-strong: #b83a04; /* orange for small text */
+  --color-home-sand: #f1eee7; /* product tiles */
+  --color-home-navy-soft: #e9ebf5;
+  --color-home-orange-soft: #fcebe2;
+
   /* ------------------------------------------------------------ Typography */
   --font-*: initial;
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
@@ -116,7 +131,13 @@
   --animate-toast-out: fade-out 150ms var(--ease-exit);
   --animate-accordion-down: accordion-down 200ms var(--ease-standard);
   --animate-accordion-up: accordion-up 150ms var(--ease-exit);
+  --animate-caret-blink: caret-blink 1s steps(1, end) infinite; /* homepage headline caret */
 
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
   @keyframes fade-in {
     from {
       opacity: 0;

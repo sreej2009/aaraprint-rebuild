@@ -34,6 +34,19 @@ export const colorTokens = {
   'guide-bleed': '#e5484d',
   'guide-safe': '#0b7f5c',
   'guide-snap': '#f23da4',
+  'home-canvas': '#fafaf8',
+  'home-ink': '#191919',
+  'home-ink-muted': '#5b5a55',
+  'home-on-ink-muted': '#b4b2aa',
+  'home-line': '#e4e1da',
+  'home-accent': '#121c60',
+  'home-accent-hover': '#0b1445',
+  'home-on-accent-muted': '#b9bfdc',
+  'home-orange': '#db4605',
+  'home-orange-strong': '#b83a04',
+  'home-sand': '#f1eee7',
+  'home-navy-soft': '#e9ebf5',
+  'home-orange-soft': '#fcebe2',
 } as const;
 
 export type ColorToken = keyof typeof colorTokens;
@@ -53,6 +66,11 @@ export const colorGroups: { name: string; description: string; tokens: ColorToke
   },
   { name: 'Borders', description: 'Decorative borders, and ≥3:1 borders for form controls.', tokens: ['border', 'border-strong', 'border-hover'] },
   { name: 'Studio guides', description: 'Trim, bleed, safe zone and snapping guides in the Design Studio.', tokens: ['guide-trim', 'guide-bleed', 'guide-safe', 'guide-snap'] },
+  {
+    name: 'Homepage',
+    description: 'The homepage redesign (Phase 5) only, in the logo’s navy and orange. Orange is for large text, icons and fills; small orange text uses home-orange-strong.',
+    tokens: ['home-canvas', 'home-ink', 'home-ink-muted', 'home-on-ink-muted', 'home-line', 'home-accent', 'home-accent-hover', 'home-on-accent-muted', 'home-orange', 'home-orange-strong', 'home-sand', 'home-navy-soft', 'home-orange-soft'],
+  },
 ];
 
 export interface ContrastRequirement {
@@ -85,6 +103,22 @@ export const contrastRequirements: ContrastRequirement[] = [
   { foreground: 'border-strong', background: 'surface-subtle', minimum: 3, usage: 'Form control border on sections' },
   { foreground: 'accent', background: 'surface', minimum: 3, usage: 'Focus ring and selected outline' },
   { foreground: 'accent', background: 'surface-subtle', minimum: 3, usage: 'Focus ring on sections' },
+  { foreground: 'home-ink', background: 'home-canvas', minimum: 4.5, usage: 'Homepage text' },
+  { foreground: 'home-ink-muted', background: 'home-canvas', minimum: 4.5, usage: 'Homepage secondary text' },
+  { foreground: 'home-ink-muted', background: 'home-sand', minimum: 4.5, usage: 'Homepage secondary text on sand' },
+  { foreground: 'home-ink-muted', background: 'surface', minimum: 4.5, usage: 'Homepage secondary text on white' },
+  { foreground: 'home-accent', background: 'home-navy-soft', minimum: 4.5, usage: 'Homepage navy text on soft navy' },
+  { foreground: 'home-accent', background: 'home-orange-soft', minimum: 4.5, usage: 'Homepage navy text on soft orange' },
+  { foreground: 'home-on-accent-muted', background: 'home-accent', minimum: 4.5, usage: 'Homepage secondary text on navy' },
+  { foreground: 'home-orange', background: 'home-canvas', minimum: 3, usage: 'Homepage large orange headline text and icons' },
+  { foreground: 'home-orange', background: 'home-accent', minimum: 3, usage: 'Homepage orange icons and rules on navy' },
+  { foreground: 'home-orange-strong', background: 'home-canvas', minimum: 4.5, usage: 'Homepage small orange text' },
+  { foreground: 'home-orange-strong', background: 'home-orange-soft', minimum: 4.5, usage: 'Homepage small orange text on soft orange' },
+  { foreground: 'home-canvas', background: 'home-ink', minimum: 4.5, usage: 'Homepage text on dark sections' },
+  { foreground: 'home-on-ink-muted', background: 'home-ink', minimum: 4.5, usage: 'Homepage secondary text on dark sections' },
+  { foreground: 'fg-on-accent', background: 'home-accent', minimum: 4.5, usage: 'Homepage primary button' },
+  { foreground: 'fg-on-accent', background: 'home-accent-hover', minimum: 4.5, usage: 'Homepage primary button hover' },
+  { foreground: 'home-accent', background: 'home-canvas', minimum: 4.5, usage: 'Homepage links and focus ring' },
 ];
 
 export const typeScale: { token: string; size: string; lineHeight: string; usage: string; sample: string }[] = [

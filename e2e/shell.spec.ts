@@ -3,8 +3,8 @@ import { expect, test } from './fixtures';
 test.describe('pre-rendering and routing', () => {
   test('home page HTML is pre-rendered with content (works without JavaScript)', async ({ request }) => {
     const html = await (await request.get('/')).text();
-    expect(html).toContain('Custom printing for your brand and big days');
-    expect(html).toContain('Visiting Cards');
+    expect(html).toContain('Turn your ideas into beautifully printed products');
+    expect(html).toContain('Business Cards');
     expect(html).toMatch(/<title>Aaraprint — Custom printing, designed by you<\/title>/);
   });
 
