@@ -372,7 +372,7 @@ describe('one 3D preview for mug and bottle', () => {
     expect(preview3DFor(readProfile(SLUG))?.kind).toBe('bottle');
     expect(preview3DFor(readProfile('mug-classic-photo'))?.kind).toBe('mug');
     expect(preview3DFor(readProfile('gift-mug-custom-black'))?.kind).toBe('mug');
-    for (const slug of ['drinkware-bottle-gym', 'mug-large-latte-15oz', 'business-card-classic', 'apparel-tshirt-classic-cotton']) expect(preview3DFor(readProfile(slug)), slug).toBeNull();
+    for (const slug of ['drinkware-bottle-gym', 'mug-large-latte-15oz', 'business-card-circle', 'apparel-tshirt-classic-cotton']) expect(preview3DFor(readProfile(slug)), slug).toBeNull();
   });
 
   it('the bottle model draws the modelled configurations, names the size drawn, and says why it can’t draw the others', () => {

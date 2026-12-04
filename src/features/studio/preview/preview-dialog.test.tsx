@@ -160,7 +160,7 @@ describe('sides', () => {
     await openPreview(user);
     expect(within(dialog()).getByTestId('preview-empty')).toHaveTextContent('Your design is empty');
     expect(
-      within(dialog())
+      within(within(dialog()).getByRole('radiogroup', { name: 'Side to preview' }))
         .getAllByRole('radio')
         .map((r) => r.textContent),
     ).toEqual(['Front Empty', 'Back Empty']);

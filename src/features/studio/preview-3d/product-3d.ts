@@ -2,22 +2,27 @@ import type { ProductConfiguration } from '@/features/product-workflow/configura
 import type { Product } from '@/lib/catalogue/types';
 import type { StudioProfile } from '../profile/types';
 import { BOTTLE_REFERENCE_LABEL, bottle3DSupport, bottleMaterials, bottleModel, bottleModelledLabels, capacityText, type BottleMaterials } from './bottle-model';
+import { card3DSupport, CARD_REFERENCE_LABEL, cardAppearance, cardShape, formatCardSize, formatCorners, type CardAppearance } from './card-model';
 import { hasMug3D, MUG_REFERENCE_LABEL, mugMaterials, type MugMaterials } from './mug-model';
 import { UMBRELLA_REFERENCE_LABEL, umbrella3DSupport, umbrellaMaterials, type UmbrellaMaterials } from './umbrella-model';
 
 /**
  * The 3D preview's product models (Phase 4 M7 mug, Drinkware V1 bottle, Umbrella Reference
- * V1 single-fold umbrella) behind one entry point.
+ * V1 single-fold umbrella, BC-1 plain business cards) behind one entry point.
  * Preview and Review ask `preview3DFor(profile)` whether a product has a 3D model, and the model
  * what it draws for the design's product configuration. Each model keeps its own geometry,
  * materials, print mapping and camera in its own modules; the 2D | 3D toggle, the lazy loading
  * and the fallback to 2D are shared.
  */
 
-export type Preview3DKind = 'mug' | 'bottle' | 'umbrella';
+export type Preview3DKind = 'mug' | 'bottle' | 'umbrella' | 'card';
 
 /** What a model draws for one design: its kind and its part colours / configuration. */
-export type Preview3DAppearance = { kind: 'mug'; materials: MugMaterials } | { kind: 'bottle'; materials: BottleMaterials } | { kind: 'umbrella'; materials: UmbrellaMaterials };
+export type Preview3DAppearance =
+  | { kind: 'mug'; materials: MugMaterials }
+  | { kind: 'bottle'; materials: BottleMaterials }
+  | { kind: 'umbrella'; materials: UmbrellaMaterials }
+  | { kind: 'card'; materials: CardAppearance };
 
 /** `description`, when given, names the exact model drawn (e.g. its capacity) in place of the model's general one. */
 export type Preview3DState = { status: 'ready'; appearance: Preview3DAppearance; description?: string } | { status: 'unavailable'; message: string };
@@ -69,6 +74,9 @@ const BOTTLE: Preview3DModel = {
 /** The umbrella's canopy takes the product colour the profile lists, so its model reads the profile. */
 type UmbrellaProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'productView' | 'productColours' | 'mode'>;
 
+/** The card is generated from the product's print size, so its model reads the profile too. */
+type CardProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'trim'>;
+
 function umbrellaModel(profile: UmbrellaProfile): Preview3DModel {
   return {
     kind: 'umbrella',
@@ -82,10 +90,32 @@ function umbrellaModel(profile: UmbrellaProfile): Preview3DModel {
   };
 }
 
+function cardModel(profile: CardProfile): Preview3DModel {
+  return {
+    kind: 'card',
+    noun: 'business card',
+    description: '3D preview on a reference business card',
+    referenceLabel: CARD_REFERENCE_LABEL,
+    state(product, configuration) {
+      const result = cardAppearance(product, configuration);
+      if (!result) return { status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED };
+      if (result.status === 'unavailable') return result;
+      // The card is the print area the design is made on (the drawing reads each design's own).
+      const shape = cardShape({ ...profile.print, trim: profile.trim }, result.appearance);
+      return {
+        status: 'ready',
+        appearance: { kind: 'card', materials: result.appearance },
+        description: `3D preview on a reference ${formatCardSize(shape)} business card, ${formatCorners(shape.cornerRadiusMm)}`,
+      };
+    },
+  };
+}
+
 /** The 3D model for a product, or null when it has none (no 2D | 3D toggle is shown). */
-export function preview3DFor(profile: UmbrellaProfile): Preview3DModel | null {
+export function preview3DFor(profile: UmbrellaProfile & CardProfile): Preview3DModel | null {
   if (hasMug3D(profile)) return MUG;
   if (bottle3DSupport(profile).supported) return BOTTLE;
   if (umbrella3DSupport(profile).supported) return umbrellaModel(profile);
+  if (card3DSupport(profile).supported) return cardModel(profile);
   return null;
 }

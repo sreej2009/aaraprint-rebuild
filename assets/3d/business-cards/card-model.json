@@ -1,0 +1,48 @@
+{
+  "schema": "aaraprint.card-model/1",
+  "modelId": "business-card-parametric",
+  "modelVersion": "1.0.0",
+  "productionStatus": "reference-v1",
+  "supplierCertified": false,
+  "label": "Reference V1 — supplier stock and finish specifications pending.",
+  "statusNote": "BC-1 (plain cards). Geometry is generated in the browser from each design's own print size; stock calipers, lamination films and finish values are the card lab's look-dev starting points, not supplier data. See docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md.",
+  "source": {
+    "lab": "aaraprint-3d-lab/business-cards/card-parametric",
+    "presets": "card-presets.json (schema aaraprint.card-presets/0.4)",
+    "handoff": "WEB-HANDOFF.md v1.1",
+    "note": "Values marked \"lab\" are copied unchanged from card-presets.json; \"estimate\" values are scaled from the nearest lab stock by grammage and must be replaced by supplier calipers."
+  },
+  "geometry": {
+    "units": "metres in the scene, millimetres in this file",
+    "frame": "front +Z, top +Y, centred on the trim, thickness centred on z = 0",
+    "minCornerSegments": 12,
+    "maxCornerChordMm": 0.5,
+    "substrateUvMm": 100,
+    "edgeUvMm": 100
+  },
+  "stocks": {
+    "uncoated_300": { "label": "300gsm uncoated", "gsm": 300, "caliperMm": 0.4, "coated": false, "edgeRgbLinear": [0.86, 0.85, 0.82], "source": "lab" },
+    "uncoated_350": { "label": "350gsm uncoated", "gsm": 350, "caliperMm": 0.47, "coated": false, "edgeRgbLinear": [0.86, 0.85, 0.82], "source": "estimate: uncoated_300 × 350/300" },
+    "coated_300": { "label": "300gsm coated", "gsm": 300, "caliperMm": 0.33, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "estimate: coated_350 × 300/350" },
+    "coated_350": { "label": "350gsm coated", "gsm": 350, "caliperMm": 0.38, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "lab" },
+    "coated_400": { "label": "400gsm coated", "gsm": 400, "caliperMm": 0.44, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "lab" },
+    "coated_600": { "label": "600gsm (two plies)", "gsm": 600, "caliperMm": 0.65, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "estimate: coated_350 × 600/350" },
+    "linen_300": { "label": "300gsm linen", "gsm": 300, "caliperMm": 0.42, "coated": false, "texture": "linen", "edgeRgbLinear": [0.88, 0.86, 0.8], "source": "lab" }
+  },
+  "finishes": {
+    "uncoated": { "label": "Uncoated", "filmMm": 0, "roughness": 0.86, "clearcoat": 0, "clearcoatRoughness": 0, "sheen": 0.15, "sheenRoughness": 0.5, "saturation": 0.88, "value": 0.96, "source": "lab" },
+    "matte_lam": { "label": "Matte lamination", "filmMm": 0.025, "roughness": 0.64, "clearcoat": 0, "clearcoatRoughness": 0, "sheen": 0, "sheenRoughness": 0.5, "saturation": 0.95, "value": 0.98, "source": "lab" },
+    "gloss_lam": { "label": "Gloss lamination", "filmMm": 0.025, "roughness": 0.6, "clearcoat": 1, "clearcoatRoughness": 0.05, "sheen": 0, "sheenRoughness": 0.5, "saturation": 1.05, "value": 1, "source": "lab" },
+    "uv_gloss": { "label": "High-gloss UV coating", "filmMm": 0.025, "roughness": 0.6, "clearcoat": 1, "clearcoatRoughness": 0.03, "sheen": 0, "sheenRoughness": 0.5, "saturation": 1.05, "value": 1, "source": "estimate: gloss_lam with the lab's spot-UV coat roughness (0.03) over the whole side" },
+    "soft_touch": { "label": "Soft-touch lamination", "filmMm": 0.03, "roughness": 0.74, "clearcoat": 0, "clearcoatRoughness": 0, "sheen": 0.35, "sheenRoughness": 0.3, "saturation": 0.93, "value": 0.96, "source": "lab" }
+  },
+  "textures": {
+    "linen": { "file": "linen-normal-512.png", "tileMm": 25.6, "depthMm": 0.035, "normalScale": 1, "uvSet": 1, "convention": "OpenGL +Y, glTF image origin (flipY false)", "source": "lab textures/stocks/linen_normal.png, 2 × 2 downsampled (build-linen-normal.mjs)" }
+  },
+  "substrates": {
+    "paper-white": { "label": "Paper white", "hex": "#ffffff", "source": "the Studio's unprinted paper" },
+    "linen-natural-white": { "label": "Natural White", "hex": "#f4f0e6", "source": "estimate: look-dev shade, confirm against a sample" },
+    "linen-bright-white": { "label": "Bright White", "hex": "#fbfbf9", "source": "estimate: look-dev shade, confirm against a sample" },
+    "linen-ivory": { "label": "Ivory", "hex": "#f0e7d2", "source": "estimate: look-dev shade, confirm against a sample" }
+  }
+}

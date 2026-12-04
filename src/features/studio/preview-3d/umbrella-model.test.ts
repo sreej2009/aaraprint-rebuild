@@ -223,7 +223,7 @@ describe('which products get the 3D umbrella', () => {
   });
 
   it('is not rainwear, the canopy tent or any other family; mugs and bottles keep their own models', () => {
-    for (const slug of ['rainwear-waterproof-jacket-standard', 'cap-rain-waterproof', 'flyer-canopy-tent', 'business-card-classic']) {
+    for (const slug of ['rainwear-waterproof-jacket-standard', 'cap-rain-waterproof', 'flyer-canopy-tent', 'business-card-circle']) {
       expect(umbrella3DSupport(readProfile(slug))).toEqual({ supported: false, reason: 'not-umbrella' });
       expect(preview3DFor(readProfile(slug)), slug).toBeNull();
     }

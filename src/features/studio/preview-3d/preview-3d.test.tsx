@@ -15,9 +15,11 @@ import {
   MUG_3D_FAILED,
   MUG_3D_NO_WEBGL,
   setBottle3DRendererForTests,
+  setCard3DRendererForTests,
   setMug3DRendererForTests,
   setUmbrella3DRendererForTests,
   type Bottle3DPreviewProps,
+  type Card3DPreviewProps,
   type Mug3DPreviewProps,
   type Umbrella3DPreviewProps,
 } from './renderer-3d';
@@ -90,6 +92,22 @@ function StubUmbrella(props: Umbrella3DPreviewProps) {
   );
 }
 
+const drawnCards: Card3DPreviewProps[] = [];
+function StubCard(props: Card3DPreviewProps) {
+  if (failing.on) throw new Error('WebGL went away');
+  drawnCards.push(props);
+  return (
+    <div
+      data-testid="card-3d-stub"
+      data-side={props.sideId}
+      data-sides={props.surfaces.map((s) => `${s.id}:${s.elements.length}`).join(' ')}
+      data-finish={props.materials.finish}
+      data-stock={props.materials.stock}
+      data-corner-radius={props.materials.cornerRadiusMm ?? 'profile'}
+    />
+  );
+}
+
 const realMatchMedia = window.matchMedia;
 function setWidth(width: number) {
   window.matchMedia = ((query: string) => ({
@@ -105,10 +123,12 @@ beforeEach(() => {
   drawn.length = 0;
   drawnBottles.length = 0;
   drawnUmbrellas.length = 0;
+  drawnCards.length = 0;
   setPreviewRendererForTests(stub2d);
   setMug3DRendererForTests(Stub3D);
   setBottle3DRendererForTests(StubBottle);
   setUmbrella3DRendererForTests(StubUmbrella);
+  setCard3DRendererForTests(StubCard);
   setWebglAvailableForTests(true);
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
   // jsdom loads no images: the mug photo (2D on the product) resolves at once.
@@ -120,6 +140,7 @@ afterEach(() => {
   setMug3DRendererForTests(null);
   setBottle3DRendererForTests(null);
   setUmbrella3DRendererForTests(null);
+  setCard3DRendererForTests(null);
   setWebglAvailableForTests(null);
   setGraphicsLibraryForTests(null);
   setImageLoaderForTests(null);
@@ -167,7 +188,7 @@ describe('2D | 3D', () => {
   });
 
   it('is not offered for other products or for mugs the model does not stand for', async () => {
-    for (const slug of ['business-card-classic', 'mug-large-latte-15oz']) {
+    for (const slug of ['business-card-circle', 'mug-large-latte-15oz']) {
       const user = renderStudio(slug);
       await openPreview(user);
       expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
@@ -492,5 +513,129 @@ describe('the single-fold umbrella (Umbrella Reference V1)', () => {
     await user.click(choose('3D'));
     expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
     expect(within(dialog()).queryByTestId('umbrella-3d-stub')).not.toBeInTheDocument();
+  });
+});
+
+describe('plain business cards (BC-1)', () => {
+  const SLUG = 'business-card-standard';
+  /** The catalogue variant with this option value (other groups: the first value). */
+  const variantWith = (slug: string, key: string) => {
+    const product = readProduct(slug);
+    const ids = product.optionGroups.map((g) => (g.values.find((v) => v.key === key) ?? g.values[0]!).id);
+    return product.variants.find((v) => ids.every((id) => v.optionValueIds.includes(id)))!;
+  };
+
+  it('offers 2D | 3D, starts on 2D and draws nothing 3D until chosen', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    expect(drawnCards).toHaveLength(0);
+  });
+
+  it('draws the front and back on the card, faces the side chosen, says what it is, and goes back to the same 2D preview', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    const area = () => within(dialog()).getByTestId('preview-area');
+    const view2d = area().getAttribute('data-view');
+    const before = area().getAttribute('aria-label');
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('card-3d-stub');
+    // The card's own drawing, no other model's.
+    expect(drawn).toHaveLength(0);
+    expect(drawnBottles).toHaveLength(0);
+    expect(drawnUmbrellas).toHaveLength(0);
+    expect(stub).toHaveAttribute('data-side', 'front');
+    // The sample design's artwork on both sides, as the 2D editor has it.
+    expect(stub.dataset.sides).toMatch(/^front:[1-9]\d* back:[1-9]\d*$/);
+    expect(stub).toHaveAttribute('data-finish', 'matte_lam');
+    expect(stub).toHaveAttribute('data-stock', 'coated_350');
+    expect(area()).toHaveAttribute('data-view', '3d');
+    expect(area().getAttribute('aria-label')).toMatch(/^Front side on the 3D business card: /);
+    expect(
+      within(dialog()).getByText(/· 3D preview on a reference 88\.9 × 50\.8 mm business card, square corners · Reference V1 — supplier stock and finish specifications pending\. Colours and print area approximate\./),
+    ).toBeInTheDocument();
+
+    const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+    for (const side of ['Back', 'Front', 'Back'] as const) {
+      await user.click(within(sides).getByRole('radio', { name: new RegExp(`^${side}`) }));
+      expect(within(dialog()).getByTestId('card-3d-stub')).toHaveAttribute('data-side', side.toLowerCase());
+    }
+    // The design drawn is the same design every time.
+    const artwork = drawnCards.map((p) => p.surfaces.map((s) => s.elements.length).join());
+    expect(new Set(artwork).size).toBe(1);
+
+    // Back to 2D: the side chosen in 3D stays chosen, then the same 2D preview as before.
+    await user.click(choose('2D'));
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    expect(area()).toHaveAttribute('data-view', view2d);
+    expect(within(sides).getByRole('radio', { name: /^Back/ })).toHaveAttribute('aria-checked', 'true');
+    await user.click(within(sides).getByRole('radio', { name: /^Front/ }));
+    expect(area().getAttribute('aria-label')).toBe(before);
+  });
+
+  it('never changes the design: no undo step', async () => {
+    const user = renderStudio(SLUG);
+    const undo = () => screen.getByRole('button', { name: /^Undo/ });
+    const undoBefore = undo().hasAttribute('disabled') || undo().getAttribute('aria-disabled') === 'true';
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await within(dialog()).findByTestId('card-3d-stub');
+    await user.click(choose('2D'));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(undo().hasAttribute('disabled') || undo().getAttribute('aria-disabled') === 'true').toBe(undoBefore);
+  });
+
+  it('follows the finish chosen', async () => {
+    const user = renderStudio('business-card-glossy');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('card-3d-stub')).toHaveAttribute('data-finish', 'gloss_lam');
+  });
+
+  it('follows the Corner Radius chosen', async () => {
+    const user = renderStudio('business-card-rounded-corner', { variantId: variantWith('business-card-rounded-corner', 'radius-6mm').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('card-3d-stub')).toHaveAttribute('data-corner-radius', '6');
+    expect(within(dialog()).getByText(/business card, 6 mm rounded corners ·/)).toBeInTheDocument();
+  });
+
+  it('stays on 2D, and says why, for a finish the 3D card doesn’t show (spot gloss)', async () => {
+    const user = renderStudio('business-card-premium-matte', { variantId: variantWith('business-card-premium-matte', 'lam-spot-gloss').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog()).getByRole('status')).toHaveTextContent('The 3D preview doesn’t show spot gloss yet');
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    expect(drawnCards).toHaveLength(0);
+  });
+
+  it('is not offered for cards outside BC-1', async () => {
+    // A die-cut shape, a foil card and a kraft card: later phases (BC-2 onwards).
+    for (const slug of ['business-card-circle', 'business-card-foil', 'business-card-kraft']) {
+      const user = renderStudio(slug);
+      await openPreview(user);
+      expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      document.body.innerHTML = '';
+    }
+    expect(drawnCards).toHaveLength(0);
+  });
+
+  it('falls back to 2D when the drawing fails, and without WebGL', async () => {
+    failing.on = true;
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
+    expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED);
+    failing.on = false;
+    setWebglAvailableForTests(false);
+    await user.click(choose('3D'));
+    expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
   });
 });
