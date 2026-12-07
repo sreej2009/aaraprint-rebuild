@@ -2,7 +2,7 @@ import type { ProductConfiguration } from '@/features/product-workflow/configura
 import type { Product } from '@/lib/catalogue/types';
 import type { StudioProfile } from '../profile/types';
 import { BOTTLE_REFERENCE_LABEL, bottle3DSupport, bottleMaterials, bottleModel, bottleModelledLabels, capacityText, type BottleMaterials } from './bottle-model';
-import { card3DSupport, CARD_REFERENCE_LABEL, cardAppearance, cardShape, formatCardSize, formatCorners, type CardAppearance } from './card-model';
+import { card3DSupport, CARD_REFERENCE_LABEL, cardAppearance, cardShape, formatCardBuild, formatCardSize, formatCorners, type CardAppearance } from './card-model';
 import { hasMug3D, MUG_REFERENCE_LABEL, mugMaterials, type MugMaterials } from './mug-model';
 import { UMBRELLA_REFERENCE_LABEL, umbrella3DSupport, umbrellaMaterials, type UmbrellaMaterials } from './umbrella-model';
 
@@ -105,7 +105,7 @@ function cardModel(profile: CardProfile): Preview3DModel {
       return {
         status: 'ready',
         appearance: { kind: 'card', materials: result.appearance },
-        description: `3D preview on a reference ${formatCardSize(shape)} business card, ${formatCorners(shape.cornerRadiusMm)}`,
+        description: `3D preview on a reference ${formatCardSize(shape)} business card, ${formatCorners(shape.cornerRadiusMm)}${formatCardBuild(result.appearance)}`,
       };
     },
   };

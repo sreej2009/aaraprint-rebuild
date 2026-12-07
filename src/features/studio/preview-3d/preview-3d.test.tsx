@@ -10,6 +10,7 @@ import { setPreviewRendererForTests, type PreviewCanvasProps, type PreviewThumbn
 import type { StudioProfile } from '../profile/types';
 import { StudioApp } from '../shell/studio-app';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
+import { CARD_PAINTED_EDGE } from './card-model';
 import { bottleNotModelledMessage } from './product-3d';
 import {
   MUG_3D_FAILED,
@@ -104,6 +105,9 @@ function StubCard(props: Card3DPreviewProps) {
       data-finish={props.materials.finish}
       data-stock={props.materials.stock}
       data-corner-radius={props.materials.cornerRadiusMm ?? 'profile'}
+      data-thickness={props.materials.thicknessMm}
+      data-plies={props.materials.plies}
+      data-core={props.materials.core ?? 'none'}
     />
   );
 }
@@ -516,14 +520,15 @@ describe('the single-fold umbrella (Umbrella Reference V1)', () => {
   });
 });
 
+/** The catalogue variant with this option value (other groups: the first value). */
+const variantWith = (slug: string, key: string) => {
+  const product = readProduct(slug);
+  const ids = product.optionGroups.map((g) => (g.values.find((v) => v.key === key) ?? g.values[0]!).id);
+  return product.variants.find((v) => ids.every((id) => v.optionValueIds.includes(id)))!;
+};
+
 describe('plain business cards (BC-1)', () => {
   const SLUG = 'business-card-standard';
-  /** The catalogue variant with this option value (other groups: the first value). */
-  const variantWith = (slug: string, key: string) => {
-    const product = readProduct(slug);
-    const ids = product.optionGroups.map((g) => (g.values.find((v) => v.key === key) ?? g.values[0]!).id);
-    return product.variants.find((v) => ids.every((id) => v.optionValueIds.includes(id)))!;
-  };
 
   it('offers 2D | 3D, starts on 2D and draws nothing 3D until chosen', async () => {
     const user = renderStudio(SLUG);
@@ -550,6 +555,10 @@ describe('plain business cards (BC-1)', () => {
     expect(stub.dataset.sides).toMatch(/^front:[1-9]\d* back:[1-9]\d*$/);
     expect(stub).toHaveAttribute('data-finish', 'matte_lam');
     expect(stub).toHaveAttribute('data-stock', 'coated_350');
+    // BC-1 cards keep their single sheet and thickness.
+    expect(stub).toHaveAttribute('data-plies', '1');
+    expect(stub).toHaveAttribute('data-core', 'none');
+    expect(stub).toHaveAttribute('data-thickness', '0.43');
     expect(area()).toHaveAttribute('data-view', '3d');
     expect(area().getAttribute('aria-label')).toMatch(/^Front side on the 3D business card: /);
     expect(
@@ -628,6 +637,78 @@ describe('plain business cards (BC-1)', () => {
   it('falls back to 2D when the drawing fails, and without WebGL', async () => {
     failing.on = true;
     const user = renderStudio(SLUG);
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
+    expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED);
+    failing.on = false;
+    setWebglAvailableForTests(false);
+    await user.click(choose('3D'));
+    expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+  });
+});
+
+describe('Extra Thick business cards (BC-2)', () => {
+  const SLUG = 'business-card-extra-thick';
+
+  it('offers 2D | 3D for White Core, starts on 2D and draws nothing 3D until chosen', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(drawnCards).toHaveLength(0);
+  });
+
+  it('White Core: two layers, about 0.81 mm (provisional), both sides, and back to the same 2D preview with the side kept', async () => {
+    const user = renderStudio(SLUG);
+    await openPreview(user);
+    const area = () => within(dialog()).getByTestId('preview-area');
+    const view2d = area().getAttribute('data-view');
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('card-3d-stub');
+    expect(stub).toHaveAttribute('data-stock', 'duplex_350x2');
+    expect(stub).toHaveAttribute('data-finish', 'uncoated');
+    expect(stub).toHaveAttribute('data-plies', '2');
+    expect(stub).toHaveAttribute('data-core', 'none');
+    expect(stub).toHaveAttribute('data-thickness', '0.813');
+    expect(stub.dataset.sides).toMatch(/^front:\d+ back:\d+$/);
+    expect(
+      within(dialog()).getByText(/· 3D preview on a reference 88\.9 × 50\.8 mm business card, square corners, white core, about 0\.81 mm thick \(provisional\) ·/),
+    ).toBeInTheDocument();
+
+    const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+    await user.click(within(sides).getByRole('radio', { name: /^Back/ }));
+    expect(within(dialog()).getByTestId('card-3d-stub')).toHaveAttribute('data-side', 'back');
+    await user.click(choose('2D'));
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    expect(area()).toHaveAttribute('data-view', view2d);
+    expect(within(sides).getByRole('radio', { name: /^Back/ })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('Black Core (Duplex): the black core between the layers', async () => {
+    const user = renderStudio(SLUG, { variantId: variantWith(SLUG, 'edge-black').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('card-3d-stub');
+    expect(stub).toHaveAttribute('data-core', 'black');
+    expect(stub).toHaveAttribute('data-plies', '2');
+    expect(stub).toHaveAttribute('data-thickness', '0.813');
+    expect(within(dialog()).getByText(/business card, square corners, black core, about 0\.81 mm thick \(provisional\) ·/)).toBeInTheDocument();
+  });
+
+  it('Painted Colour Edge stays on 2D and says why', async () => {
+    const user = renderStudio(SLUG, { variantId: variantWith(SLUG, 'edge-painted').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog()).getByRole('status')).toHaveTextContent(CARD_PAINTED_EDGE);
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    expect(drawnCards).toHaveLength(0);
+  });
+
+  it('falls back to 2D when the drawing fails, and without WebGL', async () => {
+    failing.on = true;
+    const user = renderStudio(SLUG, { variantId: variantWith(SLUG, 'edge-black').id });
     await openPreview(user);
     await user.click(choose('3D'));
     await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { availabilityOf } from '@/lib/catalogue/launch';
 import type { Product } from '@/lib/catalogue/types';
+import { computedPriceCents, resolveVariant } from '@/lib/pricing';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
-import { CARD_3D_PRODUCTS, CARD_MODEL, CARD_OPTION_UNKNOWN, card3DSupport, cardAppearance, cardShape, formatCardSize, formatCorners, parseCardModel } from './card-model';
+import { CARD_3D_PRODUCTS, CARD_MODEL, CARD_OPTION_UNKNOWN, CARD_PAINTED_EDGE, card3DSupport, cardAppearance, cardShape, formatCardBuild, formatCardSize, formatCorners, parseCardModel } from './card-model';
 import { preview3DFor, PREVIEW_3D_UNSUPPORTED } from './product-3d';
 
 /** The BC-1 cards (docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md §9), by catalogue name. */
@@ -21,7 +22,12 @@ const BC1: Record<string, string> = {
   'business-card-linen-textured': 'Linen Textured Business Cards',
 };
 
-/** Out of BC-1: later phases, other materials, shapes, holders and services. */
+/** BC-2 adds Extra Thick (White Core and Black Core). */
+const BC2: Record<string, string> = {
+  'business-card-extra-thick': 'Extra Thick Business Cards',
+};
+
+/** Not drawn: later phases, other materials, shapes, holders and services. */
 const NOT_BC1 = [
   'business-card-foil',
   'business-card-raised-foil',
@@ -37,7 +43,6 @@ const NOT_BC1 = [
   'business-card-pearl',
   'business-card-diamond',
   'business-card-magnetic',
-  'business-card-extra-thick',
   'card-accessory-leatherite-holder',
   'card-service-design',
 ];
@@ -59,7 +64,9 @@ describe('card model data', () => {
     expect(CARD_MODEL.productionStatus).toBe('reference-v1');
     expect(CARD_MODEL.supplierCertified).toBe(false);
     expect(CARD_MODEL.label).toMatch(/^Reference V1 — supplier/);
-    for (const stock of Object.values(CARD_MODEL.stocks)) expect(stock.source).toMatch(/^(lab|estimate: )/);
+    for (const stock of Object.values(CARD_MODEL.stocks)) expect(stock.source).toMatch(stock.provisional ? /^PROVISIONAL, supplier confirmation pending\./ : /^(lab|estimate: )/);
+    expect(CARD_MODEL.cores.black.source).toMatch(/^ESTIMATE, supplier confirmation pending\./);
+    expect(CARD_MODEL.edge.source).toMatch(/^lab: /);
     for (const finish of Object.values(CARD_MODEL.finishes)) expect(finish.source).toMatch(/^(lab|estimate: )/);
   });
 
@@ -80,13 +87,17 @@ describe('card model data', () => {
     expect(() => parseCardModel({ ...CARD_MODEL, stocks: { ...CARD_MODEL.stocks, coated_350: { ...CARD_MODEL.stocks.coated_350, caliperMm: 0 } } })).toThrow(/caliper/);
     expect(() => parseCardModel({ ...CARD_MODEL, finishes: { ...CARD_MODEL.finishes, gloss_lam: { ...CARD_MODEL.finishes.gloss_lam, roughness: 2 } } })).toThrow(/roughness/);
     expect(() => parseCardModel({ ...CARD_MODEL, substrates: { ...CARD_MODEL.substrates, 'paper-white': { label: 'x', hex: 'white', source: 'x' } } })).toThrow(/#rrggbb/);
+    expect(() => parseCardModel({ ...CARD_MODEL, stocks: { ...CARD_MODEL.stocks, duplex_350x2: { ...CARD_MODEL.stocks.duplex_350x2, source: 'lab' } } })).toThrow(/provisional/);
+    expect(() => parseCardModel({ ...CARD_MODEL, stocks: { ...CARD_MODEL.stocks, duplex_350x2: { ...CARD_MODEL.stocks.duplex_350x2, plies: 7 } } })).toThrow(/plies/);
+    expect(() => parseCardModel({ ...CARD_MODEL, cores: { black: { ...CARD_MODEL.cores.black, fraction: 0 } } })).toThrow(/core/);
+    expect(() => parseCardModel({ ...CARD_MODEL, edge: { ...CARD_MODEL.edge, paperRoughness: 3 } })).toThrow(/edge/);
   });
 });
 
 describe('which cards get the 3D card', () => {
-  it('the 12 BC-1 cards, all orderable, with their catalogue names', () => {
-    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys(BC1).sort());
-    for (const [slug, name] of Object.entries(BC1)) {
+  it('the 12 BC-1 cards and BC-2’s Extra Thick, all orderable, with their catalogue names', () => {
+    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys({ ...BC1, ...BC2 }).sort());
+    for (const [slug, name] of Object.entries({ ...BC1, ...BC2 })) {
       expect(readProduct(slug).name, slug).toBe(name);
       expect(availabilityOf(slug), slug).toBe('available');
       expect(card3DSupport(readProfile(slug)), slug).toEqual({ supported: true });
@@ -175,6 +186,110 @@ describe('what the card looks like', () => {
     ready(product, configuration);
     expect(JSON.stringify(product)).toBe(before);
     expect(JSON.stringify(configuration)).toBe(configBefore);
+  });
+});
+
+describe('BC-2: thickness and core edges', () => {
+  const extra = readProduct('business-card-extra-thick');
+  const quantities = extra.optionGroups.find((g) => g.name === 'Quantity')!;
+  const edges = extra.optionGroups.find((g) => g.name === 'Edge Colour')!;
+
+  it('Extra Thick: two uncoated layers, 0.813 mm (32pt, provisional), White Core by default', () => {
+    expect(ready(extra)).toMatchObject({
+      stock: 'duplex_350x2',
+      finish: 'uncoated',
+      thicknessMm: 0.813,
+      thicknessProvisional: true,
+      plies: 2,
+      core: null,
+      keys: ['edge-white'],
+      edge: { plyLine: 0.15, coreFraction: 0, filmFraction: 0 },
+    });
+    expect(CARD_MODEL.stocks.duplex_350x2.source).toMatch(/32pt = 0\.032 in = 0\.813 mm/);
+  });
+
+  it('Black Core (Duplex): the same card with the black core between its layers', () => {
+    expect(ready(extra, withKey(extra, 'edge-black'))).toMatchObject({
+      stock: 'duplex_350x2',
+      thicknessMm: 0.813,
+      plies: 2,
+      core: 'black',
+      keys: ['edge-black'],
+      edge: { coreFraction: 0.2, coreRgb: [0.02, 0.02, 0.022], plyLine: 0.15 },
+    });
+  });
+
+  it('Painted Colour Edge stays on 2D and says why: no colour is offered, none is guessed', () => {
+    expect(cardAppearance(extra, withKey(extra, 'edge-painted'))).toEqual({ status: 'unavailable', message: CARD_PAINTED_EDGE });
+    expect(CARD_PAINTED_EDGE).toBe('The 3D preview isn’t available for painted colour edges, so you’re seeing the 2D preview. Your choices are unchanged.');
+    expect(Object.keys(CARD_MODEL.cores)).toEqual(['black']);
+  });
+
+  it('every quantity × edge combination: its own catalogue SKU and price, unchanged; 3D for white and black only', () => {
+    expect(quantities.values).toHaveLength(4);
+    expect(edges.values.map((v) => v.key)).toEqual(['edge-white', 'edge-black', 'edge-painted']);
+    for (const quantity of quantities.values) {
+      for (const edge of edges.values) {
+        const selection = { [quantities.id]: quantity.id, [edges.id]: edge.id };
+        const variant = resolveVariant(extra, selection)!;
+        // The catalogue's own variant and price for this combination, exactly as before BC-2.
+        expect(variant.sku, `${quantity.key} ${edge.key}`).toBe(`BUSINESS-CARD-EXTRA-THICK-${quantity.key.toUpperCase()}-${edge.key.toUpperCase()}`);
+        expect(variant.priceCents, `${quantity.key} ${edge.key}`).toBe(computedPriceCents(extra, selection));
+        const expected =
+          edge.key === 'edge-painted'
+            ? { status: 'unavailable', message: CARD_PAINTED_EDGE }
+            : { status: 'ready', appearance: { core: edge.key === 'edge-black' ? 'black' : null, thicknessMm: 0.813 } };
+        expect(cardAppearance(extra, { options: selection }), `${quantity.key} ${edge.key}`).toMatchObject(expected);
+      }
+    }
+    expect(edges.values.map((v) => v.priceDeltaCents)).toEqual([0, 3000, 4500]);
+  });
+
+  it('describes the card it draws: the core and the provisional thickness', () => {
+    const model = preview3DFor(readProfile('business-card-extra-thick'))!;
+    expect(model.state(extra, { options: {}, studio: {} })).toMatchObject({
+      status: 'ready',
+      description: '3D preview on a reference 88.9 × 50.8 mm business card, square corners, white core, about 0.81 mm thick (provisional)',
+    });
+    expect(model.state(extra, { ...withKey(extra, 'edge-black'), studio: {} })).toMatchObject({
+      description: '3D preview on a reference 88.9 × 50.8 mm business card, square corners, black core, about 0.81 mm thick (provisional)',
+    });
+    expect(model.state(extra, { ...withKey(extra, 'edge-painted'), studio: {} })).toEqual({ status: 'unavailable', message: CARD_PAINTED_EDGE });
+    // Single-sheet cards: their description is unchanged.
+    expect(formatCardBuild(ready(readProduct('business-card-standard')))).toBe('');
+  });
+
+  it('Premium Matte and Premium Plus keep their BC-1 stock, thickness and single-sheet edge (supplier pending)', () => {
+    const premium = readProduct('business-card-premium-matte');
+    expect(ready(premium)).toMatchObject({ stock: 'coated_400', thicknessMm: 0.5, plies: 1, core: null, thicknessProvisional: false, edge: { plyLine: 0, coreFraction: 0 } });
+    const plus = readProduct('business-card-premium-plus');
+    expect(ready(plus)).toMatchObject({ stock: 'coated_400', thicknessMm: 0.49, plies: 1, edge: { plyLine: 0 } });
+    expect(ready(plus, withKey(plus, 'weight-600gsm'))).toMatchObject({ stock: 'coated_600', thicknessMm: 0.7, plies: 1, core: null, edge: { plyLine: 0, coreFraction: 0 } });
+    expect(CARD_MODEL.stocks.coated_600.plies).toBeUndefined();
+  });
+
+  it('every BC-1 card keeps its thickness; its edge is its stock colour with its lamination film', () => {
+    const expected: Record<string, number> = {
+      'business-card-standard': 0.43,
+      'business-card-classic': 0.4,
+      'business-card-bulk': 0.43,
+      'business-card-matte': 0.38,
+      'business-card-glossy': 0.43,
+      'business-card-premium-matte': 0.5,
+      'business-card-velvet-touch': 0.44,
+      'business-card-premium-plus': 0.49,
+      'business-card-qr-code': 0.43,
+      'business-card-rounded-corner': 0.43,
+      'business-card-square': 0.43,
+      'business-card-linen-textured': 0.42,
+    };
+    for (const slug of Object.keys(BC1)) {
+      const look = ready(readProduct(slug));
+      expect(look.thicknessMm, slug).toBe(expected[slug]);
+      expect(look, slug).toMatchObject({ plies: 1, core: null, thicknessProvisional: false });
+      expect(look.edge.frontRgb, slug).toEqual(CARD_MODEL.stocks[look.stock].edgeRgbLinear);
+      expect(look.edge.filmFraction, slug).toBeCloseTo(CARD_MODEL.finishes[look.finish].filmMm / look.thicknessMm, 9);
+    }
   });
 });
 

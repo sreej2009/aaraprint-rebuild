@@ -19,7 +19,7 @@ declare global {
 }
 
 const SLUG = 'business-card-standard';
-const MODEL = 'business-card-parametric@1.0.0';
+const MODEL = 'business-card-parametric@1.1.0';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const WIDTHS = [
   { name: 'desktop 1440', width: 1440, height: 900 },

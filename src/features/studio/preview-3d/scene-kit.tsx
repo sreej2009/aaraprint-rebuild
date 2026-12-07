@@ -249,10 +249,32 @@ export interface SceneFrame {
 }
 
 /**
+ * A different framing asked for (the card's Edge view): when `key` changes, the view eases to
+ * `theta` (default: the side) at the new frame's fit. Decided here, where the new frame is known:
+ * the 3D scene commits after the page around it, so the page can't ask for it afterwards.
+ */
+export interface RigRefit {
+  key: string;
+  theta?: number | undefined;
+}
+
+/**
  * Orbit controls plus the moves the buttons and keys ask for: turn to a side, turn by a step, zoom
  * within limits, reset. Moves ease over a few frames, or jump when the visitor prefers less motion.
  */
-export function CameraRig({ rigRef, frame: scene, sideTheta, reducedMotion }: { rigRef: { current: RigApi | null }; frame: SceneFrame; sideTheta: number; reducedMotion: boolean }) {
+export function CameraRig({
+  rigRef,
+  frame: scene,
+  sideTheta,
+  reducedMotion,
+  refit,
+}: {
+  rigRef: { current: RigApi | null };
+  frame: SceneFrame;
+  sideTheta: number;
+  reducedMotion: boolean;
+  refit?: RigRefit | undefined;
+}) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
@@ -315,6 +337,8 @@ export function CameraRig({ rigRef, frame: scene, sideTheta, reducedMotion }: { 
 
   // First view and every side switch: face the side, the whole product in view.
   const firstFit = useRef(true);
+  const refitKey = refit?.key;
+  const lastRefit = useRef(refitKey);
   useEffect(() => {
     if (firstFit.current) {
       firstFit.current = false;
@@ -325,10 +349,15 @@ export function CameraRig({ rigRef, frame: scene, sideTheta, reducedMotion }: { 
       invalidate();
       return;
     }
+    if (refitKey !== lastRefit.current) {
+      lastRefit.current = refitKey;
+      moveTo(refit?.theta ?? sideTheta, fit);
+      return;
+    }
     moveTo(sideTheta, current().radius);
-    // Only a side switch moves the view; zoom and screen changes keep it.
+    // Only a side switch (or a refit) moves the view; zoom and screen changes keep it.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [sideTheta]);
+  }, [sideTheta, refitKey]);
 
   useEffect(() => {
     rigRef.current = {

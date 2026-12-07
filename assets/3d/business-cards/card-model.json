@@ -1,11 +1,11 @@
 {
   "schema": "aaraprint.card-model/1",
   "modelId": "business-card-parametric",
-  "modelVersion": "1.0.0",
+  "modelVersion": "1.1.0",
   "productionStatus": "reference-v1",
   "supplierCertified": false,
   "label": "Reference V1 — supplier stock and finish specifications pending.",
-  "statusNote": "BC-1 (plain cards). Geometry is generated in the browser from each design's own print size; stock calipers, lamination films and finish values are the card lab's look-dev starting points, not supplier data. See docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md.",
+  "statusNote": "BC-1 (plain cards) and BC-2 (thickness and core edges: Extra Thick White Core and Black Core). Geometry is generated in the browser from each design's own print size; stock calipers, lamination films and finish values are the card lab's look-dev starting points, not supplier data. See docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md.",
   "source": {
     "lab": "aaraprint-3d-lab/business-cards/card-parametric",
     "presets": "card-presets.json (schema aaraprint.card-presets/0.4)",
@@ -27,7 +27,18 @@
     "coated_350": { "label": "350gsm coated", "gsm": 350, "caliperMm": 0.38, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "lab" },
     "coated_400": { "label": "400gsm coated", "gsm": 400, "caliperMm": 0.44, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "lab" },
     "coated_600": { "label": "600gsm (two plies)", "gsm": 600, "caliperMm": 0.65, "coated": true, "edgeRgbLinear": [0.9, 0.9, 0.89], "source": "estimate: coated_350 × 600/350" },
-    "linen_300": { "label": "300gsm linen", "gsm": 300, "caliperMm": 0.42, "coated": false, "texture": "linen", "edgeRgbLinear": [0.88, 0.86, 0.8], "source": "lab" }
+    "linen_300": { "label": "300gsm linen", "gsm": 300, "caliperMm": 0.42, "coated": false, "texture": "linen", "edgeRgbLinear": [0.88, 0.86, 0.8], "source": "lab" },
+    "duplex_350x2": {
+      "label": "Two 350gsm layers (32pt)",
+      "gsm": 700,
+      "caliperMm": 0.813,
+      "coated": false,
+      "plies": 2,
+      "plyLine": 0.15,
+      "edgeRgbLinear": [0.9, 0.9, 0.89],
+      "provisional": true,
+      "source": "PROVISIONAL, supplier confirmation pending. Catalogue copy (Extra Thick Business Cards): 'Two layers of 350gsm stock laminated into one substantial 32pt card' — 32pt = 0.032 in = 0.813 mm, two layers. Agrees with the lab's duplex_700 assumption (0.80 mm, 2 plies). Edge colour: the lab's duplex_700. plyLine (how dark the bond between the layers reads): the lab's triplex value 0.15, an estimate."
+    }
   },
   "finishes": {
     "uncoated": { "label": "Uncoated", "filmMm": 0, "roughness": 0.86, "clearcoat": 0, "clearcoatRoughness": 0, "sheen": 0.15, "sheenRoughness": 0.5, "saturation": 0.88, "value": 0.96, "source": "lab" },
@@ -38,6 +49,22 @@
   },
   "textures": {
     "linen": { "file": "linen-normal-512.png", "tileMm": 25.6, "depthMm": 0.035, "normalScale": 1, "uvSet": 1, "convention": "OpenGL +Y, glTF image origin (flipY false)", "source": "lab textures/stocks/linen_normal.png, 2 × 2 downsampled (build-linen-normal.mjs)" }
+  },
+  "edge": {
+    "rows": 256,
+    "cols": 8,
+    "paperRoughness": 0.9,
+    "filmRoughness": 0.35,
+    "coatedFilmRoughness": 0.08,
+    "source": "lab: 04_presets_scene.py (every card's edge starts from its stock colour, roughness 0.9, lamination film bands of film / thickness, film roughness 0.08 under a gloss coat, else 0.35) and 07_export_glb.py bake_edge (8 × 256 strip on uv2, row 0 = front)"
+  },
+  "cores": {
+    "black": {
+      "label": "Black core",
+      "rgbLinear": [0.02, 0.02, 0.022],
+      "fraction": 0.2,
+      "source": "ESTIMATE, supplier confirmation pending. Catalogue: Extra Thick 'Black Core (Duplex)'. Colour: the lab's black stock edge (pvc_black_760). The black layer's share of the thickness (0.2 ≈ 0.16 mm) is not known: replace with the supplier's construction or a measured edge photo."
+    }
   },
   "substrates": {
     "paper-white": { "label": "Paper white", "hex": "#ffffff", "source": "the Studio's unprinted paper" },

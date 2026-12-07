@@ -3,9 +3,10 @@ import type { ProductConfiguration } from '@/features/product-workflow/configura
 import type { Product } from '@/lib/catalogue/types';
 import type { StudioProfile } from '../profile/types';
 import type { SurfacePrint } from '../schema/types';
+import type { CardEdgeRecipe } from './card-edge';
 
 /**
- * Business cards in 3D (BC-1: plain cards). Which card products the parametric card stands for,
+ * Business cards in 3D (BC-1: plain cards; BC-2: thickness and core edges). Which card products the parametric card stands for,
  * and what it looks like for a design's product configuration. Pure data and rules, no three.js:
  * the drawing lives in the lazily loaded `card-3d-preview.tsx`, the geometry in `card-geometry.ts`.
  *
@@ -22,7 +23,8 @@ import type { SurfacePrint } from '../schema/types';
 
 // ------------------------------------------------------------------ Model data
 
-export type CardStockId = 'uncoated_300' | 'uncoated_350' | 'coated_300' | 'coated_350' | 'coated_400' | 'coated_600' | 'linen_300';
+export type CardStockId = 'uncoated_300' | 'uncoated_350' | 'coated_300' | 'coated_350' | 'coated_400' | 'coated_600' | 'linen_300' | 'duplex_350x2';
+export type CardCoreId = 'black';
 export type CardFinishId = 'uncoated' | 'matte_lam' | 'gloss_lam' | 'uv_gloss' | 'soft_touch';
 export type CardTextureId = 'linen';
 export type CardSubstrateId = 'paper-white' | 'linen-natural-white' | 'linen-bright-white' | 'linen-ivory';
@@ -34,6 +36,12 @@ export interface CardStock {
   coated: boolean;
   texture?: CardTextureId;
   edgeRgbLinear: [number, number, number];
+  /** Layers bonded into one card (BC-2); one when absent. */
+  plies?: number;
+  /** How dark the bond between layers reads on the edge, 0–1. */
+  plyLine?: number;
+  /** The caliper is a provisional value (catalogue copy), not yet a supplier specification. */
+  provisional?: boolean;
   source: string;
 }
 
@@ -75,6 +83,10 @@ export interface CardModel {
   finishes: Record<CardFinishId, CardFinish>;
   textures: Record<CardTextureId, CardTexture>;
   substrates: Record<CardSubstrateId, { label: string; hex: string; source: string }>;
+  /** The cut edge's strip and its lab defaults (BC-2). */
+  edge: { rows: number; cols: number; paperRoughness: number; filmRoughness: number; coatedFilmRoughness: number; source: string };
+  /** Coloured cores between a card's layers (BC-2). */
+  cores: Record<CardCoreId, { label: string; rgbLinear: [number, number, number]; fraction: number; source: string }>;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -92,6 +104,15 @@ export function parseCardModel(data: unknown): CardModel {
     if (stock.edgeRgbLinear?.length !== 3) fail(`stock "${id}" needs an edge colour`);
     if (stock.texture && !m.textures?.[stock.texture]) fail(`stock "${id}" uses unknown texture "${stock.texture}"`);
     if (!stock.source) fail(`stock "${id}" must say where its values come from`);
+    if (stock.plies !== undefined && !(Number.isInteger(stock.plies) && stock.plies >= 1 && stock.plies <= 3)) fail(`stock "${id}" plies must be 1–3`);
+    if (stock.plyLine !== undefined && !(stock.plyLine >= 0 && stock.plyLine <= 1)) fail(`stock "${id}" plyLine must be 0–1`);
+    if (stock.provisional && !/provisional/i.test(stock.source)) fail(`stock "${id}" is provisional and its source must say so`);
+  }
+  const e = m.edge;
+  if (!(e?.rows >= 8 && e.cols >= 1) || ![e.paperRoughness, e.filmRoughness, e.coatedFilmRoughness].every((r) => r >= 0 && r <= 1)) fail('edge settings are required');
+  for (const [id, core] of Object.entries(m.cores ?? {})) {
+    if (core.rgbLinear?.length !== 3 || !(core.fraction > 0 && core.fraction < 1)) fail(`core "${id}" needs a colour and a share of the thickness`);
+    if (!core.source) fail(`core "${id}" must say where its values come from`);
   }
   for (const [id, finish] of Object.entries(m.finishes ?? {})) {
     for (const key of ['roughness', 'clearcoat', 'clearcoatRoughness', 'sheen', 'sheenRoughness'] as const) {
@@ -122,10 +143,15 @@ export interface CardLook {
   substrate: CardSubstrateId;
   /** A corner radius the catalogue option names (mm), over the design's own trim radius. */
   cornerRadiusMm: number | null;
+  /** A coloured core between the card's layers (BC-2), or none. */
+  core: CardCoreId | null;
 }
 
 /** One catalogue option value: what it changes, or why the 3D card can't show it yet. */
 type OptionEffect = Partial<CardLook> | { unsupported: string };
+
+/** Extra Thick's Painted Colour Edge: the catalogue names no colour, so 3D never guesses one. */
+export const CARD_PAINTED_EDGE = 'The 3D preview isn’t available for painted colour edges, so you’re seeing the 2D preview. Your choices are unchanged.';
 
 interface CardProductRule {
   look: CardLook;
@@ -133,7 +159,7 @@ interface CardProductRule {
   options: Readonly<Record<string, OptionEffect>>;
 }
 
-const LOOK = (stock: CardStockId, finish: CardFinishId, substrate: CardSubstrateId = 'paper-white'): CardLook => ({ stock, finish, substrate, cornerRadiusMm: null });
+const LOOK = (stock: CardStockId, finish: CardFinishId, substrate: CardSubstrateId = 'paper-white'): CardLook => ({ stock, finish, substrate, cornerRadiusMm: null, core: null });
 const SAME: OptionEffect = {};
 
 /**
@@ -141,9 +167,12 @@ const SAME: OptionEffect = {};
  * product's description; where it names no finish, the Standard card's default (matte
  * lamination) is used. All values are the lab's look-dev assumptions.
  *
- * Not in BC-1: foil, raised foil, spot UV, circle, oval, leaf, custom shape, transparent,
- * non-tearable, kraft, eco recycled, pearl, diamond, magnetic, extra thick (BC-2) and the card
- * holders and services.
+ * BC-2 adds Extra Thick (White Core and Black Core; its Painted Colour Edge stays on 2D, as the
+ * catalogue offers no colour). Premium Matte and Premium Plus keep their BC-1 stocks until the
+ * supplier confirms their construction.
+ *
+ * Not drawn: foil, raised foil, spot UV, circle, oval, leaf, custom shape, transparent,
+ * non-tearable, kraft, eco recycled, pearl, diamond, magnetic and the card holders and services.
  */
 export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
   // "350gsm smooth card stock" — Finish: Matte / Gloss / Uncoated.
@@ -208,6 +237,17 @@ export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
     look: LOOK('linen_300', 'uncoated', 'linen-natural-white'),
     options: { 'colour-natural-white': SAME, 'colour-bright-white': { substrate: 'linen-bright-white' }, 'colour-ivory': { substrate: 'linen-ivory' } },
   },
+  // BC-2. "Two layers of 350gsm stock laminated into one substantial 32pt card" (provisional) —
+  // no lamination named, so the faces are uncoated. Edge Colour: White Core / Black Core (Duplex) /
+  // Painted Colour Edge (no colour offered, so not drawn).
+  'business-card-extra-thick': {
+    look: LOOK('duplex_350x2', 'uncoated'),
+    options: {
+      'edge-white': SAME,
+      'edge-black': { core: 'black' },
+      'edge-painted': { unsupported: CARD_PAINTED_EDGE },
+    },
+  },
 };
 
 export type Card3DUnsupported = 'not-a-card' | 'not-supported' | 'shape' | 'sides';
@@ -238,6 +278,13 @@ export interface CardAppearance {
   texture: CardTextureId | null;
   /** Caliper plus the finish's film on both sides. */
   thicknessMm: number;
+  /** The thickness comes from catalogue copy, not yet from the supplier (BC-2). */
+  thicknessProvisional: boolean;
+  /** Layers bonded into the card, and the coloured core between them (BC-2). */
+  plies: number;
+  core: CardCoreId | null;
+  /** What the cut edge shows across the thickness. */
+  edge: CardEdgeRecipe;
   cornerRadiusMm: number | null;
   /** The catalogue option value keys that decided the look, in group order. */
   keys: string[];
@@ -271,6 +318,7 @@ export function cardAppearance(product: Pick<Product, 'slug' | 'optionGroups' | 
   }
   const stock = CARD_MODEL.stocks[look.stock];
   const finish = CARD_MODEL.finishes[look.finish];
+  const thicknessMm = round(stock.caliperMm + 2 * finish.filmMm);
   return {
     status: 'ready',
     appearance: {
@@ -280,11 +328,48 @@ export function cardAppearance(product: Pick<Product, 'slug' | 'optionGroups' | 
       substrate: look.substrate,
       substrateHex: CARD_MODEL.substrates[look.substrate].hex,
       texture: stock.texture ?? null,
-      thicknessMm: round(stock.caliperMm + 2 * finish.filmMm),
+      thicknessMm,
+      thicknessProvisional: stock.provisional === true,
+      plies: stock.plies ?? 1,
+      core: look.core,
+      edge: cardEdgeRecipe(look.stock, look.finish, look.core, thicknessMm),
       cornerRadiusMm: look.cornerRadiusMm,
       keys,
     },
   };
+}
+
+/**
+ * The cut edge for a stock, finish and core, as the card lab builds it (04_presets_scene.py): every
+ * layer the stock's edge colour, a coloured core in the middle when there is one, a bond line only
+ * where the stock really has layers, and the lamination film's bands at both faces.
+ */
+export function cardEdgeRecipe(stockId: CardStockId, finishId: CardFinishId, coreId: CardCoreId | null, thicknessMm: number): CardEdgeRecipe {
+  const stock = CARD_MODEL.stocks[stockId];
+  const finish = CARD_MODEL.finishes[finishId];
+  const core = coreId ? CARD_MODEL.cores[coreId] : null;
+  const layered = (stock.plies ?? 1) > 1;
+  return {
+    frontRgb: stock.edgeRgbLinear,
+    coreRgb: core?.rgbLinear ?? stock.edgeRgbLinear,
+    backRgb: stock.edgeRgbLinear,
+    coreFraction: core?.fraction ?? 0,
+    plyLine: layered ? (stock.plyLine ?? 0) : 0,
+    filmFraction: thicknessMm > 0 ? finish.filmMm / thicknessMm : 0,
+    roughness: CARD_MODEL.edge.paperRoughness,
+    filmRoughness: finish.clearcoat > 0 ? CARD_MODEL.edge.coatedFilmRoughness : CARD_MODEL.edge.filmRoughness,
+  };
+}
+
+/**
+ * How the card is built, for descriptions, only where BC-2 draws it: ", white core, about 0.81 mm
+ * thick (provisional)". Empty for single-sheet cards, whose description is unchanged.
+ */
+export function formatCardBuild(appearance: Pick<CardAppearance, 'plies' | 'core' | 'thicknessMm' | 'thicknessProvisional'>): string {
+  if (appearance.plies <= 1 && !appearance.core) return '';
+  const core = appearance.core ? CARD_MODEL.cores[appearance.core].label.toLowerCase() : 'white core';
+  const thickness = `about ${Math.round(appearance.thicknessMm * 100) / 100} mm thick${appearance.thicknessProvisional ? ' (provisional)' : ''}`;
+  return `, ${core}, ${thickness}`;
 }
 
 // ------------------------------------------------------------------ Size and shape
