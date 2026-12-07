@@ -2,6 +2,7 @@ import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, Copy, Eye, EyeOff, 
 import { useRef } from 'react';
 import { Button, Callout, IconButton, IconToggle, NumberField, Slider } from '@/design-system';
 import { cn } from '@/lib/cn';
+import { PrintFinishSection } from '../finishes/print-finish-section';
 import { PLACEMENT_MESSAGES, placementFor, DUPLICATE_OFFSET_MM } from '../canvas/transform-rules';
 import { mmToPx } from '../geometry/units';
 import { describeElements, elementDisplayName } from '../naming';
@@ -78,6 +79,7 @@ export function PropertiesPanel({ element, surface }: { element: DesignElement; 
         </>
       )}
       {element.type === 'shape' && <ShapeStyleSection element={element} print={surface.print} />}
+      <PrintFinishSection elements={[element]} surface={surface} />
       <PositionSize element={element} print={surface.print} />
       <Appearance element={element} />
       <Arrange element={element} surface={surface} />

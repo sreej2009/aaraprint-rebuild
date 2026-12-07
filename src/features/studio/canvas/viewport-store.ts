@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Point, Rect } from '../geometry/boxes';
+import type { FinishView } from '../finishes/finish-render';
 import { workspacePadding, type Size } from '../geometry/fit';
 import {
   centreOn,
@@ -41,6 +42,11 @@ export interface ViewportState {
    * the design's product configuration (M4, replacing the M3 view-only colour).
    */
   productView: boolean;
+  /**
+   * How print finishes are shown on finish products (BC-3): the approximate look, the finish
+   * plate, or the ink plate. View state: never saved, never undone.
+   */
+  finishView: FinishView;
   /** The side on screen, and the views of the others, as they were left. */
   surfaceId: string | null;
   saved: Readonly<Record<string, SavedView>>;
@@ -76,6 +82,7 @@ export interface ViewportActions {
   setViewport(viewport: Viewport): void;
   setShowGuides(show: boolean): void;
   setProductView(on: boolean): void;
+  setFinishView(view: FinishView): void;
 }
 
 export type ViewportStore = StoreApi<ViewportState>;
@@ -223,6 +230,10 @@ export function createViewportStore(initial: { showGuides?: boolean; productView
       setProductView(on) {
         set({ productView: on });
       },
+
+      setFinishView(view) {
+        set({ finishView: view });
+      },
     };
 
     return {
@@ -233,6 +244,7 @@ export function createViewportStore(initial: { showGuides?: boolean; productView
       viewport: { scale: 1, x: 0, y: 0 },
       showGuides: initial.showGuides ?? readGuidesPreference(),
       productView: initial.productView ?? false,
+      finishView: 'look',
       surfaceId: null,
       saved: {},
       actions,

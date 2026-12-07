@@ -2,6 +2,8 @@ import type { ProductWorkflow } from '@/features/product-workflow/registry';
 import { resolvePrice } from '@/features/product-workflow/pricing';
 import { nonEntryIssues } from '@/features/product-workflow/entry';
 import type { Product } from '@/lib/catalogue/types';
+import { finishOffers } from '../finishes/finish-rules';
+import { designFinishes, finishMissingBlocker } from '../finishes/finish-summary';
 import type { PrintIssue, PrintReport } from '../preflight/print-checks';
 import { validateDesign } from '../schema/validate';
 import type { DesignDocument } from '../schema/types';
@@ -15,7 +17,7 @@ export { approvalStatus, type ApprovalStatus } from './approval-status';
  */
 
 export interface ApprovalBlocker {
-  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'invalid';
+  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'invalid' | 'finish-missing';
   message: string;
 }
 
@@ -37,6 +39,9 @@ export function approvalBlockers({ product, workflow, document, report }: { prod
     const issues = nonEntryIssues(product, workflow, document.product.configuration);
     if (issues.length > 0) blockers.push({ kind: 'configuration', message: `Finish your product choices: ${issues.map((i) => i.message).join(' ')}` });
   }
+  // BC-3: the order includes foil, Spot UV "Logo only" or Spot Gloss but nothing is marked (D7, U2).
+  const finishes = designFinishes(document, finishOffers(product, document.product.configuration));
+  if (finishes.missing && finishes.offer) blockers.push({ kind: 'finish-missing', message: finishMissingBlocker(finishes.offer) });
   const price = resolvePrice(product, workflow, document.product.configuration);
   if (price.status !== 'priced') blockers.push({ kind: 'no-variant', message: 'These product choices don’t match a product we make. Change them in Product options.' });
   return blockers;

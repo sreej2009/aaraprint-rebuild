@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import { appendPath, offsetShape, tracePath } from '../geometry/shapes';
+import type { ArtworkFinish } from '../finishes/finish-render';
 import type { SurfaceDesign } from '../schema/types';
 import type { ProofFormat, ProofLayout } from './proof-layout';
 import { pdfPageFor, proofPdf } from './proof-pdf';
@@ -16,7 +17,10 @@ import { pdfPageFor, proofPdf } from './proof-pdf';
  */
 
 export interface ProofRenderProps {
+  /** One per panel (BC-3: a side with a finish is followed by its plate panel, the same surface). */
   surfaces: readonly SurfaceDesign[];
+  /** How each panel's artwork is drawn (BC-3); absent or undefined = as before. */
+  finishes?: readonly (ArtworkFinish | undefined)[];
   layout: ProofLayout;
   /** One canvas per surface, in order, each `panel.width × panel.height` px. */
   onDone(canvases: HTMLCanvasElement[]): void;

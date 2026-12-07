@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Product } from '@/lib/catalogue/types';
 import { createBlankDesign, createTextElement } from '../schema/create';
-import type { DesignDocument } from '../schema/types';
+import { CURRENT_SCHEMA_VERSION, type DesignDocument } from '../schema/types';
 import { createStudioStore, type StudioStore } from '../store';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
 import { sequentialIds } from '../testing/fixtures';
@@ -71,7 +71,7 @@ describe('product choices are saved like any edit', () => {
     const variant = product.variants.find((v) => v.id === saved.variantId)!;
     expect(variant.optionValueIds).toContain(value('Size', 'XL'));
     expect(saved).toMatchObject({ familyId: 'apparel', sku: variant.sku, configuration: { quantity: 5 } });
-    expect(repo.designs.get('design_1')!.schemaVersion).toBe(3);
+    expect(repo.designs.get('design_1')!.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   });
 
   it('opening the saved design restores the product configuration exactly', async () => {
@@ -140,7 +140,7 @@ describe('designs saved as schema v2', () => {
     expect(studio.getState().history.past).toHaveLength(0);
 
     await advance(1500);
-    expect(repo.designs.get('design_1')!.schemaVersion).toBe(3);
+    expect(repo.designs.get('design_1')!.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(storedProduct()).toEqual(upgraded);
   });
 

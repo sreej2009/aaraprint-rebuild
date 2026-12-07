@@ -1,4 +1,4 @@
-import type { DesignDocument, DesignElement, ElementPatch } from '../schema/types';
+import type { DesignDocument, DesignElement, ElementFinish, ElementPatch } from '../schema/types';
 import { assertNewElementIds, DesignCommandError, elementIndex, getSurface, withSurface } from './shared';
 
 /** Add an element on top (or at `index`, counted from the bottom). */
@@ -31,6 +31,28 @@ export function updateElement<T extends DesignElement>(document: DesignDocument,
     const elements = [...surface.elements];
     elements[index] = next;
     return { ...surface, elements };
+  });
+}
+
+/**
+ * Set or clear the print finish of some elements (BC-3). Clearing removes the key, so the element
+ * is exactly what it was before (a design without finishes stores as v3). Elements that already
+ * have it keep their identity, so the document is unchanged when nothing changes.
+ */
+export function setElementFinish(document: DesignDocument, surfaceId: string, elementIds: readonly string[], finish: ElementFinish | null): DesignDocument {
+  if (elementIds.length === 0) return document;
+  return withSurface(document, surfaceId, (surface) => {
+    const ids = new Set(elementIds);
+    for (const id of elementIds) elementIndex(surface, id); // throws for unknown ids
+    let changed = false;
+    const elements = surface.elements.map((element) => {
+      if (!ids.has(element.id) || element.finish?.kind === finish?.kind) return element;
+      changed = true;
+      if (finish) return { ...element, finish: { kind: finish.kind } };
+      const { finish: _removed, ...rest } = element;
+      return rest as DesignElement;
+    });
+    return changed ? { ...surface, elements } : surface;
   });
 }
 

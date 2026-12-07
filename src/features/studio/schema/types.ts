@@ -11,13 +11,14 @@
  *   cloud storage in Phase 6). Documents never embed base64 image data.
  * - Version 1 is the original site's format (imported in Phase 6). Version 2 is the first
  *   version of this app's format. Version 3 (Phase 4 M1) adds the product configuration —
- *   what will be ordered — kept apart from the artwork (`surfaces`, `assets`).
+ *   what will be ordered — kept apart from the artwork (`surfaces`, `assets`). Version 4 (BC-3)
+ *   adds an optional print finish (foil, spot UV) on any element; the artwork stays editable.
  */
 import type { ProductConfiguration } from '@/features/product-workflow/configuration';
 import type { ProductFamilyId } from '@/features/product-workflow/types';
 
 export const DESIGN_FORMAT = 'aaraprint.design';
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 /** Lower-case slug, e.g. "front", "back", "flap", "cover-front". */
 export type SurfaceId = string;
@@ -50,6 +51,19 @@ export interface SurfaceDesign {
   elements: DesignElement[];
 }
 
+/** Print finishes an element can carry besides ink (BC-3). */
+export const ELEMENT_FINISH_KINDS = ['foil', 'spot-uv'] as const;
+export type ElementFinishKind = (typeof ELEMENT_FINISH_KINDS)[number];
+
+/**
+ * How an element is printed besides ink (schema v4). Never a colour: a foil's colour is the
+ * order's Foil Colour option. Kept when the product, option or side doesn't offer it — then the
+ * element prints in normal ink — so changing an option back brings it back.
+ */
+export interface ElementFinish {
+  kind: ElementFinishKind;
+}
+
 interface BaseElement {
   id: string;
   /** Layer name chosen by the customer; null = derived from the content. */
@@ -66,6 +80,8 @@ interface BaseElement {
   locked: boolean;
   /** Really hidden: not drawn and not printed (the original used opacity 0). */
   hidden: boolean;
+  /** Print finish (v4). Absent = normal print, so a design without finishes stores exactly as v3. */
+  finish?: ElementFinish;
 }
 
 export const FONT_WEIGHTS = [400, 500, 600, 700, 800] as const;

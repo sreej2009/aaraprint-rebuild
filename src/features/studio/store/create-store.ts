@@ -7,7 +7,7 @@ import { createId, type IdFactory } from '../ids';
 import { describeElements } from '../naming';
 import { applyTemplate, templateTargets, type ApplyMode } from '../templates/apply';
 import type { StudioTemplate } from '../templates/types';
-import type { DesignAsset, DesignDocument, DesignElement, ElementPatch, ImageElement, SurfaceDesign } from '../schema/types';
+import type { DesignAsset, DesignDocument, DesignElement, ElementFinish, ElementPatch, ImageElement, SurfaceDesign } from '../schema/types';
 import { emptyHistory, HISTORY_LIMIT, rebaseHistory, recordEntry, redoStep, sealLatest, undoStep, type EditorSnapshot, type HistoryEntry, type HistoryState } from './history';
 import { isAllowedOnLocked, isPickable, nextSelection, pruneSelection, type SelectMode } from './selection';
 
@@ -76,6 +76,11 @@ export interface StudioActions {
   addImage(asset: DesignAsset, element: ImageElement, options?: { surfaceId?: string; select?: boolean }): boolean;
   updateElement<T extends DesignElement>(id: string, patch: ElementPatch<T>, options?: EditOptions & { label?: string }): boolean;
   updateElements(ids: readonly string[], patch: ElementPatch, options?: EditOptions & { label?: string }): boolean;
+  /**
+   * Set (or clear, with null) the print finish of some elements on the active side (BC-3): one
+   * undo step for all of them. Locked elements are left alone, like any other edit.
+   */
+  setFinish(ids: readonly string[], finish: ElementFinish | null, options?: { label?: string }): boolean;
   moveElements(ids: readonly string[], dx: number, dy: number, options?: EditOptions): boolean;
   nudgeSelection(dx: number, dy: number): boolean;
   removeElements(ids: readonly string[]): boolean;
@@ -264,6 +269,16 @@ export function createStudioStore(options: CreateStudioStoreOptions): StudioStor
           opts.label ?? `Edit ${describeElements(targets, get().document)}`,
           (d) => targets.reduce((doc, e) => cmd.updateElement(doc, surfaceId, e.id, patch), d),
           mergeOptions(opts),
+        );
+      },
+
+      setFinish(ids, finish, opts = {}) {
+        const targets = unlocked(get(), ids).filter((e) => e.finish?.kind !== finish?.kind);
+        if (targets.length === 0) return false;
+        const surfaceId = get().editor.activeSurfaceId;
+        return actions.execute(
+          opts.label ?? `${finish ? 'Set finish on' : 'Remove finish from'} ${describeElements(targets, get().document)}`,
+          (d) => cmd.setElementFinish(d, surfaceId, targets.map((e) => e.id), finish),
         );
       },
 

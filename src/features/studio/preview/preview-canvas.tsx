@@ -17,7 +17,7 @@ import type { PreviewCanvasProps, PreviewThumbnailProps, PrintCanvasProps, Produ
  * piece: clipped to the trim shape, with a soft shadow under it and nothing else — no guides,
  * bleed, handles, hover or selection, and nothing listens for pointer input.
  */
-export function PreviewCanvas({ surface, width, height, viewport, onStage }: PreviewCanvasProps) {
+export function PreviewCanvas({ surface, width, height, viewport, onStage, finish }: PreviewCanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
   useEffect(() => {
     onStage?.(stageRef.current);
@@ -29,7 +29,7 @@ export function PreviewCanvas({ surface, width, height, viewport, onStage }: Pre
         <PieceShadow surface={surface} scale={viewport.scale} />
       </Layer>
       <Layer name={ARTWORK_LAYER} listening={false}>
-        <Artwork surface={surface} clip="trim" />
+        <Artwork surface={surface} clip="trim" {...(finish ? { finish } : {})} />
       </Layer>
     </Stage>
   );
@@ -144,13 +144,13 @@ export function PrintAreaCanvas({ surface, width, height, viewport, flagged, onS
  * A side at thumbnail size, for the side switcher. One small stage per side (a product has at most
  * a front and a back), redrawn only when that side changes.
  */
-export const PreviewThumbnail = memo(function PreviewThumbnail({ surface, width, height }: PreviewThumbnailProps) {
+export const PreviewThumbnail = memo(function PreviewThumbnail({ surface, width, height, finish }: PreviewThumbnailProps) {
   const viewport = useMemo(() => fitViewport({ width, height }, trimRect(surface.print), 3), [surface.print, width, height]);
   return (
     <Stage width={width} height={height} scaleX={viewport.scale} scaleY={viewport.scale} x={viewport.x} y={viewport.y} listening={false} className="studio-preview-thumbnail">
       <Layer listening={false}>
         <PieceShadow surface={surface} scale={viewport.scale} />
-        <Artwork surface={surface} clip="trim" />
+        <Artwork surface={surface} clip="trim" {...(finish ? { finish } : {})} />
       </Layer>
     </Stage>
   );

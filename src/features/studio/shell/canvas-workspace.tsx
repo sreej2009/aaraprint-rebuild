@@ -12,6 +12,9 @@ import { useEditingText } from '../canvas/text-editing';
 import { useCanvasGestures } from '../canvas/use-canvas-gestures';
 import { useViewport, useViewportStoreApi } from '../canvas/viewport-context';
 import { ZoomAnnouncer, ZoomControl } from '../canvas/zoom-control';
+import { FinishViewControl } from '../finishes/finish-view-control';
+import { designFinishes, finishMissingText, floodNoticeText } from '../finishes/finish-summary';
+import { useArtworkFinish, useFinishOffers } from '../finishes/use-finishes';
 import { finishedSizeMm, printBoxes } from '../geometry/boxes';
 import { fitScale, workspacePadding } from '../geometry/fit';
 import { formatSize } from '../profile/describe';
@@ -106,6 +109,16 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
   ].filter(
     (note): note is string => note !== null,
   );
+  // Print finishes (BC-3), on finish products only: a reminder while nothing is marked (D7, U2),
+  // and on a fully coated side (D3, D4) that there's nothing to mark.
+  const finishOffers = useFinishOffers();
+  const finish = useArtworkFinish();
+  const finishes = useMemo(() => (finishOffers.length > 0 ? designFinishes({ surfaces }, finishOffers) : null), [finishOffers, surfaces]);
+  const flood = finishes && surface ? (finishes.sides.find((s) => s.surfaceId === surface.id)?.flood ?? null) : null;
+  const finishNotes = [
+    finishes?.missing && finishes.offer ? { id: 'finish-missing-banner', text: finishMissingText(finishes.offer) } : null,
+    flood ? { id: 'finish-flood-notice', text: floodNoticeText(flood, surfaces) } : null,
+  ].filter((note): note is { id: string; text: string } => note !== null);
   const flatNote = workspace && product.status !== 'unavailable' ? workspaceNote(workspace, onProduct, offered) : null;
   const showToggle = offered && (workspace ? workspace.toggle : true) && !workspace?.productOnly;
   const content = useMemo(() => (print ? (onProduct && product.bounds ? product.bounds : printBoxes(print).bleed) : null), [print, onProduct, product.bounds]);
@@ -188,6 +201,7 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
                 editingId={editing && !sheetEditing ? editing.id : null}
                 onStage={onStage}
                 product={onProduct && product.bounds && drawn ? { photo: product.photo, bounds: product.bounds, ...drawn } : null}
+                finish={finish}
               />
             </div>
           </Suspense>
@@ -197,7 +211,7 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
         {ready && !sheetEditing && <TextEditOverlay />}
         <SelectionToolbar />
         <EmptySideCard />
-        {notes.length > 0 && (
+        {(notes.length > 0 || finishNotes.length > 0) && (
           <div className="pointer-events-none absolute inset-x-0 top-3 flex flex-col items-center gap-2 px-4">
             {notes.map((note) => (
               <p
@@ -207,6 +221,11 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
               >
                 {note}
               </p>
+            ))}
+            {finishNotes.map((note) => (
+              <output key={note.id} className="block w-fit max-w-full rounded-lg bg-accent-soft/95 px-3 py-1.5 text-center text-body-sm text-fg shadow-1" data-testid={note.id}>
+                {note.text}
+              </output>
             ))}
           </div>
         )}
@@ -237,6 +256,7 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
             {flatNote}
           </p>
         )}
+        {finishOffers.length > 0 && <FinishViewControl offers={finishOffers} surfaceId={surface.id} />}
         <GuideLegend hasBleed={surface.print.bleedPx > 0} dimmed={!showGuides} />
       </footer>
     </section>

@@ -2,6 +2,7 @@ import { BringToFront, Copy, LockOpen, PencilLine, SendToBack, SlidersHorizontal
 import { useContext } from 'react';
 import { IconButton } from '@/design-system';
 import { cn } from '@/lib/cn';
+import { FinishToolbarToggle } from '../finishes/print-finish-section';
 import { mmToPx } from '../geometry/units';
 import { elementDisplayName } from '../naming';
 import { selectActiveSurface, useStudio, useStudioActions } from '../store';
@@ -54,6 +55,7 @@ export function SelectionToolbar({ className }: { className?: string }) {
               <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
             </>
           )}
+          <FinishToolbarToggle element={element} surface={surface} />
           <IconButton label="Duplicate" shortcut="Ctrl D" icon={<Copy />} size="sm" onClick={() => actions.duplicateSelection(mmToPx(DUPLICATE_OFFSET_MM, surface.print.dpi))} />
           <IconButton label="Bring forward" shortcut="Ctrl ]" icon={<BringToFront />} size="sm" disabled={top} onClick={() => actions.arrangeElement(element.id, 'forward')} />
           <IconButton label="Send backward" shortcut="Ctrl [" icon={<SendToBack />} size="sm" disabled={bottom} onClick={() => actions.arrangeElement(element.id, 'backward')} />

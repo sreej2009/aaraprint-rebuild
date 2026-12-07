@@ -17,8 +17,10 @@ export function elementTypeLabel(element: DesignElement): string {
 }
 
 /** Screen-reader name for a layer row: "Riya Sharma, text, hidden, locked". */
-export function layerAccessibleName(element: DesignElement, document: DesignDocument): string {
+export function layerAccessibleName(element: DesignElement, document: DesignDocument, finish?: string): string {
   const parts = [elementDisplayName(element, document), elementTypeLabel(element).toLowerCase()];
+  // BC-3: "gold foil", or "gold foil not printed on this side".
+  if (finish) parts.push(finish);
   if (element.hidden) parts.push('hidden');
   if (element.locked) parts.push('locked');
   return parts.join(', ');

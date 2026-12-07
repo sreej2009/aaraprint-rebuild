@@ -7,7 +7,7 @@ import type { DesignDocument } from '../schema/types';
  */
 export function designFingerprint(document: DesignDocument): string {
   const { meta: _meta, ...content } = document;
-  const text = canonicalJson(content);
+  const text = canonicalJson({ ...content, schemaVersion: fingerprintVersion(document) });
   let a = 0x811c9dc5;
   let b = 0x01000193 ^ text.length;
   for (let i = 0; i < text.length; i += 1) {
@@ -16,6 +16,16 @@ export function designFingerprint(document: DesignDocument): string {
     b = Math.imul(b ^ c, 0x01000193 + 2);
   }
   return `${(a >>> 0).toString(16).padStart(8, '0')}${(b >>> 0).toString(16).padStart(8, '0')}-${text.length}`;
+}
+
+/**
+ * The oldest schema that can express the design, so that a new schema version alone never changes
+ * a fingerprint (and never turns an approval into "changed"): a design without print finishes is
+ * exactly a v3 design — its elements have no `finish` key — and is fingerprinted as one (BC-3).
+ */
+export function fingerprintVersion(document: DesignDocument): number {
+  const hasFinish = document.surfaces.some((surface) => surface.elements.some((element) => element.finish !== undefined));
+  return hasFinish ? document.schemaVersion : Math.min(document.schemaVersion, 3);
 }
 
 /**

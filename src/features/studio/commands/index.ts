@@ -6,7 +6,7 @@
  * - They don't set timestamps or revisions; saving does.
  */
 export { addAsset, removeAssets, renameDesign, setVariant, MAX_DESIGN_NAME } from './document';
-export { addElement, duplicateElement, removeElements, updateElement } from './elements';
+export { addElement, duplicateElement, removeElements, setElementFinish, updateElement } from './elements';
 export {
   resolveProductVariant,
   setEntryOptions,

@@ -2,6 +2,7 @@ import { MousePointerClick } from 'lucide-react';
 import { Sheet, SheetContent } from '@/design-system';
 import { CanvasAnnouncer } from '../canvas/canvas-announcer';
 import { LayersPanel } from '../inspector/layers-panel';
+import { PrintFinishSection } from '../finishes/print-finish-section';
 import { PropertiesPanel } from '../inspector/properties-panel';
 import { selectActiveSurface, selectSelectedIds, useStudio } from '../store';
 import { useStudioUi } from './ui-context';
@@ -15,6 +16,7 @@ export function InspectorContent() {
   const selectedIds = useStudio(selectSelectedIds);
   if (!surface) return null;
   const selected = selectedIds.length === 1 ? surface.elements.find((e) => e.id === selectedIds[0]) : undefined;
+  const many = selectedIds.length > 1 ? surface.elements.filter((e) => selectedIds.includes(e.id)) : [];
   return (
     <div className="flex flex-col gap-6 p-5">
       <section aria-labelledby="studio-properties-heading" className="flex flex-col gap-3">
@@ -24,7 +26,11 @@ export function InspectorContent() {
         {selected ? (
           <PropertiesPanel element={selected} surface={surface} />
         ) : selectedIds.length > 1 ? (
-          <p className="text-body-sm text-fg-muted">{selectedIds.length} items selected</p>
+          <>
+            <p className="text-body-sm text-fg-muted">{selectedIds.length} items selected</p>
+            {/* The one property several items share: their print finish (BC-3, finish products only). */}
+            <PrintFinishSection elements={many} surface={surface} />
+          </>
         ) : (
           <div className="flex gap-3 rounded-md bg-surface-subtle p-4 text-body-sm text-fg-muted">
             <MousePointerClick aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent-strong" />

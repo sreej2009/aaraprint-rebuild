@@ -6,6 +6,8 @@ import { boundingRect, boxCorners } from '../geometry/bounds';
 import { shapeContains } from '../geometry/shapes';
 import { boxContains } from '../geometry/transform';
 import { pxToMm, roundTo } from '../geometry/units';
+import { finishIssues } from '../finishes/finish-checks';
+import type { FinishOffer } from '../finishes/finish-rules';
 import { elementDisplayName } from '../naming';
 import type { DesignAsset, DesignDocument, DesignElement, SurfaceDesign, SurfacePrint } from '../schema/types';
 
@@ -37,7 +39,13 @@ export type IssueKind =
   | 'image-unavailable'
   | 'graphic-unavailable'
   | 'font-unavailable'
-  | 'sample-text';
+  | 'sample-text'
+  // BC-3 print finishes (finishes/finish-checks.ts).
+  | 'finish-missing'
+  | 'finish-provisional-advice'
+  | 'finish-photo'
+  | 'finish-transparency'
+  | 'finish-not-printed';
 
 /** `serious` and `warning` count as warnings; a `notice` is information only. */
 export type IssueLevel = 'serious' | 'warning' | 'notice';
@@ -119,6 +127,8 @@ export interface PrintCheckInputs {
   imageState(assetId: string): ResourceState;
   /** Library graphics (M9): missing when not in the approved library or the file failed. */
   graphicState(graphicId: string): ResourceState;
+  /** The finishes the product and its options offer (BC-3); none when absent. */
+  finishOffers?: readonly FinishOffer[];
 }
 
 const LEVEL_ORDER: Record<IssueLevel, number> = { serious: 0, warning: 1, notice: 2 };
@@ -127,10 +137,10 @@ export function isSideEmpty(surface: SurfaceDesign): boolean {
   return surface.background.color === null && surface.elements.every((e) => e.hidden);
 }
 
-export function evaluatePrintChecks({ document, imageState, graphicState }: PrintCheckInputs): PrintReport {
+export function evaluatePrintChecks({ document, imageState, graphicState, finishOffers = [] }: PrintCheckInputs): PrintReport {
   const sided = document.surfaces.length > 1;
   const empty = document.surfaces.every(isSideEmpty);
-  const sides = document.surfaces.map((surface) => checkSide(surface, document, sided && !empty, imageState, graphicState));
+  const sides = document.surfaces.map((surface) => checkSide(surface, document, sided && !empty, imageState, graphicState, finishOffers));
   const issues: PrintIssue[] = empty
     ? [
         {
@@ -149,7 +159,14 @@ export function evaluatePrintChecks({ document, imageState, graphicState }: Prin
   return { empty, issues, sides, warnings: all.filter((i) => i.level !== 'notice').length };
 }
 
-function checkSide(surface: SurfaceDesign, document: DesignDocument, noteIfEmpty: boolean, imageState: PrintCheckInputs['imageState'], graphicState: PrintCheckInputs['graphicState']): SideCheck {
+function checkSide(
+  surface: SurfaceDesign,
+  document: DesignDocument,
+  noteIfEmpty: boolean,
+  imageState: PrintCheckInputs['imageState'],
+  graphicState: PrintCheckInputs['graphicState'],
+  finishOffers: readonly FinishOffer[],
+): SideCheck {
   const visible = surface.elements.filter((e) => !e.hidden);
   const empty = isSideEmpty(surface);
   const side = surface.label.toLowerCase();
@@ -237,6 +254,9 @@ function checkSide(surface: SurfaceDesign, document: DesignDocument, noteIfEmpty
     if (element.type === 'text' && element.placeholder) {
       add(element, 'sample-text', 'notice', 'Sample text', `${name} is the template’s sample text. Replace it with your own, unless it’s what you want printed.`);
     }
+  }
+  for (const f of finishIssues(surface, document, finishOffers)) {
+    issues.push({ key: `${surface.id}:${f.elementId ?? 'side'}:${f.kind}`, kind: f.kind, level: f.level, surfaceId: surface.id, elementId: f.elementId, subject: f.subject, title: f.title, detail: f.detail });
   }
   issues.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
 

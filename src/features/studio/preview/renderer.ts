@@ -5,6 +5,7 @@ import type { Size } from '../geometry/fit';
 import type { Viewport } from '../geometry/viewport';
 import type { PlacedArtwork } from '../product-view/product-view';
 import type { SurfaceDesign } from '../schema/types';
+import type { ArtworkFinish } from '../finishes/finish-render';
 
 /**
  * Where the preview's drawings come from. Konva arrives with the editor canvas, so the preview's
@@ -18,12 +19,15 @@ export interface PreviewCanvasProps {
   height: number;
   viewport: Viewport;
   onStage?: (stage: Konva.Stage | null) => void;
+  /** Print finishes' approximate look (BC-3), on finish products only. */
+  finish?: ArtworkFinish | undefined;
 }
 
 export interface PreviewThumbnailProps {
   surface: SurfaceDesign;
   width: number;
   height: number;
+  finish?: ArtworkFinish | undefined;
 }
 
 /** On the product (Phase 4 M1): the photo, with the artwork drawn over it at `placed` (photo px). */

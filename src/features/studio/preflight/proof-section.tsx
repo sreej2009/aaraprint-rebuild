@@ -2,11 +2,13 @@ import { Download } from 'lucide-react';
 import { Component, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Button, RadioGroup, Spinner } from '@/design-system';
 import { cn } from '@/lib/cn';
+import { plateCanvasCoverage, proofSheets, withFinishTexts, type ProofSheet } from '../finishes/finish-proof';
+import { finishOffers } from '../finishes/finish-rules';
 import { finishedSizeMm } from '../geometry/boxes';
 import { pxToMm, roundTo } from '../geometry/units';
 import { usePreviewReady } from '../preview/readiness';
 import { formatSize } from '../profile/describe';
-import type { DesignDocument, SurfaceDesign } from '../schema/types';
+import type { DesignDocument } from '../schema/types';
 import { useStudioSession } from '../shell/session-context';
 import type { PrintReport } from './print-checks';
 import { proofPipeline, type ProofDelivery, type ProofTexts } from './proof-export';
@@ -36,7 +38,10 @@ export function ProofSection({ document, report, compact = false }: { document: 
   const selected = choices.includes(choice) ? choice : (choices[0] ?? '');
   const surfaces = useMemo(() => (selected === 'all' ? withArt : withArt.filter((s) => s.id === selected)), [selected, withArt]);
   const [state, setState] = useState<ProofState>({ status: 'idle' });
-  const layout = useMemo(() => (surfaces.length ? proofLayout(surfaces.map((s) => s.print)) : null), [surfaces]);
+  // Print finishes (BC-3): each side with a finish is followed by its plate panel.
+  const offers = useMemo(() => finishOffers(product, document.product.configuration), [product, document.product.configuration]);
+  const sheets = useMemo(() => proofSheets(surfaces, offers), [surfaces, offers]);
+  const layout = useMemo(() => (sheets.length ? proofLayout(sheets.map((s) => s.surface.print)) : null), [sheets]);
   const print = (surfaces[0] ?? document.surfaces[0]!).print;
   const size = finishedSizeMm(print);
   const mm = (px: number) => `${roundTo(pxToMm(px, print.dpi), 1)} mm`;
@@ -110,7 +115,7 @@ export function ProofSection({ document, report, compact = false }: { document: 
           {state.status === 'making' && (
             <ProofBoundary onError={() => setState({ status: 'error' })}>
               <ProofJob
-                surfaces={surfaces}
+                sheets={sheets}
                 layout={layout}
                 texts={proofTexts(document, product.name, surfaces, layout, report.warnings, identity)}
                 fileName={fileName}
@@ -137,7 +142,7 @@ function Fact({ term, value }: { term: string; value: string }) {
 
 /** Waits for fonts and images (as the preview does), draws the sides, then hands over the file. */
 function ProofJob({
-  surfaces,
+  sheets,
   layout,
   texts,
   fileName,
@@ -145,7 +150,7 @@ function ProofJob({
   onDone,
   onError,
 }: {
-  surfaces: SurfaceDesign[];
+  sheets: ProofSheet[];
   layout: ProofLayout;
   texts: ProofTexts;
   fileName: string;
@@ -153,16 +158,21 @@ function ProofJob({
   onDone(): void;
   onError(): void;
 }) {
+  const surfaces = useMemo(() => sheets.map((s) => s.surface), [sheets]);
   const ready = usePreviewReady(surfaces);
   const { Render, deliver } = proofPipeline();
   if (!ready) return null;
+  const finishes = sheets.some((s) => s.finish) ? sheets.map((s) => s.finish) : undefined;
   return (
     <Suspense fallback={null}>
       <Render
         surfaces={surfaces}
+        {...(finishes ? { finishes } : {})}
         layout={layout}
         onDone={(canvases) => {
-          deliver(layout, canvases, texts, fileName, delivery).then(onDone, onError);
+          // Coverage is read from each plate panel's own pixels (none for a design without finishes).
+          const coverage = sheets.map((s, i) => (s.plate && canvases[i] && layout.panels[i] ? plateCanvasCoverage(canvases[i], layout.panels[i].trim) : null));
+          deliver(layout, canvases, withFinishTexts(texts, sheets, coverage), fileName, delivery).then(onDone, onError);
         }}
         onError={onError}
       />

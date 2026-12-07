@@ -2,6 +2,8 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, LockOpen, Pencil } from 'lucide-
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { IconButton } from '@/design-system';
 import { cn } from '@/lib/cn';
+import { finishBadge, finishPrinted, offerFor, elementOffer, type FinishOffer } from '../finishes/finish-rules';
+import { useFinishOffers } from '../finishes/use-finishes';
 import { elementDisplayName } from '../naming';
 import type { DesignDocument, DesignElement, SurfaceDesign } from '../schema/types';
 import { selectDocument, selectSelectedIds, useStudio, useStudioActions } from '../store';
@@ -34,6 +36,7 @@ function listVisible(list: HTMLElement | null): boolean {
  */
 export function LayersPanel({ surface }: { surface: SurfaceDesign }) {
   const document = useStudio(selectDocument);
+  const offers = useFinishOffers();
   const selectedIds = useStudio(selectSelectedIds);
   const actions = useStudioActions();
   const listRef = useRef<HTMLUListElement>(null);
@@ -131,6 +134,7 @@ export function LayersPanel({ surface }: { surface: SurfaceDesign }) {
                 key={element.id}
                 element={element}
                 document={document}
+                finish={layerFinish(element, offers, surface.id)}
                 selected={selectedIds.includes(element.id)}
                 tabbable={element.id === activeId}
                 renaming={renamingId === element.id}
@@ -148,9 +152,29 @@ export function LayersPanel({ surface }: { surface: SurfaceDesign }) {
   );
 }
 
+/**
+ * A layer's print finish (BC-3): a text badge ("Foil", "UV", "Gloss"), never colour alone, and the
+ * words for its accessible name. A finish that isn't printed on this side is struck through (U8).
+ */
+interface LayerFinish {
+  badge: string;
+  spoken: string;
+  printed: boolean;
+}
+
+function layerFinish(element: DesignElement, offers: readonly FinishOffer[], surfaceId: string): LayerFinish | null {
+  if (!element.finish) return null;
+  const offer = offerFor(offers, element.finish.kind, surfaceId);
+  const printed = finishPrinted(offers, element, surfaceId);
+  const named = offer ?? (elementOffer(offers)?.kind === element.finish.kind ? elementOffer(offers) : null);
+  const noun = named?.noun ?? (element.finish.kind === 'foil' ? 'foil' : 'Spot UV');
+  return { badge: finishBadge(element.finish.kind, named), spoken: printed ? noun : `${noun} not printed on this side`, printed };
+}
+
 interface LayerRowProps {
   element: DesignElement;
   document: DesignDocument;
+  finish: LayerFinish | null;
   selected: boolean;
   tabbable: boolean;
   renaming: boolean;
@@ -158,7 +182,7 @@ interface LayerRowProps {
   onRenameEnd(focusRow: boolean): void;
 }
 
-function LayerRow({ element, document, selected, tabbable, renaming, onStartRename, onRenameEnd }: LayerRowProps) {
+function LayerRow({ element, document, finish, selected, tabbable, renaming, onStartRename, onRenameEnd }: LayerRowProps) {
   const actions = useStudioActions();
   const name = elementDisplayName(element, document);
   return (
@@ -177,7 +201,7 @@ function LayerRow({ element, document, selected, tabbable, renaming, onStartRena
           data-id={element.id}
           tabIndex={tabbable ? 0 : -1}
           aria-pressed={selected}
-          aria-label={layerAccessibleName(element, document)}
+          aria-label={layerAccessibleName(element, document, finish?.spoken)}
           onClick={() => actions.select([element.id])}
           onDoubleClick={onStartRename}
           onPointerEnter={() => actions.setHovered(element.hidden ? null : element.id)}
@@ -186,6 +210,19 @@ function LayerRow({ element, document, selected, tabbable, renaming, onStartRena
         >
           <ElementIcon element={element} className={selected ? 'text-accent-strong' : 'text-fg-muted'} />
           <span className={cn('min-w-0 flex-1 truncate', element.hidden && 'text-fg-muted italic line-through decoration-fg-subtle')}>{name}</span>
+          {finish && (
+            <span
+              aria-hidden="true"
+              title={finish.printed ? undefined : 'Not printed on this side: prints in normal ink'}
+              data-testid="layer-finish-badge"
+              className={cn(
+                'shrink-0 rounded-full border px-1.5 text-caption leading-4 font-semibold',
+                finish.printed ? 'border-warning-strong/40 bg-warning-soft text-warning-strong' : 'border-border text-fg-subtle line-through',
+              )}
+            >
+              {finish.badge}
+            </span>
+          )}
         </button>
       )}
       {/* Row toggles stay out of the tab order (the list is one tab stop); the inspector has the same toggles for keyboard users. */}

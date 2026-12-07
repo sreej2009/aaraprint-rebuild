@@ -15,6 +15,9 @@ import { ProductViewToggle, type ProductViewMode } from '../product-view/view-to
 import type { DesignDocument, SurfaceDesign } from '../schema/types';
 import { useStudio, useStudioStoreApi } from '../store';
 import { useStudioSession } from '../shell/session-context';
+import { artworkFinish } from '../finishes/use-finishes';
+import { finishOffers } from '../finishes/finish-rules';
+import { designFinishes, FOIL_APPROXIMATE, sideFinishLine } from '../finishes/finish-summary';
 import { useStudioUi } from '../shell/ui-context';
 import { useElementSize } from '../shell/use-element-size';
 import { PrintLegend } from '../preflight/print-check-parts';
@@ -195,6 +198,15 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   const offered3d = model3d !== null;
   const state3d = useMemo(() => model3d?.state(catalogueProduct, document.product.configuration) ?? null, [model3d, catalogueProduct, document.product.configuration]);
   const appearance3d = state3d?.status === 'ready' ? state3d.appearance : null;
+  // Print finishes (BC-3): their approximate look in the flat preview, and a line saying what is finished.
+  const offers = useMemo(() => finishOffers(catalogueProduct, document.product.configuration), [catalogueProduct, document.product.configuration]);
+  const finishLook = useMemo(() => artworkFinish(offers, 'look'), [offers]);
+  const finishLegend = useMemo(() => {
+    if (offers.length === 0) return null;
+    const side = designFinishes(document, offers).sides.find((s) => s.surfaceId === surface.id);
+    const line = side ? sideFinishLine(side) : null;
+    return line ? `${line}${offers.some((o) => o.kind === 'foil') ? ` · ${FOIL_APPROXIMATE}` : ' · gloss approximate'}` : null;
+  }, [offers, document, surface.id]);
   const threeD = offered3d && dimension === '3d' && !printing && appearance3d !== null;
   const reducedMotion = usePrefersReducedMotion();
   const chooseDimension = (next: PreviewDimension) => {
@@ -528,7 +540,7 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
                     {printing ? (
                       <PrintCanvas surface={surface} width={available.width} height={available.height} viewport={viewport} flagged={flagged} onStage={onStage} />
                     ) : !onProduct ? (
-                      <Canvas surface={surface} width={available.width} height={available.height} viewport={viewport} onStage={onStage} />
+                      <Canvas surface={surface} width={available.width} height={available.height} viewport={viewport} onStage={onStage} finish={finishLook} />
                     ) : (
                       photo &&
                       productView &&
@@ -598,6 +610,11 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
               : onProduct
               ? `on the product · ${formatSize(size.width, size.height)} print on a ${import.meta.env.DEV && profile.devFixtures ? 'stand-in photo (development only)' : 'product photo, colours approximate'}`
               : `${formatSize(size.width, size.height)}, trimmed · guides and bleed hidden`}
+            {!threeD && !onProduct && finishLegend && (
+              <span className="block" data-testid="preview-finish-legend">
+                {finishLegend}
+              </span>
+            )}
           </p>
         )}
       </footer>

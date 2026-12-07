@@ -5,6 +5,7 @@ import { colorTokens } from '@/design-system/tokens';
 import type { Rect } from '../geometry/boxes';
 import { appendPath, tracePath } from '../geometry/shapes';
 import type { Viewport } from '../geometry/viewport';
+import type { ArtworkFinish } from '../finishes/finish-render';
 import type { SurfaceDesign } from '../schema/types';
 import { Artwork } from './artwork';
 import { guideGeometry, hairline, type GuideGeometry } from './drawing';
@@ -34,6 +35,8 @@ export interface CanvasStageProps {
    * is null while it loads. A backdrop only: not an element, not selectable, never exported.
    */
   product?: { photo: HTMLImageElement | HTMLCanvasElement | null; bounds: Rect; rect: Rect; crop: Rect | null } | null;
+  /** Print finishes (BC-3), on finish products only: look, finish plate or ink plate. */
+  finish?: ArtworkFinish | undefined;
 }
 
 /**
@@ -44,7 +47,7 @@ export interface CanvasStageProps {
  * 3. guides    — bleed band, trim line and safe-zone line; never exported, never interactive.
  * Design units are print px; the stage transform (viewport) maps them to the screen.
  */
-export default function CanvasStage({ surface, width, height, viewport, showGuides, editingId = null, onStage, product = null }: CanvasStageProps) {
+export default function CanvasStage({ surface, width, height, viewport, showGuides, editingId = null, onStage, product = null, finish }: CanvasStageProps) {
   const stageRef = useRef<Konva.Stage>(null);
   const guides = useMemo(() => guideGeometry(surface.print), [surface.print]);
   const s = viewport.scale;
@@ -79,7 +82,7 @@ export default function CanvasStage({ surface, width, height, viewport, showGuid
 
       <Layer name={ARTWORK_LAYER} listening={false}>
         {/* On the product, an empty background lets the product show through (as in the Preview). */}
-        <Artwork surface={surface} clip="bleed" editingId={editingId} blank={product ? 'none' : 'paper'} />
+        <Artwork surface={surface} clip="bleed" editingId={editingId} blank={product ? 'none' : 'paper'} {...(finish ? { finish } : {})} />
       </Layer>
 
       <Layer name={GUIDES_LAYER} listening={false} visible={showGuides}>

@@ -1,0 +1,65 @@
+{
+  "schema": "aaraprint.finish-data/1",
+  "status": "provisional",
+  "supplierCertified": false,
+  "statusNote": "BC-3. Nothing in this file is a supplier specification. Production limits stay null until the supplier confirms them; on-screen colours are the card lab's look-dev values and are shown as approximate.",
+  "foils": {
+    "gold": {
+      "label": "Gold",
+      "rgbLinear": [1.0, 0.766, 0.336],
+      "approximate": true,
+      "source": "aaraprint-3d-lab business-cards/card-parametric/card-presets.json foils.gold (assumption: true); approximate on screen (owner decision U11)"
+    },
+    "silver": {
+      "label": "Silver",
+      "rgbLinear": [0.972, 0.96, 0.915],
+      "approximate": true,
+      "source": "aaraprint-3d-lab business-cards/card-parametric/card-presets.json foils.silver (assumption: true); approximate on screen (owner decision U11)"
+    },
+    "rose_gold": {
+      "label": "Rose gold",
+      "rgbLinear": [0.98, 0.7, 0.6],
+      "approximate": true,
+      "source": "aaraprint-3d-lab business-cards/card-parametric/card-presets.json foils.rose_gold (assumption: true); approximate on screen (owner decision U11)"
+    },
+    "holographic": {
+      "label": "Holographic",
+      "rgbLinear": [0.95, 0.95, 0.95],
+      "approximate": true,
+      "iridescent": true,
+      "source": "aaraprint-3d-lab business-cards/card-parametric/card-presets.json foils.holographic (assumption: true, thin-film approximation); the 2D rainbow sheen is a generic approximation (owner decision U11)"
+    }
+  },
+  "inkUnderFoil": {
+    "knockOut": true,
+    "provisional": true,
+    "source": "Owner decision D6: ink is left out under foil by default. PROVISIONAL, pending printer confirmation."
+  },
+  "flood": {
+    "extent": null,
+    "source": "Pending supplier confirmation (owner decision U5): whether a full-coverage Spot UV coat runs to the bleed edge or stops at the trim. Not assumed."
+  },
+  "specs": {
+    "foil": {
+      "minLineMm": null,
+      "minGapMm": null,
+      "minTextPt": null,
+      "maxCoverage": null,
+      "minTrimDistanceMm": null,
+      "registrationMm": null
+    },
+    "spot-uv": {
+      "minLineMm": null,
+      "minGapMm": null,
+      "minTextPt": null,
+      "maxCoverage": null,
+      "minTrimDistanceMm": null,
+      "registrationMm": null
+    },
+    "plate": {
+      "format": null,
+      "dpi": null
+    },
+    "source": "Pending supplier confirmation (owner decision U3). A null value keeps its measured check dormant; customers see labelled provisional advice instead."
+  }
+}

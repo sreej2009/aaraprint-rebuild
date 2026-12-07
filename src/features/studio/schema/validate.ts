@@ -14,6 +14,7 @@ import { isProductFamilyId } from '@/features/product-workflow/types';
 import {
   CURRENT_SCHEMA_VERSION,
   DESIGN_FORMAT,
+  ELEMENT_FINISH_KINDS,
   FONT_WEIGHTS,
   LINE_CAPS,
   LINE_DASHES,
@@ -24,6 +25,7 @@ import {
   type DesignAsset,
   type DesignDocument,
   type DesignElement,
+  type ElementFinish,
   type ImageSource,
   type SurfaceDesign,
   type SurfacePrint,
@@ -81,8 +83,20 @@ export function migrateV2ToV3(raw: Record<string, unknown>): Record<string, unkn
   };
 }
 
+/**
+ * v3 → v4 (BC-3): elements may carry a print finish. A v3 design has none, so nothing changes; the
+ * version moves so that a Studio that doesn't know finishes refuses a v4 design ("saved by a newer
+ * version") instead of opening it and silently dropping its finishes.
+ */
+export function migrateV3ToV4(raw: Record<string, unknown>): Record<string, unknown> {
+  return raw;
+}
+
 /** Registered upgrades, keyed by the version they upgrade *from*. v2 is this app's first format. */
-export const MIGRATIONS: ReadonlyMap<number, Migration> = new Map([[2, migrateV2ToV3]]);
+export const MIGRATIONS: ReadonlyMap<number, Migration> = new Map([
+  [2, migrateV2ToV3],
+  [3, migrateV3ToV4],
+]);
 
 /** Generous: a busy design is ~100 KB. Anything near this limit is almost certainly embedded data. */
 export const MAX_DOCUMENT_CHARS = 1_000_000;
@@ -401,6 +415,8 @@ function readElement(c: Checker, path: string, raw: unknown, print: SurfacePrint
     locked: c.boolean(`${path}.locked`, e.locked),
     hidden: c.boolean(`${path}.hidden`, e.hidden),
   };
+  // v4: absent = normal print; never stored as null.
+  const finish = e.finish === undefined ? undefined : readFinish(c, `${path}.finish`, e.finish);
   const type = c.oneOf(`${path}.type`, e.type, ['text', 'shape', 'image'] as const);
   let element: DesignElement | undefined;
   if (type === 'text') {
@@ -439,7 +455,17 @@ function readElement(c: Checker, path: string, raw: unknown, print: SurfacePrint
     const source = readImageSource(c, `${path}.source`, e.source);
     if (source) element = { ...(base as Omit<DesignElement, 'type'>), type, source };
   }
+  if (element && finish) element.finish = finish;
   return c.errors.length === errorsBefore ? element : undefined;
+}
+
+function readFinish(c: Checker, path: string, raw: unknown): ElementFinish | undefined {
+  const f = c.record(path, raw);
+  if (!f) return undefined;
+  const extra = Object.keys(f).filter((key) => key !== 'kind');
+  if (extra.length > 0) return c.fail(path, `has an unknown field "${extra[0]}"`);
+  const kind = c.oneOf(`${path}.kind`, f.kind, ELEMENT_FINISH_KINDS);
+  return kind === undefined ? undefined : { kind };
 }
 
 function readImageSource(c: Checker, path: string, raw: unknown): ImageSource | undefined {

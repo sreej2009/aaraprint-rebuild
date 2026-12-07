@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Layer, Stage } from 'react-konva';
 import { Artwork } from '../canvas/artwork';
 import { printBoxes } from '../geometry/boxes';
+import type { ArtworkFinish } from '../finishes/finish-render';
 import type { SurfaceDesign } from '../schema/types';
 import type { ProofRenderProps } from './proof-export';
 
@@ -14,7 +15,7 @@ const STAGE_EDGE = 400;
  * shows the bleed, tinted later), into its own canvas at the proof's resolution. The stages are
  * off screen and never listen for input; they exist only while a proof is being made.
  */
-export default function ProofRender({ surfaces, layout, onDone, onError }: ProofRenderProps) {
+export default function ProofRender({ surfaces, finishes, layout, onDone, onError }: ProofRenderProps) {
   const stages = useRef<(Konva.Stage | null)[]>([]);
   useEffect(() => {
     // After Konva has built its nodes (fonts and images are ready before this mounts).
@@ -40,8 +41,9 @@ export default function ProofRender({ surfaces, layout, onDone, onError }: Proof
     <div aria-hidden="true" className="pointer-events-none fixed top-0 -left-[10000px] opacity-0" data-testid="proof-render">
       {surfaces.map((surface, i) => (
         <ProofStage
-          key={surface.id}
+          key={`${surface.id}:${i}`}
           surface={surface}
+          finish={finishes?.[i]}
           stageRef={(stage) => {
             stages.current[i] = stage;
           }}
@@ -51,13 +53,13 @@ export default function ProofRender({ surfaces, layout, onDone, onError }: Proof
   );
 }
 
-function ProofStage({ surface, stageRef }: { surface: SurfaceDesign; stageRef: (stage: Konva.Stage | null) => void }) {
+function ProofStage({ surface, finish, stageRef }: { surface: SurfaceDesign; finish: ArtworkFinish | undefined; stageRef: (stage: Konva.Stage | null) => void }) {
   const { bleed } = printBoxes(surface.print);
   const v = Math.min(1, STAGE_EDGE / Math.max(bleed.width, bleed.height));
   return (
     <Stage ref={stageRef} width={bleed.width * v} height={bleed.height * v} scaleX={v} scaleY={v} x={-bleed.x * v} y={-bleed.y * v} listening={false}>
       <Layer listening={false}>
-        <Artwork surface={surface} clip="bleed" />
+        <Artwork surface={surface} clip="bleed" {...(finish ? { finish } : {})} />
       </Layer>
     </Stage>
   );

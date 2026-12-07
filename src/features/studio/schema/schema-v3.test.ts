@@ -34,9 +34,9 @@ const errorsOf = (input: unknown) => {
 };
 
 describe('schema v3', () => {
-  it('is the current version', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(3);
-    expect(v3Design().schemaVersion).toBe(3);
+  it('is followed by v4 (BC-3), which only adds an optional element finish', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(4);
+    expect(v3Design().schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   });
 
   it('accepts a valid v3 document and round-trips it unchanged through JSON', () => {
@@ -107,7 +107,8 @@ describe('v2 → v3 migration', () => {
     if (!result.ok) return;
     expect(result.migratedFrom).toBe(2);
     const { document } = result;
-    expect(document.schemaVersion).toBe(3);
+    // v2 → v3 → v4 (identity): the result is the current version.
+    expect(document.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(document.surfaces).toEqual(v3.surfaces);
     expect(document.assets).toEqual(v3.assets);
     expect([document.id, document.name, document.meta]).toEqual([v3.id, v3.name, v3.meta]);

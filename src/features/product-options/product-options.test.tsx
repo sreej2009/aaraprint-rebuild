@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/design-system';
 import { PurchasePanel } from '@/features/product/purchase-panel';
 import { productWorkflow } from '@/features/product-workflow/registry';
 import { createMemoryRepository, type MemoryRepository } from '@/features/studio/persistence/repository';
-import type { DesignDocument } from '@/features/studio/schema/types';
+import { CURRENT_SCHEMA_VERSION, type DesignDocument } from '@/features/studio/schema/types';
 import type { StudioStore } from '@/features/studio/store';
 import { readProduct, readProfile } from '@/features/studio/testing/catalogue-fixtures';
 import type { Product } from '@/lib/catalogue/types';
@@ -232,7 +232,7 @@ describe('persistence through the Studio save controller', () => {
     await waitFor(() => expect([...repository.designs.values()]).toHaveLength(1), { timeout: 3000 });
     const saved = [...repository.designs.values()][0]!;
     expect((saved.document as DesignDocument).product.configuration.options[group(product, 'Size').id]).toBe(value(product, 'Size', 'XXL'));
-    expect(saved.schemaVersion).toBe(3);
+    expect(saved.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     first.unmount();
 
     render(<Harness product={product} repository={repository} onSession={(s) => (session = s)} />);
