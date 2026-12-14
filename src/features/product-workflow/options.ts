@@ -9,6 +9,7 @@ import type {
   StudioOptionDefinition,
   SurfaceDefinition,
 } from './types';
+import { CUT_SHAPE_OPTION, INDUSTRIAL_LABEL_SIZES, LABEL_SIZE_OPTION, STICKER_SHAPE_OPTION } from '@/features/product-geometry/rules';
 
 /**
  * Option building blocks shared by the family definitions (families.ts). Palettes and format
@@ -372,3 +373,60 @@ export function studioFormat(id: string, label: string, role: OptionRole, values
     products,
   };
 }
+
+// ── Phase 1 flat products: shapes and label sizes (Studio choices; no catalogue SKU change) ─────
+
+const PHASE_1: Evidence = { level: 'inferred', note: 'Phase 1 flat products (owner requirement), not on the original. Shapes and sizes follow product-geometry/rules.ts; no price change — sizes and shapes beyond the catalogue are provisional until the printer prices them.' };
+
+/** Product stickers: the cut shape (the print area follows it). */
+export const STICKER_SHAPE: StudioOptionDefinition = {
+  id: STICKER_SHAPE_OPTION,
+  label: 'Shape',
+  role: 'cut-shape',
+  type: 'choice',
+  source: 'studio',
+  values: {
+    status: 'known',
+    values: [
+      { id: 'rectangle', label: 'Rectangle' },
+      { id: 'rounded-rectangle', label: 'Rounded rectangle' },
+      { id: 'circle', label: 'Circle' },
+    ],
+  },
+  defaultValueId: 'rectangle',
+  behaviour: STUDIO_REFERENCE,
+  original: PHASE_1,
+  products: ['sticker-label-product-packaging'],
+};
+
+/** Industrial safety labels: common sizes or a custom size (the print area follows it). */
+export const LABEL_SIZE: StudioOptionDefinition = {
+  ...dimensions(LABEL_SIZE_OPTION, 'Label size', PHASE_1, INDUSTRIAL_LABEL_SIZES.map(({ id, label, widthMm, heightMm }) => ({ id, label, widthMm, heightMm }))),
+  defaultValueId: 'standard',
+  products: ['sticker-label-industrial'],
+};
+
+/** The custom-shape business card: the die-cut outline, from the card lab's outlines. */
+export const CUT_SHAPE: StudioOptionDefinition = {
+  id: CUT_SHAPE_OPTION,
+  label: 'Cut shape',
+  role: 'cut-shape',
+  type: 'choice',
+  source: 'studio',
+  values: {
+    status: 'known',
+    values: [
+      { id: 'rounded-square', label: 'Rounded square', widthMm: 84.67, heightMm: 84.67 },
+      { id: 'ticket', label: 'Ticket', widthMm: 88.9, heightMm: 50.8 },
+      { id: 'arch', label: 'Arch', widthMm: 50.8, heightMm: 88.9 },
+      { id: 'tag', label: 'Tag', widthMm: 50.8, heightMm: 88.9 },
+      { id: 'leaf-corners', label: 'Leaf corners', widthMm: 88.9, heightMm: 50.8 },
+      { id: 'circle', label: 'Circle', widthMm: 63.5, heightMm: 63.5 },
+      { id: 'oval', label: 'Oval', widthMm: 88.9, heightMm: 50.8 },
+    ],
+  },
+  defaultValueId: 'rounded-square',
+  behaviour: STUDIO_REFERENCE,
+  original: PHASE_1,
+  products: ['business-card-custom-shape'],
+};

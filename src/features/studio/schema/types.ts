@@ -13,17 +13,40 @@
  *   version of this app's format. Version 3 (Phase 4 M1) adds the product configuration —
  *   what will be ordered — kept apart from the artwork (`surfaces`, `assets`). Version 4 (BC-3)
  *   adds an optional print finish (foil, spot UV) on any element; the artwork stays editable.
+ *   Version 5 (Phase 1 flat products) adds die-cut outlines: a trim may be a `path` (a leaf, a
+ *   ticket, a tag…) stored with the surface, so the design always carries the shape it is cut to.
  */
 import type { ProductConfiguration } from '@/features/product-workflow/configuration';
 import type { ProductFamilyId } from '@/features/product-workflow/types';
 
 export const DESIGN_FORMAT = 'aaraprint.design';
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 /** Lower-case slug, e.g. "front", "back", "flap", "cover-front". */
 export type SurfaceId = string;
 
-export type TrimShapeName = 'rectangle' | 'rounded-rectangle' | 'ellipse';
+export type TrimShapeName = 'rectangle' | 'rounded-rectangle' | 'ellipse' | 'path';
+
+/** A point in a trim box's own 0–1 coordinates: x to the right, y down (the canvas's directions). */
+export type OutlinePoint = readonly [number, number];
+
+/**
+ * A die-cut outline (schema v5): a closed polygon in the trim box's own 0–1 coordinates, so it
+ * scales with the trim (and, like an ellipse, with the bleed and safe boxes). `holes` are cut out
+ * of it (a tag's string hole). `id` names where it came from (`tag`, `leaf-single`…).
+ */
+export interface TrimOutline {
+  id: string;
+  points: readonly OutlinePoint[];
+  holes?: readonly (readonly OutlinePoint[])[];
+}
+
+export interface SurfaceTrim {
+  shape: TrimShapeName;
+  cornerRadiusPx: number;
+  /** Only (and always) for `shape: 'path'`. */
+  outline?: TrimOutline;
+}
 
 export interface SurfacePrint {
   /** Finished (trim) size in print px. */
@@ -34,7 +57,7 @@ export interface SurfacePrint {
   bleedPx: number;
   /** Inset from the trim edge that important content should stay inside. */
   safeZonePx: number;
-  trim: { shape: TrimShapeName; cornerRadiusPx: number };
+  trim: SurfaceTrim;
 }
 
 export interface SurfaceBackground {

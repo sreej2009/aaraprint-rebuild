@@ -7,6 +7,7 @@ import { describePrint } from '../profile/describe';
 import type { StudioProfile } from '../profile/types';
 import { sampleDesignFor } from '../demo/sample-design';
 import { createBlankDesign } from '../schema/create';
+import { productGeometry } from '@/features/product-geometry/session';
 import { createInteractionStore, InteractionStoreContext, type InteractionStore } from '../canvas/interaction-store';
 import { useTextLayout } from '../canvas/use-text-layout';
 import { useZoomShortcuts } from '../canvas/use-zoom-shortcuts';
@@ -116,8 +117,12 @@ function EditorSession({ product, profile, variantId, initialSurface, initialToo
   const effectiveVariantId = resolveStudioVariant(product, restored?.document.product.variantId ?? variantId ?? null)?.id ?? null;
   const [store] = useState(() => {
     const blank = createBlankDesign(profile, { variantId: effectiveVariantId, catalogue: product });
+    // The shared sizing function (Phase 1): a new design has its options' print areas (the blank);
+    // a restored design opens exactly as saved — if its size or shape differs from what its options
+    // now resolve to, the canvas offers to apply it (GeometryNotice); nothing changes on its own.
+    const geometry = productGeometry(product, profile);
     const document = restored ? restored.document : opened.kind === 'sample' ? sampleDesignFor(blank) : blank;
-    const studio = createStudioStore({ document, catalogue: product, ...(initialSurface ? { surfaceId: initialSurface } : {}) });
+    const studio = createStudioStore({ document, catalogue: product, geometry, ...(initialSurface ? { surfaceId: initialSurface } : {}) });
     // Not an undo step: the design's own variant fills the product configuration (a design saved
     // before schema v3 has none yet); a saved choice is never replaced by a default.
     if (restored) studio.getState().actions.syncProductVariant(effectiveVariantId);

@@ -4,7 +4,9 @@ import type { Product } from '@/lib/catalogue/types';
 import { finishOffers, type FinishOffer, type FoilLook } from '../finishes/finish-rules';
 import type { StudioProfile } from '../profile/types';
 import type { SurfacePrint } from '../schema/types';
+import { outlineLabel } from '@/features/product-geometry/outlines';
 import type { CardEdgeRecipe } from './card-edge';
+import type { SlabOutline } from './card-geometry';
 
 /**
  * Business cards in 3D (BC-1: plain cards; BC-2: thickness and core edges). Which card products the parametric card stands for,
@@ -222,7 +224,9 @@ const SAME: OptionEffect = {};
  *
  * BC-4 adds Foil and Spot UV (and Premium Matte's Matte + Spot Gloss), with BC-3's finishes on them.
  *
- * Not drawn: raised foil, circle, oval, leaf, custom shape, transparent,
+ * Phase 1 adds the shaped cards: circle, oval, leaf and custom shape.
+ *
+ * Not drawn: raised foil, transparent,
  * non-tearable, kraft, eco recycled, pearl, diamond, magnetic and the card holders and services.
  */
 export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
@@ -311,18 +315,27 @@ export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
     look: LOOK('coated_350', 'matte_lam'),
     options: { 'uv-logo': SAME, 'uv-front-full': SAME, 'uv-both-sides': SAME },
   },
+  // Phase 1: the shaped cards. No stock or lamination named, so the Standard card's default (BC-1
+  // rule). The card's outline — round, oval, leaf or the chosen cut — is the design's own trim
+  // (product-geometry), so 2D and 3D always have the same shape and size.
+  'business-card-circle': { look: LOOK('coated_350', 'matte_lam'), options: { 'diameter-55mm': SAME, 'diameter-65mm': SAME } },
+  'business-card-oval': { look: LOOK('coated_350', 'matte_lam'), options: { 'oval-classic': SAME, 'oval-elongated': SAME } },
+  'business-card-leaf': { look: LOOK('coated_350', 'matte_lam'), options: { 'leaf-single': SAME, 'leaf-double-cluster': SAME, 'leaf-branch-silhouette': SAME } },
+  'business-card-custom-shape': { look: LOOK('coated_350', 'matte_lam'), options: { 'diecut-simple': SAME, 'diecut-multi-curve': SAME, 'diecut-intricate': SAME } },
 };
 
 export type Card3DUnsupported = 'not-a-card' | 'not-supported' | 'shape' | 'sides';
 
 /**
- * Whether this product gets the 3D card: a BC-1 card with a rectangular or rounded trim and a
- * Front and a Back. Oval and circle trims are BC-5.
+ * Whether this product gets the 3D card: a listed card (BC-1, BC-2, BC-4 and the Phase 1 shaped
+ * cards) with a rectangular, rounded or round/oval trim and a Front and a Back. A die-cut outline
+ * comes from the design itself (product-geometry), not from the profile.
  */
 export function card3DSupport(profile: Pick<StudioProfile, 'slug' | 'family' | 'trim' | 'sides'>): { supported: true } | { supported: false; reason: Card3DUnsupported } {
   if (profile.family !== 'visiting-card') return { supported: false, reason: 'not-a-card' };
   if (!CARD_3D_PRODUCTS[profile.slug]) return { supported: false, reason: 'not-supported' };
-  if (profile.trim.shape !== 'rectangle' && profile.trim.shape !== 'rounded-rectangle') return { supported: false, reason: 'shape' };
+  // Phase 1: round and oval trims too; die-cut paths come from the design (product-geometry).
+  if (profile.trim.shape !== 'rectangle' && profile.trim.shape !== 'rounded-rectangle' && profile.trim.shape !== 'ellipse') return { supported: false, reason: 'shape' };
   const ids = profile.sides.map((s) => s.id);
   if (!ids.includes('front') || !ids.includes('back')) return { supported: false, reason: 'sides' };
   return { supported: true };
@@ -446,6 +459,10 @@ export interface CardShape {
   widthMm: number;
   heightMm: number;
   cornerRadiusMm: number;
+  /** Phase 1: a round/oval or die-cut card's outline (absent for rectangles and rounded rectangles). */
+  outline?: SlabOutline;
+  /** The die-cut outline's id (`leaf-single`, `ticket`…), for descriptions. */
+  outlineId?: string;
 }
 
 /**
@@ -459,7 +476,17 @@ export function cardShape(print: Pick<SurfacePrint, 'widthPx' | 'heightPx' | 'dp
   const trimRadius = print.trim.shape === 'rounded-rectangle' ? (print.trim.cornerRadiusPx / print.dpi) * MM_PER_INCH : 0;
   const wanted = appearance.cornerRadiusMm ?? trimRadius;
   const cornerRadiusMm = round(Math.max(0, Math.min(wanted, Math.min(widthMm, heightMm) / 2 - 0.01)));
+  if (print.trim.shape === 'ellipse') return { widthMm, heightMm, cornerRadiusMm: 0, outline: { kind: 'ellipse' } };
+  const path = print.trim.shape === 'path' ? print.trim.outline : undefined;
+  if (path) return { widthMm, heightMm, cornerRadiusMm: 0, outline: path.holes ? { kind: 'path', points: path.points, holes: path.holes } : { kind: 'path', points: path.points }, outlineId: path.id };
   return { widthMm, heightMm, cornerRadiusMm };
+}
+
+/** The card's outline for descriptions: "square corners", "3 mm rounded corners", "round", "oval", "ticket die-cut outline". */
+export function formatCardOutline(shape: Pick<CardShape, 'cornerRadiusMm' | 'outline' | 'outlineId' | 'widthMm' | 'heightMm'>): string {
+  if (shape.outline?.kind === 'ellipse') return Math.abs(shape.widthMm - shape.heightMm) < 0.05 ? 'round' : 'oval';
+  if (shape.outline?.kind === 'path') return `${outlineLabel(shape.outlineId ?? '').toLowerCase()} die-cut outline`;
+  return formatCorners(shape.cornerRadiusMm);
 }
 
 /**

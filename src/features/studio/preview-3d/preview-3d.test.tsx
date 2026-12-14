@@ -20,10 +20,12 @@ import {
   MUG_3D_NO_WEBGL,
   setBottle3DRendererForTests,
   setCard3DRendererForTests,
+  setFlat3DRendererForTests,
   setMug3DRendererForTests,
   setUmbrella3DRendererForTests,
   type Bottle3DPreviewProps,
   type Card3DPreviewProps,
+  type Flat3DPreviewProps,
   type Mug3DPreviewProps,
   type Umbrella3DPreviewProps,
 } from './renderer-3d';
@@ -125,6 +127,26 @@ function StubCard(props: Card3DPreviewProps) {
   );
 }
 
+const drawnFlats: Flat3DPreviewProps[] = [];
+/** Phase 1 flat products: reports what it was asked to draw, including each side's print area. */
+function StubFlat(props: Flat3DPreviewProps) {
+  if (failing.on) throw new Error('WebGL went away');
+  drawnFlats.push(props);
+  const front = props.surfaces.find((s) => s.id === 'front')!;
+  return (
+    <div
+      data-testid="flat-3d-stub"
+      data-side={props.sideId}
+      data-sides={props.surfaces.map((s) => `${s.id}:${s.elements.length}`).join(' ')}
+      data-presentation={props.materials.presentation}
+      data-material={[props.materials.paper, props.materials.face, props.materials.finish].filter(Boolean).join(' ')}
+      data-thickness={props.materials.thicknessMm}
+      data-print={`${front.print.widthPx}x${front.print.heightPx}@${front.print.dpi}`}
+      data-trim={front.print.trim.shape}
+    />
+  );
+}
+
 const realMatchMedia = window.matchMedia;
 function setWidth(width: number) {
   window.matchMedia = ((query: string) => ({
@@ -142,11 +164,13 @@ beforeEach(() => {
   drawnBottles.length = 0;
   drawnUmbrellas.length = 0;
   drawnCards.length = 0;
+  drawnFlats.length = 0;
   setPreviewRendererForTests(stub2d);
   setMug3DRendererForTests(Stub3D);
   setBottle3DRendererForTests(StubBottle);
   setUmbrella3DRendererForTests(StubUmbrella);
   setCard3DRendererForTests(StubCard);
+  setFlat3DRendererForTests(StubFlat);
   setWebglAvailableForTests(true);
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
   // jsdom loads no images: the mug photo (2D on the product) resolves at once.
@@ -159,6 +183,7 @@ afterEach(() => {
   setBottle3DRendererForTests(null);
   setUmbrella3DRendererForTests(null);
   setCard3DRendererForTests(null);
+  setFlat3DRendererForTests(null);
   setWebglAvailableForTests(null);
   setGraphicsLibraryForTests(null);
   setImageLoaderForTests(null);
@@ -206,7 +231,7 @@ describe('2D | 3D', () => {
   });
 
   it('is not offered for other products or for mugs the model does not stand for', async () => {
-    for (const slug of ['business-card-circle', 'mug-large-latte-15oz']) {
+    for (const slug of ['business-card-kraft', 'flyer-a5-standard', 'mug-large-latte-15oz']) {
       const user = renderStudio(slug);
       await openPreview(user);
       expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
@@ -636,8 +661,8 @@ describe('plain business cards (BC-1)', () => {
   });
 
   it('is not offered for cards outside BC-1, BC-2 and BC-4 (Raised Foil stays 2D, F11)', async () => {
-    // A die-cut shape, raised foil and kraft, diamond and pearl cards: not drawn in 3D.
-    for (const slug of ['business-card-circle', 'business-card-raised-foil', 'business-card-kraft', 'business-card-diamond', 'business-card-pearl']) {
+    // Raised foil and kraft, diamond and pearl cards: not drawn in 3D (shaped cards are, since Phase 1).
+    for (const slug of ['business-card-raised-foil', 'business-card-kraft', 'business-card-diamond', 'business-card-pearl']) {
       const user = renderStudio(slug);
       await openPreview(user);
       expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
@@ -788,5 +813,95 @@ describe('foil and Spot UV business cards (BC-4)', () => {
     failing.on = true;
     await user.click(choose('3D'));
     await waitFor(() => expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED));
+  });
+});
+
+describe('Phase 1 flat products and shaped cards', () => {
+  const mm = (px: number, dpi: number) => Math.round(((px * 25.4) / dpi) * 10) / 10;
+  const printMm = (el: HTMLElement) => {
+    const [size, dpi] = el.dataset.print!.split('@');
+    const [w, h] = size!.split('x').map(Number);
+    return [mm(w!, Number(dpi)), mm(h!, Number(dpi))];
+  };
+
+  it('letterheads: an A4 sheet of the chosen bond, both sides, the design’s own print area', async () => {
+    for (const [key, paper, thickness] of [
+      ['weight-100gsm', 'bond_100', '0.11'],
+      ['weight-120gsm', 'bond_120', '0.135'],
+    ] as const) {
+      const user = renderStudio('stationery-letterheads-standard', { variantId: variantWith('stationery-letterheads-standard', key).id });
+      await openPreview(user);
+      await user.click(choose('3D'));
+      const stub = await within(dialog()).findByTestId('flat-3d-stub');
+      expect(stub).toHaveAttribute('data-presentation', 'sheet');
+      expect(stub).toHaveAttribute('data-material', paper);
+      expect(stub).toHaveAttribute('data-thickness', thickness);
+      expect(stub.dataset.sides).toMatch(/^front:\d+ back:\d+$/);
+      expect(printMm(stub)).toEqual([210, 297]);
+      expect(within(dialog()).getByText(new RegExp(`3D preview on a reference 210 × 297 mm letterhead, on ${key.slice(7, 13)} bond paper \\(approximate\\) · Reference V1`))).toBeInTheDocument();
+      const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+      await user.click(within(sides).getByRole('radio', { name: /^Back/ }));
+      expect(stub).toHaveAttribute('data-side', 'back');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('roll labels: a round label is round on the roll, never a rectangle', async () => {
+    const user = renderStudio('label-roll-product', { variantId: variantWith('label-roll-product', 'shape-circle').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('flat-3d-stub');
+    expect(stub).toHaveAttribute('data-presentation', 'roll');
+    expect(stub).toHaveAttribute('data-trim', 'ellipse');
+    const [w, h] = printMm(stub);
+    expect(w).toBe(h);
+    expect(within(dialog()).getByText(/roll label on a roll, round, paper \(approximate\)/)).toBeInTheDocument();
+  });
+
+  it('product stickers and industrial labels: a label on its liner, in the chosen material and finish', async () => {
+    let user = renderStudio('sticker-label-product-packaging', { variantId: variantWith('sticker-label-product-packaging', 'material-vinyl').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    let stub = await within(dialog()).findByTestId('flat-3d-stub');
+    expect(stub).toHaveAttribute('data-presentation', 'sticker');
+    expect(stub).toHaveAttribute('data-material', 'vinyl');
+    // Shape: the first listed (Rectangle) until the customer chooses.
+    expect(stub).toHaveAttribute('data-trim', 'rectangle');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    document.body.innerHTML = '';
+
+    user = renderStudio('sticker-label-industrial');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    stub = await within(dialog()).findByTestId('flat-3d-stub');
+    expect(stub).toHaveAttribute('data-material', 'paper finish-matte');
+    // The standard size (the catalogue's own print area) until a size is chosen.
+    expect(printMm(stub)).toEqual([150.1, 152.4]);
+  });
+
+  it('shaped cards draw on the 3D card with the design’s own outline', async () => {
+    const user = renderStudio('business-card-circle', { variantId: variantWith('business-card-circle', 'diameter-65mm').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await within(dialog()).findByTestId('card-3d-stub');
+    const front = drawnCards.at(-1)!.surfaces.find((s) => s.id === 'front')!;
+    expect(front.print.trim.shape).toBe('ellipse');
+    expect(mm(front.print.widthPx, front.print.dpi)).toBe(65);
+    expect(mm(front.print.heightPx, front.print.dpi)).toBe(65);
+    expect(within(dialog()).getByText(/3D preview on a reference 65 × 65 mm business card, round/)).toBeInTheDocument();
+    expect(drawnFlats).toHaveLength(0);
+  });
+
+  it('leaf cards: the leaf style’s die-cut outline', async () => {
+    const user = renderStudio('business-card-leaf', { variantId: variantWith('business-card-leaf', 'leaf-double-cluster').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await within(dialog()).findByTestId('card-3d-stub');
+    const front = drawnCards.at(-1)!.surfaces.find((s) => s.id === 'front')!;
+    expect(front.print.trim).toMatchObject({ shape: 'path', outline: { id: 'leaf-double' } });
+    expect(within(dialog()).getByText(/double leaf cluster die-cut outline · Reference V1/)).toBeInTheDocument();
   });
 });

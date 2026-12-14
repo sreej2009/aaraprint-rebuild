@@ -1,7 +1,7 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { Spinner } from '@/design-system';
 import type { Preview3DAppearance } from './product-3d';
-import { bottle3DRenderer, Card3DFinishError, card3DRenderer, mug3DRenderer, umbrella3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
+import { bottle3DRenderer, Card3DFinishError, card3DRenderer, flat3DRenderer, mug3DRenderer, umbrella3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
 import type { SurfaceDesign } from '../schema/types';
 
 /**
@@ -33,6 +33,9 @@ export function Preview3DSlot({ appearance, onFallback, ...rest }: Preview3DSlot
     drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
   } else if (appearance.kind === 'card') {
     const { Preview } = card3DRenderer();
+    drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
+  } else if (appearance.kind === 'flat') {
+    const { Preview } = flat3DRenderer();
     drawing = <Preview {...rest} materials={appearance.materials} onError={fail} />;
   } else {
     const { Preview } = umbrella3DRenderer();

@@ -58,15 +58,15 @@ test.describe('opening the Studio', () => {
       ['apparel-polo-classic', '15.2 × 15.2 cm'],
       ['mug-classic-photo', null],
       ['pen-ballpoint-classic', '10.2 × 2 cm'],
-      ['business-card-circle', '59.3 × 59.3 mm'],
+      ['business-card-circle', '55 × 55 mm'],
     ] as const) {
       await page.goto(`/products/${slug}/design`);
       const canvas = page.getByRole('region', { name: /^Design canvas:/ });
       await expect(canvas).toBeVisible();
       if (size) expect(nbsp((await canvas.getAttribute('aria-label')) ?? '')).toContain(size);
     }
-    // The round card's canvas shows its finished diameter (shape clipping: studio-canvas.spec.ts).
-    await expect(page.getByTestId('measure-width')).toHaveText(/59\.3.mm/);
+    // The round card's canvas shows its finished diameter: the Diameter option's Standard (55mm), Phase 1.
+    await expect(page.getByTestId('measure-width')).toHaveText(/55.mm/);
   });
 });
 

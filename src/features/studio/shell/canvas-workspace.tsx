@@ -26,6 +26,7 @@ import type { SurfaceDesign } from '../schema/types';
 import { selectActiveSurface, useStudio, useStudioStoreApi } from '../store';
 import { CANVAS_HELP_ID, CANVAS_REGION_ID } from './dom-ids';
 import { EmptySideCard } from './empty-side';
+import { GeometryNotice } from './geometry-notice';
 import { StudioSessionContext } from './session-context';
 import { TextEditSheet } from './text-edit-sheet';
 import { StudioUiContext } from './ui-context';
@@ -178,6 +179,8 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
         Select an item by clicking it or from the layers list. Arrow keys move it, Shift with an arrow moves it further, Delete removes it and Escape deselects. Enter or a double-click edits text.
       </p>
       <TextEditHelp />
+      {/* A saved design whose size or shape differs from its options (Phase 1): Apply or keep. */}
+      <GeometryNotice />
       <div
         ref={areaRef}
         data-testid="canvas-area"

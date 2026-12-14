@@ -1,5 +1,6 @@
 import { initialConfiguration, type Orientation } from '@/features/product-workflow/configuration';
 import { familyIdForSlug, productWorkflow } from '@/features/product-workflow/registry';
+import { printFromProfile, resolveProductGeometry } from '@/features/product-geometry/resolve';
 import type { Product } from '@/lib/catalogue/types';
 import { createId, type IdFactory } from '../ids';
 import type { StudioProfile } from '../profile/types';
@@ -17,8 +18,7 @@ import {
 
 /** Explicit print geometry for a surface, copied from the product's Studio profile. */
 export function surfacePrintFromProfile(profile: StudioProfile): SurfacePrint {
-  const { widthPx, heightPx, dpi, bleedPx, safeZonePx } = profile.print;
-  return { widthPx, heightPx, dpi, bleedPx, safeZonePx, trim: { shape: profile.trim.shape, cornerRadiusPx: profile.trim.cornerRadiusPx } };
+  return printFromProfile(profile);
 }
 
 export interface BlankDesignOptions {
@@ -39,9 +39,17 @@ export interface BlankDesignOptions {
 export function createBlankDesign(profile: StudioProfile, options: BlankDesignOptions = {}): DesignDocument {
   const newId = options.newId ?? createId;
   const now = (options.now ?? new Date()).toISOString();
-  const print = surfacePrintFromProfile(profile);
   const variantId = options.variantId ?? null;
   const variant = variantId ? options.catalogue?.variants.find((v) => v.id === variantId) : undefined;
+  const configuration = initialConfiguration({
+    workflow: productWorkflow(profile.slug),
+    catalogue: options.catalogue ?? null,
+    variant: variant ?? null,
+    orientation: options.orientation ?? null,
+  });
+  // The print area the configuration resolves to (Phase 1 shared sizing): the profile's own for
+  // every product without a geometry rule.
+  const geometry = resolveProductGeometry({ profile, product: options.catalogue ?? null, configuration });
   return {
     format: DESIGN_FORMAT,
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -53,17 +61,12 @@ export function createBlankDesign(profile: StudioProfile, options: BlankDesignOp
       familyId: familyIdForSlug(profile.slug),
       variantId,
       sku: variant?.sku ?? null,
-      configuration: initialConfiguration({
-        workflow: productWorkflow(profile.slug),
-        catalogue: options.catalogue ?? null,
-        variant: variant ?? null,
-        orientation: options.orientation ?? null,
-      }),
+      configuration,
     },
-    surfaces: profile.sides.map((side) => ({
+    surfaces: geometry.surfaces.map((side) => ({
       id: side.id,
       label: side.label,
-      print: { ...print, trim: { ...print.trim } },
+      print: side.print,
       background: { color: null },
       elements: [],
     })),

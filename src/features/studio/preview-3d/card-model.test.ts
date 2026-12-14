@@ -34,13 +34,17 @@ const BC4: Record<string, string> = {
   'business-card-spot-uv': 'Spot UV Visiting Cards',
 };
 
-/** Not drawn: later phases, other materials, shapes, holders and services. Raised Foil stays 2D (F11). */
+/** Phase 1 adds the shaped cards: circle, oval, leaf and custom shape (their outline is the design's own). */
+const PHASE1: Record<string, string> = {
+  'business-card-circle': 'Circle Visiting Cards',
+  'business-card-oval': 'Oval Visiting Cards',
+  'business-card-leaf': 'Leaf Visiting Cards',
+  'business-card-custom-shape': 'Custom Shape Visiting Cards',
+};
+
+/** Not drawn: later phases, other materials, holders and services. Raised Foil stays 2D (F11). */
 const NOT_BC1 = [
   'business-card-raised-foil',
-  'business-card-circle',
-  'business-card-oval',
-  'business-card-leaf',
-  'business-card-custom-shape',
   'business-card-transparent',
   'business-card-non-tearable',
   'business-card-kraft',
@@ -100,9 +104,9 @@ describe('card model data', () => {
 });
 
 describe('which cards get the 3D card', () => {
-  it('the 12 BC-1 cards, BC-2’s Extra Thick and BC-4’s Foil and Spot UV, all orderable, with their catalogue names', () => {
-    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys({ ...BC1, ...BC2, ...BC4 }).sort());
-    for (const [slug, name] of Object.entries({ ...BC1, ...BC2, ...BC4 })) {
+  it('the 12 BC-1 cards, BC-2’s Extra Thick, BC-4’s Foil and Spot UV and the Phase 1 shaped cards, all orderable, with their catalogue names', () => {
+    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys({ ...BC1, ...BC2, ...BC4, ...PHASE1 }).sort());
+    for (const [slug, name] of Object.entries({ ...BC1, ...BC2, ...BC4, ...PHASE1 })) {
       expect(readProduct(slug).name, slug).toBe(name);
       expect(availabilityOf(slug), slug).toBe('available');
       expect(card3DSupport(readProfile(slug)), slug).toEqual({ supported: true });
@@ -112,8 +116,7 @@ describe('which cards get the 3D card', () => {
 
   it('not the other cards, holders and services, nor products of other families', () => {
     for (const slug of NOT_BC1) expect(preview3DFor(readProfile(slug)), slug).toBeNull();
-    expect(card3DSupport(readProfile('business-card-oval'))).toEqual({ supported: false, reason: 'not-supported' });
-    expect(card3DSupport({ ...readProfile('business-card-standard'), trim: { shape: 'ellipse', cornerRadiusPx: 0, source: 'print-config' } })).toEqual({ supported: false, reason: 'shape' });
+    expect(card3DSupport(readProfile('business-card-kraft'))).toEqual({ supported: false, reason: 'not-supported' });
     expect(card3DSupport({ ...readProfile('business-card-standard'), family: 'stationery' })).toEqual({ supported: false, reason: 'not-a-card' });
     expect(preview3DFor(readProfile('mug-classic-photo'))?.kind).toBe('mug');
     expect(preview3DFor(readProfile('umbrella-single-fold'))?.kind).toBe('umbrella');

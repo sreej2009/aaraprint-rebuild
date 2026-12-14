@@ -24,8 +24,11 @@ export function designFingerprint(document: DesignDocument): string {
  * exactly a v3 design — its elements have no `finish` key — and is fingerprinted as one (BC-3).
  */
 export function fingerprintVersion(document: DesignDocument): number {
+  // A design keeps the fingerprint of the oldest format that could hold it, so a schema bump never
+  // invalidates an approval: v5 only for die-cut paths, v4 only for print finishes, else v3.
+  const hasOutline = document.surfaces.some((surface) => surface.print.trim.shape === 'path');
   const hasFinish = document.surfaces.some((surface) => surface.elements.some((element) => element.finish !== undefined));
-  return hasFinish ? document.schemaVersion : Math.min(document.schemaVersion, 3);
+  return Math.min(document.schemaVersion, hasOutline ? 5 : hasFinish ? 4 : 3);
 }
 
 /**

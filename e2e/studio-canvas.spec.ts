@@ -112,7 +112,7 @@ test.describe('canvas stage', () => {
       { slug: 'business-card-classic', clippedCorner: false, size: /88\.9.mm/ },
       { slug: 'business-card-rounded-corner', clippedCorner: true, size: /88\.9.mm/ },
       { slug: 'business-card-oval', clippedCorner: true, size: /91\.4.mm/ },
-      { slug: 'business-card-circle', clippedCorner: true, size: /59\.3.mm/ },
+      { slug: 'business-card-circle', clippedCorner: true, size: /55.mm/ },
     ];
     for (const product of products) {
       await page.goto(`/products/${product.slug}/design`);

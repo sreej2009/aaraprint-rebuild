@@ -1,6 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import type { BottleMaterials } from './bottle-model';
 import type { CardAppearance } from './card-model';
+import type { FlatAppearance } from './flat-model';
 import type { MugMaterials } from './mug-model';
 import type { UmbrellaMaterials } from './umbrella-model';
 import type { SurfaceDesign } from '../schema/types';
@@ -43,6 +44,11 @@ export interface Card3DPreviewProps extends Preview3DCommonProps {
   materials: CardAppearance;
 }
 
+/** Phase 1 flat products: letterheads, stickers, labels and roll labels. */
+export interface Flat3DPreviewProps extends Preview3DCommonProps {
+  materials: FlatAppearance;
+}
+
 /** `finish`: a business card's foil or Spot UV couldn't be drawn (BC-4, owner decision F7). */
 export type Mug3DFallbackReason = 'no-webgl' | 'failed' | 'finish';
 
@@ -60,10 +66,12 @@ const browserMug: ComponentType<Mug3DPreviewProps> = lazy(() => import('./mug-3d
 const browserBottle: ComponentType<Bottle3DPreviewProps> = lazy(() => import('./bottle-3d-preview'));
 const browserUmbrella: ComponentType<Umbrella3DPreviewProps> = lazy(() => import('./umbrella-3d-preview'));
 const browserCard: ComponentType<Card3DPreviewProps> = lazy(() => import('./card-3d-preview'));
+const browserFlat: ComponentType<Flat3DPreviewProps> = lazy(() => import('./flat-3d-preview'));
 let mugOverride: ComponentType<Mug3DPreviewProps> | null = null;
 let bottleOverride: ComponentType<Bottle3DPreviewProps> | null = null;
 let umbrellaOverride: ComponentType<Umbrella3DPreviewProps> | null = null;
 let cardOverride: ComponentType<Card3DPreviewProps> | null = null;
+let flatOverride: ComponentType<Flat3DPreviewProps> | null = null;
 
 export function mug3DRenderer(): { Preview: ComponentType<Mug3DPreviewProps> } {
   return { Preview: mugOverride ?? browserMug };
@@ -81,6 +89,10 @@ export function card3DRenderer(): { Preview: ComponentType<Card3DPreviewProps> }
   return { Preview: cardOverride ?? browserCard };
 }
 
+export function flat3DRenderer(): { Preview: ComponentType<Flat3DPreviewProps> } {
+  return { Preview: flatOverride ?? browserFlat };
+}
+
 export function setMug3DRendererForTests(next: ComponentType<Mug3DPreviewProps> | null): void {
   mugOverride = next;
 }
@@ -95,4 +107,8 @@ export function setUmbrella3DRendererForTests(next: ComponentType<Umbrella3DPrev
 
 export function setCard3DRendererForTests(next: ComponentType<Card3DPreviewProps> | null): void {
   cardOverride = next;
+}
+
+export function setFlat3DRendererForTests(next: ComponentType<Flat3DPreviewProps> | null): void {
+  flatOverride = next;
 }

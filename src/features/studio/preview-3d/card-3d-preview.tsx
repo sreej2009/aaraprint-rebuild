@@ -110,7 +110,7 @@ export default function Card3DPreview({ surfaces, sideId, materials, ready, redu
     () => (front ? cardShape(front.print, materials) : null),
     // The shape depends on the print size and the corner radius only.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [front?.print.widthPx, front?.print.heightPx, front?.print.dpi, front?.print.trim.shape, front?.print.trim.cornerRadiusPx, materials.cornerRadiusMm],
+    [front?.print.widthPx, front?.print.heightPx, front?.print.dpi, front?.print.trim.shape, front?.print.trim.cornerRadiusPx, front?.print.trim.outline, materials.cornerRadiusMm],
   );
   const frame = useMemo<SceneFrame | null>(() => {
     if (!shape) return null;
@@ -367,6 +367,8 @@ function CardModel({ shape, materials, art, finishes, grain, onLoaded, onError }
     () =>
       buildCardGeometry({
         ...shape,
+        // Phase 1: round, oval and die-cut cards are extruded from the design's own outline.
+        outline: shape.outline,
         thicknessMm: materials.thicknessMm,
         minCornerSegments: CARD_MODEL.geometry.minCornerSegments,
         maxCornerChordMm: CARD_MODEL.geometry.maxCornerChordMm,

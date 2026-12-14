@@ -7,6 +7,13 @@ export type ProfileMismatch =
   | { kind: 'surface-missing'; surfaceId: string }
   | { kind: 'surface-unknown'; surfaceId: string };
 
+/** Two die-cut outlines (v5) are the same shape: same id, points and holes. */
+export function sameOutline(a: SurfacePrint['trim']['outline'], b: SurfacePrint['trim']['outline']): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.id === b.id && JSON.stringify(a.points) === JSON.stringify(b.points) && JSON.stringify(a.holes ?? []) === JSON.stringify(b.holes ?? []);
+}
+
 export function samePrint(a: SurfacePrint, b: SurfacePrint): boolean {
   return (
     a.widthPx === b.widthPx &&
@@ -15,7 +22,8 @@ export function samePrint(a: SurfacePrint, b: SurfacePrint): boolean {
     a.bleedPx === b.bleedPx &&
     a.safeZonePx === b.safeZonePx &&
     a.trim.shape === b.trim.shape &&
-    a.trim.cornerRadiusPx === b.trim.cornerRadiusPx
+    a.trim.cornerRadiusPx === b.trim.cornerRadiusPx &&
+    sameOutline(a.trim.outline, b.trim.outline)
   );
 }
 

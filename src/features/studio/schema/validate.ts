@@ -29,6 +29,8 @@ import {
   type ImageSource,
   type SurfaceDesign,
   type SurfacePrint,
+  type OutlinePoint,
+  type TrimOutline,
   type TrimShapeName,
 } from './types';
 
@@ -92,10 +94,20 @@ export function migrateV3ToV4(raw: Record<string, unknown>): Record<string, unkn
   return raw;
 }
 
+/**
+ * v4 → v5 (Phase 1 flat products): a surface's trim may be a die-cut `path` with its outline. A v4
+ * design has none, so nothing changes; the version moves so that an older Studio refuses a design
+ * whose cut shape it can't draw.
+ */
+export function migrateV4ToV5(raw: Record<string, unknown>): Record<string, unknown> {
+  return raw;
+}
+
 /** Registered upgrades, keyed by the version they upgrade *from*. v2 is this app's first format. */
 export const MIGRATIONS: ReadonlyMap<number, Migration> = new Map([
   [2, migrateV2ToV3],
   [3, migrateV3ToV4],
+  [4, migrateV4ToV5],
 ]);
 
 /** Generous: a busy design is ~100 KB. Anything near this limit is almost certainly embedded data. */
@@ -105,7 +117,10 @@ const MAX_COORDINATE = 1_000_000;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 const SURFACE_ID_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
-const TRIM_SHAPES: readonly TrimShapeName[] = ['rectangle', 'rounded-rectangle', 'ellipse'];
+const TRIM_SHAPES: readonly TrimShapeName[] = ['rectangle', 'rounded-rectangle', 'ellipse', 'path'];
+const OUTLINE_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{0,59}$/;
+/** A die-cut outline: enough points for a smooth leaf, few enough to stay small. */
+const MAX_OUTLINE_POINTS = 2_000;
 
 interface ParseOptions {
   migrations?: ReadonlyMap<number, Migration>;
@@ -393,8 +408,53 @@ function readPrint(c: Checker, path: string, raw: unknown): SurfacePrint | undef
   const trimRaw = c.record(`${path}.trim`, p.trim);
   const shape = trimRaw && c.oneOf(`${path}.trim.shape`, trimRaw.shape, TRIM_SHAPES);
   const cornerRadiusPx = trimRaw && c.number(`${path}.trim.cornerRadiusPx`, trimRaw.cornerRadiusPx, { min: 0, max: half });
+  // v5: a die-cut path carries its outline; no other shape does.
+  let outline: TrimOutline | undefined;
+  if (trimRaw && shape === 'path') {
+    outline = readOutline(c, `${path}.trim.outline`, trimRaw.outline);
+    if (!outline) return undefined;
+  } else if (trimRaw && trimRaw.outline !== undefined) {
+    return c.fail(`${path}.trim.outline`, 'is only allowed on a path trim');
+  }
   if ([widthPx, heightPx, dpi, bleedPx, safeZonePx, shape, cornerRadiusPx].some((v) => v === undefined)) return undefined;
-  return { widthPx: widthPx!, heightPx: heightPx!, dpi: dpi!, bleedPx: bleedPx!, safeZonePx: safeZonePx!, trim: { shape: shape!, cornerRadiusPx: cornerRadiusPx! } };
+  const trim = outline ? { shape: shape!, cornerRadiusPx: cornerRadiusPx!, outline } : { shape: shape!, cornerRadiusPx: cornerRadiusPx! };
+  return { widthPx: widthPx!, heightPx: heightPx!, dpi: dpi!, bleedPx: bleedPx!, safeZonePx: safeZonePx!, trim };
+}
+
+function readRing(c: Checker, path: string, raw: unknown): OutlinePoint[] | undefined {
+  const list = c.array(path, raw);
+  if (!list) return undefined;
+  if (list.length < 3 || list.length > MAX_OUTLINE_POINTS) return c.fail(path, `must have 3 to ${MAX_OUTLINE_POINTS} points`);
+  const points: OutlinePoint[] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const pair = c.array(`${path}[${i}]`, list[i]);
+    if (!pair) return undefined;
+    if (pair.length !== 2) return c.fail(`${path}[${i}]`, 'must be [x, y]');
+    const x = c.number(`${path}[${i}][0]`, pair[0], { min: 0, max: 1 });
+    const y = c.number(`${path}[${i}][1]`, pair[1], { min: 0, max: 1 });
+    if (x === undefined || y === undefined) return undefined;
+    points.push([x, y]);
+  }
+  return points;
+}
+
+function readOutline(c: Checker, path: string, raw: unknown): TrimOutline | undefined {
+  const o = c.record(path, raw);
+  if (!o) return undefined;
+  const id = c.string(`${path}.id`, o.id, { pattern: OUTLINE_ID_PATTERN, max: 60 });
+  const points = readRing(c, `${path}.points`, o.points);
+  if (id === undefined || !points) return undefined;
+  if (o.holes === undefined) return { id, points };
+  const list = c.array(`${path}.holes`, o.holes);
+  if (!list) return undefined;
+  if (list.length > 20) return c.fail(`${path}.holes`, 'must have at most 20 holes');
+  const holes: OutlinePoint[][] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const ring = readRing(c, `${path}.holes[${i}]`, list[i]);
+    if (!ring) return undefined;
+    holes.push(ring);
+  }
+  return { id, points, holes };
 }
 
 function readElement(c: Checker, path: string, raw: unknown, print: SurfacePrint | undefined): DesignElement | undefined {

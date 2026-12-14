@@ -200,6 +200,8 @@ export interface GuideGeometry {
 }
 
 export function trimShapeFromPrint(print: SurfacePrint): TrimShape {
+  const outline = print.trim.outline;
+  if (print.trim.shape === 'path' && outline) return outline.holes ? { kind: 'path', points: outline.points, holes: outline.holes } : { kind: 'path', points: outline.points };
   if (print.trim.shape === 'ellipse') return { kind: 'ellipse' };
   if (print.trim.shape === 'rounded-rectangle') return { kind: 'rounded-rectangle', radius: print.trim.cornerRadiusPx };
   return { kind: 'rectangle' };

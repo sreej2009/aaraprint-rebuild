@@ -2,7 +2,9 @@ import type { ProductConfiguration } from '@/features/product-workflow/configura
 import type { Product } from '@/lib/catalogue/types';
 import type { StudioProfile } from '../profile/types';
 import { BOTTLE_REFERENCE_LABEL, bottle3DSupport, bottleMaterials, bottleModel, bottleModelledLabels, capacityText, type BottleMaterials } from './bottle-model';
-import { card3DSupport, CARD_REFERENCE_LABEL, cardAppearance, cardShape, formatCardBuild, formatCardFinish, formatCardSize, formatCorners, type CardAppearance } from './card-model';
+import { printFromProfile, resolveProductGeometry } from '@/features/product-geometry/resolve';
+import { card3DSupport, CARD_REFERENCE_LABEL, cardAppearance, cardShape, formatCardBuild, formatCardFinish, formatCardOutline, formatCardSize, type CardAppearance } from './card-model';
+import { FLAT_REFERENCE_LABEL, flat3DSupport, flatAppearance, formatFlatMaterial, type FlatAppearance } from './flat-model';
 import { hasMug3D, MUG_REFERENCE_LABEL, mugMaterials, type MugMaterials } from './mug-model';
 import { UMBRELLA_REFERENCE_LABEL, umbrella3DSupport, umbrellaMaterials, type UmbrellaMaterials } from './umbrella-model';
 
@@ -15,14 +17,15 @@ import { UMBRELLA_REFERENCE_LABEL, umbrella3DSupport, umbrellaMaterials, type Um
  * and the fallback to 2D are shared.
  */
 
-export type Preview3DKind = 'mug' | 'bottle' | 'umbrella' | 'card';
+export type Preview3DKind = 'mug' | 'bottle' | 'umbrella' | 'card' | 'flat';
 
 /** What a model draws for one design: its kind and its part colours / configuration. */
 export type Preview3DAppearance =
   | { kind: 'mug'; materials: MugMaterials }
   | { kind: 'bottle'; materials: BottleMaterials }
   | { kind: 'umbrella'; materials: UmbrellaMaterials }
-  | { kind: 'card'; materials: CardAppearance };
+  | { kind: 'card'; materials: CardAppearance }
+  | { kind: 'flat'; materials: FlatAppearance };
 
 /** `description`, when given, names the exact model drawn (e.g. its capacity) in place of the model's general one. */
 export type Preview3DState = { status: 'ready'; appearance: Preview3DAppearance; description?: string } | { status: 'unavailable'; message: string };
@@ -35,7 +38,7 @@ export interface Preview3DModel {
   description: string;
   referenceLabel: string;
   /** What the model draws for this product and configuration, or why it can't (Preview stays 2D). */
-  state(product: Pick<Product, 'slug' | 'optionGroups' | 'variants'>, configuration: Pick<ProductConfiguration, 'options' | 'studio'>): Preview3DState;
+  state(product: Pick<Product, 'slug' | 'optionGroups' | 'variants'>, configuration: Pick<ProductConfiguration, 'options' | 'studio'> & Partial<Pick<ProductConfiguration, 'orientation'>>): Preview3DState;
 }
 
 /** The 3D model can't draw this product: said in the 2D preview instead (never a blank 3D view). */
@@ -75,7 +78,7 @@ const BOTTLE: Preview3DModel = {
 type UmbrellaProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'productView' | 'productColours' | 'mode'>;
 
 /** The card is generated from the product's print size, so its model reads the profile too. */
-type CardProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'trim'>;
+type CardProfile = Pick<StudioProfile, 'slug' | 'family' | 'print' | 'sides' | 'trim' | 'geometryOptions'>;
 
 function umbrellaModel(profile: UmbrellaProfile): Preview3DModel {
   return {
@@ -100,12 +103,41 @@ function cardModel(profile: CardProfile): Preview3DModel {
       const result = cardAppearance(product, configuration);
       if (!result) return { status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED };
       if (result.status === 'unavailable') return result;
-      // The card is the print area the design is made on (the drawing reads each design's own).
-      const shape = cardShape({ ...profile.print, trim: profile.trim }, result.appearance);
+      // The card is the print area the configuration resolves to (product-geometry: size, outline,
+      // orientation), as the design itself has it; the drawing reads each design's own.
+      const resolved = resolveProductGeometry({ profile, product, configuration: { options: configuration.options, studio: configuration.studio, orientation: configuration.orientation ?? null } });
+      const shape = cardShape(resolved.surfaces[0]?.print ?? printFromProfile(profile), result.appearance);
       return {
         status: 'ready',
         appearance: { kind: 'card', materials: result.appearance },
-        description: `3D preview on a reference ${formatCardSize(shape)} business card, ${formatCorners(shape.cornerRadiusMm)}${formatCardBuild(result.appearance)}${formatCardFinish(result.appearance.finishes)}`,
+        description: `3D preview on a reference ${formatCardSize(shape)} business card, ${formatCardOutline(shape)}${formatCardBuild(result.appearance)}${formatCardFinish(result.appearance.finishes)}`,
+      };
+    },
+  };
+}
+
+/**
+ * Phase 1 flat products (letterheads, stickers, labels, roll labels): their own model, not a
+ * business card's. The description says what is drawn: its size and cut, from the shared sizing
+ * function (as the design has it), and its paper or label stock (approximate).
+ */
+function flatModel(profile: CardProfile): Preview3DModel {
+  return {
+    kind: 'flat',
+    noun: 'product',
+    description: '3D preview on a reference flat product',
+    referenceLabel: FLAT_REFERENCE_LABEL,
+    state(product, configuration) {
+      const appearance = flatAppearance(product, configuration);
+      if (!appearance) return { status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED };
+      const resolved = resolveProductGeometry({ profile, product, configuration: { options: configuration.options, studio: configuration.studio, orientation: configuration.orientation ?? null } });
+      const shape = cardShape(resolved.surfaces[0]?.print ?? printFromProfile(profile), { cornerRadiusMm: null });
+      const cut = appearance.presentation === 'sheet' ? '' : `, ${formatCardOutline(shape)}`;
+      const roll = appearance.presentation === 'roll' ? ' on a roll' : '';
+      return {
+        status: 'ready',
+        appearance: { kind: 'flat', materials: appearance },
+        description: `3D preview on a reference ${formatCardSize(shape)} ${appearance.noun}${roll}${cut}, ${formatFlatMaterial(appearance)} (approximate)`,
       };
     },
   };
@@ -117,5 +149,6 @@ export function preview3DFor(profile: UmbrellaProfile & CardProfile): Preview3DM
   if (bottle3DSupport(profile).supported) return BOTTLE;
   if (umbrella3DSupport(profile).supported) return umbrellaModel(profile);
   if (card3DSupport(profile).supported) return cardModel(profile);
+  if (flat3DSupport(profile).supported) return flatModel(profile);
   return null;
 }

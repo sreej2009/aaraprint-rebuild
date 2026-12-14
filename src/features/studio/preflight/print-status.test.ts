@@ -52,6 +52,13 @@ describe('print facts come from the product’s print configuration (never estim
     expect(facts(designFor('business-card-circle').surfaces[0]!.print)).toMatchObject({ Shape: 'Round' });
   });
 
+  it('Phase 1 shapes: an ellipse wider than tall is an oval; a die-cut outline is named', () => {
+    const oval = designFor('business-card-oval').surfaces[0]!.print;
+    expect(facts(oval)).toMatchObject({ Shape: 'Oval' });
+    const leaf = { ...oval, trim: { shape: 'path' as const, cornerRadiusPx: 0, outline: { id: 'leaf-double', points: [[0, 0], [1, 0], [0.5, 1]] as const } } };
+    expect(facts(leaf)).toMatchObject({ Shape: 'Die-cut outline: Double leaf cluster' });
+  });
+
   it('a product whose printed size follows a choice says that size isn’t available here', () => {
     expect(facts(designFor('banner-vinyl-standard').surfaces[0]!.print)).toMatchObject({ 'Print resolution': '100 DPI', Bleed: '5.1 mm each side' });
     expect(printFactNotes(readProfile('banner-vinyl-standard'))).toEqual(['The printed size for your size choice isn’t available here: these figures are this product’s design area.']);

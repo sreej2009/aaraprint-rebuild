@@ -5,6 +5,7 @@ import type { DesignRepository } from '@/features/studio/persistence/repository'
 import type { SaveController } from '@/features/studio/persistence/save-controller';
 import type { StudioProfile } from '@/features/studio/profile/types';
 import { createBlankDesign } from '@/features/studio/schema/create';
+import { productGeometry } from '@/features/product-geometry/session';
 import { CURRENT_SCHEMA_VERSION, DESIGN_FORMAT, type DesignDocument } from '@/features/studio/schema/types';
 import { createStudioStore, type StudioStore } from '@/features/studio/store';
 import type { Product } from '@/lib/catalogue/types';
@@ -84,7 +85,11 @@ export function createSessionStore(product: Product, profile: StudioProfile | nu
   const document = designable
     ? createBlankDesign(profile, { variantId: defaultVariantId(product), catalogue: product })
     : configurationDocument(product);
-  const store = createStudioStore({ document, catalogue: product, workflow, measureText: null });
+  // The shared sizing function (Phase 1): a size or shape option or the orientation chosen on the
+  // page changes the print area of the design the Studio then opens. A restored saved design keeps
+  // its own print area (the Studio offers to apply a new one).
+  const geometry = designable ? productGeometry(product, profile) : null;
+  const store = createStudioStore({ document, catalogue: product, workflow, measureText: null, geometry });
   // Not an undo step: the configuration starts from the default variant's own values.
   if (!designable) store.getState().actions.syncProductVariant(defaultVariantId(product));
   return store;
@@ -110,8 +115,9 @@ export function useProductDesignSession({ product, profile, linkedVariantId, des
 
   useEffect(() => {
     const { actions } = store.getState();
-    // A `?variantId=` link seeds the new design (not an undo step) until a saved one is restored.
-    if (linkedVariantId) actions.syncProductVariant(linkedVariantId);
+    // A `?variantId=` link seeds the new design (not an undo step) until a saved one is restored;
+    // the new design takes that variant's print area (Phase 1).
+    if (linkedVariantId) actions.syncProductVariant(linkedVariantId, { geometry: true });
 
     const designable = product.isCustomizable && profile !== null;
     if (!designable || injected === null || (injected === undefined && typeof globalThis.indexedDB === 'undefined')) {

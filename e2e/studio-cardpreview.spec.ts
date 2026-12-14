@@ -10,7 +10,8 @@ import { expect, openTool, settleAnimations, test } from './fixtures';
  * product's corners; there is no model file. 2D stays the default; 3D loads only when chosen and
  * shows the design's Front artwork on the card's front face and its Back artwork on the back face.
  * No WebGL or a drawing that fails falls back to 2D. Cards outside BC-1, BC-2 and BC-4 get no 3D choice
- * (BC-4's foil and Spot UV are tested in studio-cardfinish3d.spec.ts).
+ * (BC-4's foil and Spot UV are tested in studio-cardfinish3d.spec.ts), except the Phase 1 shaped
+ * cards (studio-flat-products.spec.ts).
  * WebGL drawing is checked by its pixels. Widths are set per test, so this runs in the desktop project.
  */
 declare global {
@@ -445,7 +446,7 @@ test('the 3D drawing fails to load: back to 2D with a message; the design is unc
 test('cards outside BC-1, BC-2 and BC-4 offer no 3D and load nothing 3D (Raised Foil stays 2D, F11)', async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const slug of ['business-card-circle', 'business-card-raised-foil', 'business-card-kraft', 'business-card-pearl']) {
+  for (const slug of ['business-card-raised-foil', 'business-card-kraft', 'business-card-pearl']) {
     await page.goto(`/products/${slug}/design`);
     await page.waitForFunction(() => Boolean(window.Konva?.stages.some((st) => st.container().closest('#studio-canvas'))));
     await openPreview(page);

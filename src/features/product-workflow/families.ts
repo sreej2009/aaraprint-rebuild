@@ -3,6 +3,8 @@ import {
   catalogueOption,
   COMPLIMENT_SLIP_SIZES,
   CORPORATE_INVITATION_SIZES,
+  CUT_SHAPE,
+  LABEL_SIZE,
   CUSTOM_PRODUCT_COLOUR,
   dimensions,
   ENVELOPE_SIZES,
@@ -19,6 +21,7 @@ import {
   POLO_SHIRT_PALETTE,
   PRODUCT_PART_PALETTE,
   QUANTITY_TIER,
+  STICKER_SHAPE,
   STUDIO_REFERENCE,
   studioFormat,
   SUBSTRATE_COLOUR,
@@ -195,6 +198,9 @@ const giftColours = (products?: readonly string[]): StudioOptionDefinition =>
 
 const GIFT_DIMENSIONS = dimensions('size', 'Size', { level: 'live', note: 'Presets + custom 1–100 cm, Keep proportions, Apply size; resizes the artwork on both sides. No price delta in the source; live price effect not exercised.' }, null);
 
+/** A family with extra options appended (each limited to its products). */
+const withOptions = (definition: ProductFamilyDefinition, extra: readonly ProductOptionDefinition[]): ProductFamilyDefinition => ({ ...definition, options: [...definition.options, ...extra] });
+
 // ── The families ─────────────────────────────────────────────────────────────────────────────
 
 export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDefinition>> = {
@@ -210,7 +216,8 @@ export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDef
     entry: entry('swaps-print-area', 'Live: business-card-classic vertical → 5.1 × 8.9 cm'),
     colour: NO_COLOUR,
     size: { kind: 'fixed', resizesPrintArea: false, evidence: { level: 'live', note: 'Fixed size; vertical orientation swaps width and height' } },
-    options: [OTHER_PAGE_OPTIONS],
+    // Phase 1: the custom-shape card's cut shape (only that product).
+    options: [OTHER_PAGE_OPTIONS, CUT_SHAPE],
     capabilities: caps({ flatArtwork: true, preview3d: true }),
     unknowns: ['Whether orientation swaps every card shape (oval, circle, leaf) — only the classic card was driven'],
   }),
@@ -441,7 +448,8 @@ export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDef
     evidence: { level: 'live', note: '18×24 in +₹150 → ₹649 and a new variantId; print area stayed 30.5 × 45.7 cm' },
   }),
   'marketing-print': signGroup('marketing-print', 'Marketing print', 'Flyers, brochures, cards, table covers and other marketing materials.', CATALOGUE_SIZE_UNKNOWN),
-  label: signGroup('label', 'Labels and stickers', 'Labels, stickers and tags on their product photo.', CATALOGUE_SIZE_UNKNOWN),
+  // Phase 1: product stickers choose a shape, industrial safety labels a size (only those products).
+  label: withOptions(signGroup('label', 'Labels and stickers', 'Labels, stickers and tags on their product photo.', CATALOGUE_SIZE_UNKNOWN), [STICKER_SHAPE, LABEL_SIZE]),
   packaging: signGroup('packaging', 'Packaging', 'Boxes, bags, tape, tissue and mailers on their product photo.', {
     kind: 'catalogue-variant',
     resizesPrintArea: 'unknown',

@@ -1,3 +1,5 @@
+import { outlineLabel } from '@/features/product-geometry/outlines';
+import { unresolvedGeometryOptions } from '@/features/product-geometry/resolve';
 import type { ApprovalBlocker } from '../approval/approval';
 import { bleedSizeMm, finishedSizeMm } from '../geometry/boxes';
 import { pxToMm } from '../geometry/units';
@@ -71,7 +73,15 @@ export interface PrintFact {
 }
 
 const NBSP = String.fromCharCode(0xa0);
-const SHAPES: Record<SurfacePrint['trim']['shape'], string> = { rectangle: 'Rectangle', 'rounded-rectangle': 'Rounded corners', ellipse: 'Round' };
+const SHAPES: Record<SurfacePrint['trim']['shape'], string> = { rectangle: 'Rectangle', 'rounded-rectangle': 'Rounded corners', ellipse: 'Round', path: 'Die-cut outline' };
+
+/** A side's cut shape in words: "Rectangle", "Rounded corners", "Round", "Oval", "Die-cut outline: Ticket". */
+export function printShapeLabel(print: Pick<SurfacePrint, 'widthPx' | 'heightPx' | 'trim'>): string {
+  if (print.trim.shape === 'path' && print.trim.outline) return `${SHAPES.path}: ${outlineLabel(print.trim.outline.id)}`;
+  // An ellipse that isn't a circle is an oval (Oval Visiting Cards, an oval cut shape).
+  if (print.trim.shape === 'ellipse' && print.widthPx !== print.heightPx) return 'Oval';
+  return SHAPES[print.trim.shape];
+}
 
 /**
  * What a side prints at, from its print configuration (the document carries it per side, copied
@@ -90,7 +100,7 @@ export function printFacts(print: SurfacePrint): PrintFact[] {
     { term: 'Safe zone', value: print.safeZonePx > 0 ? `${mm(print.safeZonePx)} inside the trim` : 'None' },
     { term: 'Print resolution', value: `${print.dpi}${NBSP}DPI` },
     { term: 'Print area', value: print.bleedPx > 0 ? `${px(print.widthPx, print.heightPx)} (${px(print.widthPx + 2 * print.bleedPx, print.heightPx + 2 * print.bleedPx)} with bleed)` : px(print.widthPx, print.heightPx) },
-    { term: 'Shape', value: SHAPES[print.trim.shape] },
+    { term: 'Shape', value: printShapeLabel(print) },
   ];
 }
 
@@ -99,8 +109,9 @@ export function printFacts(print: SurfacePrint): PrintFact[] {
  * follows a choice (Size, Height…) keep one design area in the Studio, and the size printed for
  * the choice isn't in the data. Said plainly rather than guessed.
  */
-export function printFactNotes(profile: Pick<StudioProfile, 'geometryOptions'>): string[] {
-  const options = profile.geometryOptions ?? [];
+export function printFactNotes(profile: Pick<StudioProfile, 'slug' | 'geometryOptions'>): string[] {
+  // Options the shared sizing function applies (Phase 1) change the design area: no note for them.
+  const options = unresolvedGeometryOptions({ slug: profile.slug, geometryOptions: profile.geometryOptions ?? [] });
   if (options.length === 0) return [];
   const names = options.map((o) => o.toLowerCase());
   return [`The printed size for your ${names.join(' and ')} choice isn’t available here: these figures are this product’s design area.`];

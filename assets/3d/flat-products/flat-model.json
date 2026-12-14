@@ -1,0 +1,40 @@
+{
+  "schema": "aaraprint.flat-model/1",
+  "modelId": "flat-products-parametric",
+  "modelVersion": "1.0.0",
+  "productionStatus": "reference-v1",
+  "supplierCertified": false,
+  "label": "Reference V1 — supplier paper, label stock and roll specifications pending.",
+  "statusNote": "Phase 1 flat products: letterheads, product stickers, industrial safety labels and roll labels, generated in the browser from each design's own print area and cut shape (product-geometry). Every material and dimension here is an approximate look-dev value, not supplier data.",
+  "environmentIntensity": {
+    "value": 0.6,
+    "approximate": true,
+    "source": "The business card's measured strength (BC-1, card-3d-preview.tsx): a flat print facing the studio prints true to its colours at 0.6."
+  },
+  "papers": {
+    "bond_100": { "label": "100gsm bond", "caliperMm": 0.11, "hex": "#fbfaf6", "roughness": 0.9, "sheen": 0.12, "approximate": true, "source": "estimate: typical 100 gsm uncoated bond, 0.10–0.12 mm" },
+    "bond_120": { "label": "120gsm bond", "caliperMm": 0.135, "hex": "#fbfaf6", "roughness": 0.9, "sheen": 0.12, "approximate": true, "source": "estimate: typical 120 gsm uncoated bond, 0.12–0.15 mm" }
+  },
+  "faces": {
+    "paper": { "label": "Paper", "thicknessMm": 0.08, "hex": "#fdfdfb", "roughness": 0.78, "clearcoat": 0, "clearcoatRoughness": 0.3, "approximate": true, "source": "estimate: semi-gloss paper label face stock" },
+    "vinyl": { "label": "Vinyl", "thicknessMm": 0.08, "hex": "#ffffff", "roughness": 0.42, "clearcoat": 0.6, "clearcoatRoughness": 0.12, "approximate": true, "source": "estimate: white gloss vinyl label face, ~80 µm" },
+    "polyester": { "label": "Polyester", "thicknessMm": 0.05, "hex": "#fbfbfb", "roughness": 0.36, "clearcoat": 0.4, "clearcoatRoughness": 0.18, "approximate": true, "source": "estimate: white polyester (PET) label face, ~50 µm" }
+  },
+  "finishes": {
+    "finish-matte": { "label": "Matte", "roughness": 0.7, "clearcoat": 0, "clearcoatRoughness": 0.3, "extraMm": 0, "approximate": true, "source": "estimate: matte label finish" },
+    "finish-glossy": { "label": "Glossy", "roughness": 0.4, "clearcoat": 1, "clearcoatRoughness": 0.08, "extraMm": 0, "approximate": true, "source": "estimate: gloss varnish" },
+    "finish-waterproof-laminate": { "label": "Waterproof laminate", "roughness": 0.4, "clearcoat": 1, "clearcoatRoughness": 0.18, "extraMm": 0.03, "approximate": true, "source": "estimate: ~30 µm overlaminate" }
+  },
+  "liner": { "thicknessMm": 0.07, "hex": "#efe9d9", "roughness": 0.5, "marginMm": 4, "approximate": true, "source": "estimate: glassine release liner, the cut label on it with a small margin" },
+  "roll": {
+    "coreInnerDiameterMm": 76.2,
+    "coreWallMm": 4,
+    "outerDiameterMm": 130,
+    "gapMm": 3,
+    "edgeMarginMm": 2.5,
+    "unrolledLabels": 2,
+    "coreHex": "#b08a5a",
+    "approximate": true,
+    "source": "estimate: common 3 in (76.2 mm) label core; roll size, label gap and liner margin are practical defaults, PROVISIONAL until the printer confirms"
+  }
+}

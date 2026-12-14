@@ -7,6 +7,7 @@ import { createId, type IdFactory } from '../ids';
 import { describeElements } from '../naming';
 import { applyTemplate, templateTargets, type ApplyMode } from '../templates/apply';
 import type { StudioTemplate } from '../templates/types';
+import type { GeometrySession } from '@/features/product-geometry/session';
 import type { DesignAsset, DesignDocument, DesignElement, ElementFinish, ElementPatch, ImageElement, SurfaceDesign } from '../schema/types';
 import { emptyHistory, HISTORY_LIMIT, rebaseHistory, recordEntry, redoStep, sealLatest, undoStep, type EditorSnapshot, type HistoryEntry, type HistoryState } from './history';
 import { isAllowedOnLocked, isPickable, nextSelection, pruneSelection, type SelectMode } from './selection';
@@ -111,7 +112,7 @@ export interface StudioActions {
    * design was saved with) — its options and SKU fill the configuration on every history step.
    * Does nothing without the catalogue product.
    */
-  syncProductVariant(variantId: string | null): void;
+  syncProductVariant(variantId: string | null, options?: { geometry?: boolean }): void;
 
   // Product configuration (Phase 4 M1): each is one undo step; false when nothing changed or the
   // store has no catalogue product. Invalid ids or values throw (a bug in the caller).
@@ -127,8 +128,14 @@ export interface StudioActions {
   setSameDesignBothSides(on: boolean): boolean;
   /** Confirm the entry step (orientation + quantity tier) as one undo step (Phase 4 M3). */
   applyEntryOptions(entry: { orientation: Orientation | null; options: Record<string, string> }): boolean;
-  /** Load a different document (restored draft, version). Clears history and selection. */
+  /** Load a different document (restored draft, version). Clears history and selection. Its print areas are kept as saved. */
   replaceDocument(document: DesignDocument, surfaceId?: string): void;
+  /**
+   * Give the design the print areas its options resolve to (Phase 1), artwork fitted: one undo
+   * step, only when the customer asks (a saved design whose size or shape differs). False when
+   * nothing differs or the store has no geometry.
+   */
+  applyGeometry(): boolean;
   /**
    * Re-measure every text element (a web font finished loading, or the measurer just arrived).
    * Not undoable: it corrects stored heights, so it's applied to every history step too.
@@ -178,6 +185,14 @@ export interface CreateStudioStoreOptions {
    * turns it off.
    */
   measureText?: TextMeasurer | null;
+  /**
+   * The shared sizing function (Phase 1). When a change of configuration changes the print areas
+   * it resolves to (a size or shape option, orientation), the design takes them in the same undo
+   * step, its artwork fitted. A change that doesn't (quantity, finish…) leaves the print areas as
+   * they are — so a saved design whose size differs from its rule is never changed by the way;
+   * only `applyGeometry` (the customer's Apply) does. Absent: print areas never change (as before).
+   */
+  geometry?: GeometrySession | null;
 }
 
 export function createStudioStore(options: CreateStudioStoreOptions): StudioStore {
@@ -188,6 +203,9 @@ export function createStudioStore(options: CreateStudioStoreOptions): StudioStor
   const catalogue = options.catalogue ?? null;
   const workflow = options.workflow === undefined ? productWorkflow(options.document.product.slug) : options.workflow;
   const groupName = (groupId: string) => catalogue?.optionGroups.find((g) => g.id === groupId)?.name ?? 'option';
+  const geometry = options.geometry ?? null;
+  /** A configuration change that changes the resolved print areas carries them. */
+  const withGeometry = (before: DesignDocument, after: DesignDocument) => (geometry?.changes(before, after) ? geometry.conform(after) : after);
 
   return createStore<StudioState>()((set, get) => {
     const surface = (state: StudioState, surfaceId = state.editor.activeSurfaceId): SurfaceDesign | undefined =>
@@ -214,7 +232,7 @@ export function createStudioStore(options: CreateStudioStoreOptions): StudioStor
     const actions: StudioActions = {
       execute(label, command, opts = {}) {
         const state = get();
-        const changed = command(state.document);
+        const changed = withGeometry(state.document, command(state.document));
         if (changed === state.document) return false;
         const measure = measurer();
         const next = measure ? layoutChanges(state.document, changed, measure) : changed;
@@ -399,12 +417,17 @@ export function createStudioStore(options: CreateStudioStoreOptions): StudioStor
         set({ document, history: rebaseHistory(state.history, (d) => cmd.setVariant(d, variantId)), changeCount: state.changeCount + 1 });
       },
 
-      syncProductVariant(variantId) {
+      syncProductVariant(variantId, options = {}) {
         if (!catalogue) return;
         const state = get();
-        const document = cmd.syncProductVariant(state.document, catalogue, variantId);
+        // A saved design keeps its print areas; a new design seeded from a link takes its variant's.
+        const sync = (d: DesignDocument) => {
+          const synced = cmd.syncProductVariant(d, catalogue, variantId);
+          return options.geometry ? withGeometry(d, synced) : synced;
+        };
+        const document = sync(state.document);
         if (document === state.document) return;
-        set({ document, history: rebaseHistory(state.history, (d) => cmd.syncProductVariant(d, catalogue, variantId)), changeCount: state.changeCount + 1 });
+        set({ document, history: rebaseHistory(state.history, sync), changeCount: state.changeCount + 1 });
       },
 
       setProductOption(groupId, valueId) {
@@ -453,6 +476,11 @@ export function createStudioStore(options: CreateStudioStoreOptions): StudioStor
       applyEntryOptions(entry) {
         if (!catalogue) return false;
         return actions.execute('Confirm design options', (d) => cmd.setEntryOptions(d, catalogue, entry));
+      },
+
+      applyGeometry() {
+        if (!geometry) return false;
+        return actions.execute('Apply new size', (d) => geometry.conform(d));
       },
 
       replaceDocument(document, surfaceId) {

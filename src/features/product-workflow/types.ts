@@ -131,6 +131,8 @@ export type OptionRole =
   | 'envelope-size'
   | 'format-size'
   | 'fold'
+  /** A die-cut or label shape chosen in the Studio (Phase 1 flat products). */
+  | 'cut-shape'
   | 'substrate-colour'
   | 'part-colour'
   | 'feature'
