@@ -66,7 +66,19 @@ export const IMAGES = {
   stickers: stock('https://images.unsplash.com/photo-1764764138654-9f29a11eed95?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'A red seal sticker on kraft paper tied with twine'),
 } as const satisfies Record<string, HomeImage>;
 
-/** The URL to load, or null when the media library isn't published (the GitHub Pages preview). */
+/**
+ * Set on the GitHub Pages preview, which can't publish the media library: the homepage's own photos
+ * are copied there instead, from scripts/pages/home-media/<ref> (see scripts/pages/prepare-pages.mjs).
+ */
+const HOME_MEDIA_BUNDLED = import.meta.env.VITE_HOME_MEDIA === 'bundled';
+
+/** Where a homepage photo is served when it comes with the Pages build rather than the media library. */
+export function bundledHomeImageUrl(ref: string): string {
+  return `${import.meta.env.BASE_URL}home-media/${ref.replace(/^\/+/, '')}`;
+}
+
+/** The URL to load, or null when no picture is published (the placeholder is shown). */
 export function homeImageUrl(image: Pick<HomeImage, 'src'>): string | null {
-  return hasMedia(image.src) ? mediaUrl(image.src) : null;
+  if (hasMedia(image.src)) return mediaUrl(image.src);
+  return HOME_MEDIA_BUNDLED ? bundledHomeImageUrl(image.src) : null;
 }
