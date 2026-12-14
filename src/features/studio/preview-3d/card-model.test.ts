@@ -3,7 +3,8 @@ import { availabilityOf } from '@/lib/catalogue/launch';
 import type { Product } from '@/lib/catalogue/types';
 import { computedPriceCents, resolveVariant } from '@/lib/pricing';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
-import { CARD_3D_PRODUCTS, CARD_MODEL, CARD_OPTION_UNKNOWN, CARD_PAINTED_EDGE, card3DSupport, cardAppearance, cardShape, formatCardBuild, formatCardSize, formatCorners, parseCardModel } from './card-model';
+import { finishOffers } from '../finishes/finish-rules';
+import { CARD_3D_PRODUCTS, CARD_MODEL, CARD_OPTION_UNKNOWN, CARD_PAINTED_EDGE, card3DSupport, cardAppearance, cardShape, formatCardBuild, formatCardFinish, formatCardSize, formatCorners, parseCardModel } from './card-model';
 import { preview3DFor, PREVIEW_3D_UNSUPPORTED } from './product-3d';
 
 /** The BC-1 cards (docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md §9), by catalogue name. */
@@ -27,11 +28,15 @@ const BC2: Record<string, string> = {
   'business-card-extra-thick': 'Extra Thick Business Cards',
 };
 
-/** Not drawn: later phases, other materials, shapes, holders and services. */
+/** BC-4 adds the cards with BC-3's foil and Spot UV (owner decisions F1, F2, F9). */
+const BC4: Record<string, string> = {
+  'business-card-foil': 'Foil Business Cards',
+  'business-card-spot-uv': 'Spot UV Visiting Cards',
+};
+
+/** Not drawn: later phases, other materials, shapes, holders and services. Raised Foil stays 2D (F11). */
 const NOT_BC1 = [
-  'business-card-foil',
   'business-card-raised-foil',
-  'business-card-spot-uv',
   'business-card-circle',
   'business-card-oval',
   'business-card-leaf',
@@ -95,9 +100,9 @@ describe('card model data', () => {
 });
 
 describe('which cards get the 3D card', () => {
-  it('the 12 BC-1 cards and BC-2’s Extra Thick, all orderable, with their catalogue names', () => {
-    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys({ ...BC1, ...BC2 }).sort());
-    for (const [slug, name] of Object.entries({ ...BC1, ...BC2 })) {
+  it('the 12 BC-1 cards, BC-2’s Extra Thick and BC-4’s Foil and Spot UV, all orderable, with their catalogue names', () => {
+    expect(Object.keys(CARD_3D_PRODUCTS).sort()).toEqual(Object.keys({ ...BC1, ...BC2, ...BC4 }).sort());
+    for (const [slug, name] of Object.entries({ ...BC1, ...BC2, ...BC4 })) {
       expect(readProduct(slug).name, slug).toBe(name);
       expect(availabilityOf(slug), slug).toBe('available');
       expect(card3DSupport(readProfile(slug)), slug).toEqual({ supported: true });
@@ -167,15 +172,15 @@ describe('what the card looks like', () => {
     for (const value of quantity.values) expect(ready(product, { options: { [quantity.id]: value.id } })).toEqual(ready(product));
   });
 
-  it('stays on 2D, saying why, for spot gloss and for option values it doesn’t know', () => {
+  it('stays on 2D, saying why, for option values it doesn’t know (spot gloss is drawn since BC-4, F9)', () => {
     const premium = readProduct('business-card-premium-matte');
-    expect(cardAppearance(premium, withKey(premium, 'lam-spot-gloss'))).toEqual({ status: 'unavailable', message: expect.stringMatching(/doesn’t show spot gloss yet/) });
+    expect(cardAppearance(premium, withKey(premium, 'lam-spot-gloss'))).toMatchObject({ status: 'ready' });
     const changed: Product = { ...premium, optionGroups: premium.optionGroups.map((g) => ({ ...g, values: g.values.map((v) => (v.key === 'lam-soft-touch' ? { ...v, key: 'lam-new' } : v)) })) };
     expect(cardAppearance(changed, { options: {} })).toEqual({ status: 'unavailable', message: CARD_OPTION_UNKNOWN });
-    expect(cardAppearance(readProduct('business-card-foil'), { options: {} })).toBeNull();
+    expect(cardAppearance(readProduct('business-card-raised-foil'), { options: {} })).toBeNull();
     const model = preview3DFor(readProfile('business-card-premium-matte'))!;
-    expect(model.state(premium, { ...withKey(premium, 'lam-spot-gloss'), studio: {} })).toMatchObject({ status: 'unavailable' });
-    expect(model.state(readProduct('business-card-foil'), { options: {}, studio: {} })).toEqual({ status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED });
+    expect(model.state(premium, { ...withKey(premium, 'lam-spot-gloss'), studio: {} })).toMatchObject({ status: 'ready' });
+    expect(model.state(readProduct('business-card-raised-foil'), { options: {}, studio: {} })).toEqual({ status: 'unavailable', message: PREVIEW_3D_UNSUPPORTED });
   });
 
   it('reads the catalogue and the configuration without changing them', () => {
@@ -318,5 +323,88 @@ describe('size and shape', () => {
     expect(preview3DFor(readProfile('business-card-square'))!.state(readProduct('business-card-square'), { options: {}, studio: {} })).toMatchObject({ description: '3D preview on a reference 66 × 66 mm business card, square corners' });
     expect(formatCardSize({ widthMm: 88.9, heightMm: 50.8 })).toBe('88.9 × 50.8 mm');
     expect(formatCorners(0)).toBe('square corners');
+  });
+});
+
+describe('BC-4: foil and Spot UV on the 3D card', () => {
+  const FOIL = readProduct('business-card-foil');
+  const UV = readProduct('business-card-spot-uv');
+  const MATTE = readProduct('business-card-premium-matte');
+  const selectionOf = (product: Product, ids: readonly string[]) =>
+    Object.fromEntries(product.optionGroups.flatMap((g) => g.values.filter((v) => ids.includes(v.id)).map((v) => [g.id, v.id])));
+
+  it('Foil (4 colours) and Spot UV (3 placements): coated 350 gsm with matte lamination (F1, F2)', () => {
+    for (const key of ['foil-gold', 'foil-silver', 'foil-rose-gold', 'foil-holo']) expect(ready(FOIL, withKey(FOIL, key)), key).toMatchObject({ stock: 'coated_350', finish: 'matte_lam', thicknessMm: 0.43, texture: null, keys: [key] });
+    for (const key of ['uv-logo', 'uv-front-full', 'uv-both-sides']) expect(ready(UV, withKey(UV, key)), key).toMatchObject({ stock: 'coated_350', finish: 'matte_lam', thicknessMm: 0.43, keys: [key] });
+  });
+
+  it('Premium Matte: Matte + Spot Gloss is coated 400 gsm with matte lamination (F3); Soft-touch unchanged', () => {
+    expect(ready(MATTE, withKey(MATTE, 'lam-spot-gloss'))).toMatchObject({ stock: 'coated_400', finish: 'matte_lam', thicknessMm: 0.49 });
+    expect(ready(MATTE, withKey(MATTE, 'lam-soft-touch'))).toMatchObject({ stock: 'coated_400', finish: 'soft_touch', thicknessMm: 0.5, finishes: [] });
+  });
+
+  it('every variant: the finishes are BC-3’s own offers; its SKU and price unchanged', () => {
+    for (const product of [FOIL, UV, MATTE]) {
+      const before = JSON.stringify(product);
+      for (const variant of product.variants) {
+        const selection = selectionOf(product, variant.optionValueIds);
+        expect(ready(product, { options: selection }).finishes, variant.sku).toEqual(finishOffers(product, { options: selection }));
+        expect(resolveVariant(product, selection), variant.sku).toBe(variant);
+        expect(variant.priceCents, variant.sku).toBe(computedPriceCents(product, selection));
+      }
+      expect(JSON.stringify(product)).toBe(before);
+    }
+  });
+
+  it('every BC-1 and BC-2 card has no finish: drawn exactly as before (Premium Matte’s spot gloss is the one exception, F3)', () => {
+    const withFinish: string[] = [];
+    let checked = 0;
+    for (const slug of Object.keys({ ...BC1, ...BC2 })) {
+      const product = readProduct(slug);
+      for (const variant of product.variants) {
+        if (/-LAM-SPOT-GLOSS$/.test(variant.sku)) continue;
+        const result = cardAppearance(product, { options: selectionOf(product, variant.optionValueIds) });
+        if (result?.status !== 'ready') continue;
+        checked += 1;
+        if (result.appearance.finishes.length > 0) withFinish.push(variant.sku);
+      }
+    }
+    expect(withFinish).toEqual([]);
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it('describes the finish, approximate (F12); cards without one keep their description', () => {
+    const foil = preview3DFor(readProfile('business-card-foil'))!;
+    expect(foil.state(FOIL, { ...withKey(FOIL, 'foil-gold'), studio: {} })).toMatchObject({ status: 'ready', description: '3D preview on a reference 88.9 × 50.8 mm business card, square corners, gold foil (approximate)' });
+    const uv = preview3DFor(readProfile('business-card-spot-uv'))!;
+    expect(uv.state(UV, { ...withKey(UV, 'uv-logo'), studio: {} })).toMatchObject({ description: expect.stringMatching(/, Spot UV \(approximate\)$/) });
+    expect(uv.state(UV, { ...withKey(UV, 'uv-both-sides'), studio: {} })).toMatchObject({ description: expect.stringMatching(/, Spot UV on the front and back \(approximate\)$/) });
+    expect(preview3DFor(readProfile('business-card-premium-matte'))!.state(MATTE, { ...withKey(MATTE, 'lam-spot-gloss'), studio: {} })).toMatchObject({ description: expect.stringMatching(/, spot gloss \(approximate\)$/) });
+    expect(formatCardFinish([])).toBe('');
+  });
+
+  it('every finish value is marked approximate and says where it comes from', () => {
+    const layers = CARD_MODEL.finishLayers;
+    expect(layers.approximate).toBe(true);
+    for (const look of Object.values(layers.foil.looks)) expect([look.approximate, look.source]).toEqual([true, expect.stringMatching(/lab/)]);
+    expect([layers.foil.light.approximate, layers.foil.light.source]).toEqual([true, expect.stringMatching(/measured/)]);
+    expect([layers.spotUv.approximate, layers.spotUv.source]).toEqual([true, expect.stringMatching(/lab/)]);
+    expect(layers.spotUv.raised).toEqual({ heightMm: 0.05, products: ['business-card-spot-uv'] });
+  });
+
+  it('rejects finish values that aren’t approximate, are out of range, or copy a BC-3 colour', () => {
+    const layers = CARD_MODEL.finishLayers;
+    const gold = layers.foil.looks.gold;
+    const withFoil = (looks: object) => ({ ...CARD_MODEL, finishLayers: { ...layers, foil: { ...layers.foil, looks: { ...layers.foil.looks, ...looks } } } });
+    expect(() => parseCardModel({ ...CARD_MODEL, finishLayers: undefined })).toThrow(/finishLayers/);
+    expect(() => parseCardModel({ ...CARD_MODEL, finishLayers: { ...layers, approximate: false } })).toThrow(/approximate/);
+    expect(() => parseCardModel(withFoil({ gold: { ...gold, roughness: 1.5 } }))).toThrow(/roughness/);
+    expect(() => parseCardModel(withFoil({ gold: { ...gold, approximate: false } }))).toThrow(/approximate/);
+    expect(() => parseCardModel(withFoil({ gold: { ...gold, rgbLinear: [1, 0.8, 0.4] } }))).toThrow(/colour/);
+    expect(() => parseCardModel(withFoil({ holographic: { ...layers.foil.looks.holographic, iridescence: undefined } }))).toThrow(/iridescence/);
+    expect(() => parseCardModel(withFoil({ holographic: { ...layers.foil.looks.holographic, iridescence: { ior: 1.3, thicknessNm: [600, 250], bands: 3 } } }))).toThrow(/range/);
+    expect(() => parseCardModel({ ...CARD_MODEL, finishLayers: { ...layers, foil: { ...layers.foil, light: { ...layers.foil.light, environmentIntensity: 0 } } } })).toThrow(/light/);
+    expect(() => parseCardModel({ ...CARD_MODEL, finishLayers: { ...layers, spotUv: { ...layers.spotUv, raised: { heightMm: 2, products: [] } } } })).toThrow(/raised/);
+    expect(() => parseCardModel({ ...CARD_MODEL, finishLayers: { ...layers, spotUv: { ...layers.spotUv, source: '' } } })).toThrow(/spotUv/);
   });
 });

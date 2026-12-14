@@ -43,10 +43,18 @@ export interface Card3DPreviewProps extends Preview3DCommonProps {
   materials: CardAppearance;
 }
 
-export type Mug3DFallbackReason = 'no-webgl' | 'failed';
+/** `finish`: a business card's foil or Spot UV couldn't be drawn (BC-4, owner decision F7). */
+export type Mug3DFallbackReason = 'no-webgl' | 'failed' | 'finish';
 
 export const MUG_3D_NO_WEBGL = 'The 3D preview isn’t available on this device, so you’re seeing the 2D preview.';
 export const MUG_3D_FAILED = 'The 3D preview couldn’t be loaded, so you’re seeing the 2D preview. Your design is unchanged.';
+/** F7: never a 3D card without the finish the order pays for. */
+export const CARD_3D_FINISH_FAILED = 'The 3D preview couldn’t show your print finish, so you’re seeing the 2D preview. Your design and its finish are unchanged.';
+
+/** Thrown (passed to `onError`) when a card's finish mask can't be drawn: the Preview says so (F7). */
+export class Card3DFinishError extends Error {
+  override name = 'Card3DFinishError';
+}
 
 const browserMug: ComponentType<Mug3DPreviewProps> = lazy(() => import('./mug-3d-preview'));
 const browserBottle: ComponentType<Bottle3DPreviewProps> = lazy(() => import('./bottle-3d-preview'));

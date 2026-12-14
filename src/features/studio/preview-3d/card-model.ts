@@ -1,6 +1,7 @@
 import modelJson from '../../../../assets/3d/business-cards/card-model.json';
 import type { ProductConfiguration } from '@/features/product-workflow/configuration';
 import type { Product } from '@/lib/catalogue/types';
+import { finishOffers, type FinishOffer, type FoilLook } from '../finishes/finish-rules';
 import type { StudioProfile } from '../profile/types';
 import type { SurfacePrint } from '../schema/types';
 import type { CardEdgeRecipe } from './card-edge';
@@ -70,6 +71,28 @@ export interface CardTexture {
   source: string;
 }
 
+/**
+ * Look-dev values for BC-3's finishes on the 3D card (BC-4). Approximate: the lab's assumptions
+ * or values measured on screen, never supplier data. Which finish goes where, and the foil
+ * colours, come from BC-3 (finishes/), never from here.
+ */
+export interface CardFinishLayers {
+  approximate: true;
+  source: string;
+  foil: {
+    looks: Record<FoilLook, { roughness: number; iridescence?: { ior: number; thicknessNm: [number, number]; bands: number }; approximate: true; source: string }>;
+    /** The foil layer's own share of the studio environment (the paper keeps BC-1's). */
+    light: { environmentIntensity: number; environmentRotationDeg: [number, number, number]; approximate: true; source: string };
+  };
+  spotUv: {
+    roughness: number;
+    wetLook: { saturation: number; value: number };
+    raised: { heightMm: number; products: string[] };
+    approximate: true;
+    source: string;
+  };
+}
+
 export interface CardModel {
   schema: 'aaraprint.card-model/1';
   modelId: string;
@@ -87,6 +110,8 @@ export interface CardModel {
   edge: { rows: number; cols: number; paperRoughness: number; filmRoughness: number; coatedFilmRoughness: number; source: string };
   /** Coloured cores between a card's layers (BC-2). */
   cores: Record<CardCoreId, { label: string; rgbLinear: [number, number, number]; fraction: number; source: string }>;
+  /** BC-3's finishes in 3D (BC-4). */
+  finishLayers: CardFinishLayers;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -126,7 +151,31 @@ export function parseCardModel(data: unknown): CardModel {
     if (!HEX.test(substrate.hex)) fail(`substrate "${id}" needs a #rrggbb colour`);
   }
   if (!(m.geometry?.minCornerSegments >= 1 && m.geometry.maxCornerChordMm > 0)) fail('geometry settings are required');
+  parseFinishLayers(m.finishLayers, fail);
   return m;
+}
+
+const unit = (n: unknown) => typeof n === 'number' && n >= 0 && n <= 1;
+
+/** The finish layers' values: in range, labelled approximate, each saying where it comes from. */
+function parseFinishLayers(f: CardFinishLayers | undefined, fail: (why: string) => never): void {
+  if (!f || f.approximate !== true || !f.source) fail('finishLayers must be marked approximate and say where they come from');
+  for (const look of ['gold', 'silver', 'rose_gold', 'holographic'] as const) {
+    const foil = f.foil?.looks?.[look];
+    if (!foil || !unit(foil.roughness)) fail(`finishLayers foil "${look}" needs a roughness 0–1`);
+    if (foil.approximate !== true || !foil.source) fail(`finishLayers foil "${look}" must be marked approximate and say where it comes from`);
+    // The colour is BC-3's (finish-data.json), never a second copy here.
+    if ('colour' in foil || 'rgbLinear' in foil || 'hex' in foil) fail(`finishLayers foil "${look}" must not carry a colour: it comes from BC-3's finish data`);
+    const i = foil.iridescence;
+    if (i && !(i.ior >= 1 && i.ior <= 2.333 && i.thicknessNm?.length === 2 && i.thicknessNm[0] >= 0 && i.thicknessNm[1] > i.thicknessNm[0] && i.bands >= 0)) fail(`finishLayers foil "${look}" iridescence is out of range`);
+  }
+  if (!f.foil.looks.holographic.iridescence) fail('holographic foil needs its iridescence');
+  const light = f.foil.light;
+  if (!light || !(light.environmentIntensity > 0 && light.environmentIntensity <= 4) || light.environmentRotationDeg?.length !== 3) fail('finishLayers foil light needs an environment intensity and rotation');
+  if (light.approximate !== true || !light.source) fail('finishLayers foil light must be marked approximate and say where it comes from');
+  const uv = f.spotUv;
+  if (!uv || !unit(uv.roughness) || !(uv.wetLook?.saturation > 0 && uv.wetLook.value > 0) || !(uv.raised?.heightMm >= 0 && uv.raised.heightMm < 0.5) || !Array.isArray(uv.raised.products)) fail('finishLayers spotUv needs a roughness, a wet look and a raised height');
+  if (uv.approximate !== true || !uv.source) fail('finishLayers spotUv must be marked approximate and say where it comes from');
 }
 
 export const CARD_MODEL: CardModel = parseCardModel(modelJson);
@@ -171,7 +220,9 @@ const SAME: OptionEffect = {};
  * catalogue offers no colour). Premium Matte and Premium Plus keep their BC-1 stocks until the
  * supplier confirms their construction.
  *
- * Not drawn: foil, raised foil, spot UV, circle, oval, leaf, custom shape, transparent,
+ * BC-4 adds Foil and Spot UV (and Premium Matte's Matte + Spot Gloss), with BC-3's finishes on them.
+ *
+ * Not drawn: raised foil, circle, oval, leaf, custom shape, transparent,
  * non-tearable, kraft, eco recycled, pearl, diamond, magnetic and the card holders and services.
  */
 export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
@@ -205,7 +256,8 @@ export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
     look: LOOK('coated_400', 'soft_touch'),
     options: {
       'lam-soft-touch': SAME,
-      'lam-spot-gloss': { unsupported: 'The 3D preview doesn’t show spot gloss yet, so you’re seeing the 2D preview. Your choices are unchanged.' },
+      // BC-4 (owner decision F3): the option names matte lamination, with spot gloss on marked elements.
+      'lam-spot-gloss': { finish: 'matte_lam' },
     },
   },
   // "A velvet-soft lamination" — the Texture Colour isn't shown (it may be the stock colour; to confirm).
@@ -248,6 +300,17 @@ export const CARD_3D_PRODUCTS: Readonly<Record<string, CardProductRule>> = {
       'edge-painted': { unsupported: CARD_PAINTED_EDGE },
     },
   },
+  // BC-4 (owner decision F1). "Metallic foil stamping … over premium matte stock": no weight or
+  // lamination named, so the Standard card's default (BC-1 rule). The foil itself is BC-3's.
+  'business-card-foil': {
+    look: LOOK('coated_350', 'matte_lam'),
+    options: { 'foil-gold': SAME, 'foil-silver': SAME, 'foil-rose-gold': SAME, 'foil-holo': SAME },
+  },
+  // BC-4 (owner decision F2). "Matte card stock with a raised, glossy Spot UV coating".
+  'business-card-spot-uv': {
+    look: LOOK('coated_350', 'matte_lam'),
+    options: { 'uv-logo': SAME, 'uv-front-full': SAME, 'uv-both-sides': SAME },
+  },
 };
 
 export type Card3DUnsupported = 'not-a-card' | 'not-supported' | 'shape' | 'sides';
@@ -288,6 +351,8 @@ export interface CardAppearance {
   cornerRadiusMm: number | null;
   /** The catalogue option value keys that decided the look, in group order. */
   keys: string[];
+  /** BC-3's print finishes for this product and configuration (BC-4); empty for every other card. */
+  finishes: FinishOffer[];
 }
 
 export type CardAppearanceResult = { status: 'ready'; appearance: CardAppearance } | { status: 'unavailable'; message: string };
@@ -335,6 +400,7 @@ export function cardAppearance(product: Pick<Product, 'slug' | 'optionGroups' | 
       edge: cardEdgeRecipe(look.stock, look.finish, look.core, thicknessMm),
       cornerRadiusMm: look.cornerRadiusMm,
       keys,
+      finishes: finishOffers(product, configuration),
     },
   };
 }
@@ -394,6 +460,16 @@ export function cardShape(print: Pick<SurfacePrint, 'widthPx' | 'heightPx' | 'dp
   const wanted = appearance.cornerRadiusMm ?? trimRadius;
   const cornerRadiusMm = round(Math.max(0, Math.min(wanted, Math.min(widthMm, heightMm) / 2 - 0.01)));
   return { widthMm, heightMm, cornerRadiusMm };
+}
+
+/**
+ * The print finish the 3D card shows, for descriptions (BC-4, owner decision F12): ", gold foil
+ * (approximate)", ", Spot UV on the front and back (approximate)". Empty for cards without one,
+ * whose description is unchanged.
+ */
+export function formatCardFinish(offers: readonly Pick<FinishOffer, 'noun' | 'mode' | 'sides'>[]): string {
+  if (offers.length === 0) return '';
+  return `, ${offers.map((o) => (o.mode === 'flood' ? `${o.noun} on the ${o.sides.join(' and ')}` : o.noun)).join(', ')} (approximate)`;
 }
 
 /** "88.9 × 50.8 mm", for descriptions. */

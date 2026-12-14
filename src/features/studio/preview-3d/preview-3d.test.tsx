@@ -1,6 +1,7 @@
 import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/design-system';
 import type { Product } from '@/lib/catalogue/types';
@@ -13,6 +14,8 @@ import { readProduct, readProfile } from '../testing/catalogue-fixtures';
 import { CARD_PAINTED_EDGE } from './card-model';
 import { bottleNotModelledMessage } from './product-3d';
 import {
+  CARD_3D_FINISH_FAILED,
+  Card3DFinishError,
   MUG_3D_FAILED,
   MUG_3D_NO_WEBGL,
   setBottle3DRendererForTests,
@@ -94,9 +97,18 @@ function StubUmbrella(props: Umbrella3DPreviewProps) {
 }
 
 const drawnCards: Card3DPreviewProps[] = [];
+/** BC-4, F7: the card's finish mask can't be drawn. */
+const finishFailing = { on: false };
 function StubCard(props: Card3DPreviewProps) {
   if (failing.on) throw new Error('WebGL went away');
   drawnCards.push(props);
+  const { onError } = props;
+  useEffect(() => {
+    if (!finishFailing.on) return;
+    onError(new Card3DFinishError('The front finish mask could not be drawn'));
+    // Leaving 3D releases the WebGL context, which reports a lost context afterwards.
+    return () => onError(new Error('WebGL context lost'));
+  }, [onError]);
   return (
     <div
       data-testid="card-3d-stub"
@@ -108,6 +120,7 @@ function StubCard(props: Card3DPreviewProps) {
       data-thickness={props.materials.thicknessMm}
       data-plies={props.materials.plies}
       data-core={props.materials.core ?? 'none'}
+      data-print-finishes={props.materials.finishes.map((o) => o.key).join(' ') || 'none'}
     />
   );
 }
@@ -124,6 +137,7 @@ function setWidth(width: number) {
 
 beforeEach(() => {
   failing.on = false;
+  finishFailing.on = false;
   drawn.length = 0;
   drawnBottles.length = 0;
   drawnUmbrellas.length = 0;
@@ -611,19 +625,19 @@ describe('plain business cards (BC-1)', () => {
     expect(within(dialog()).getByText(/business card, 6 mm rounded corners ·/)).toBeInTheDocument();
   });
 
-  it('stays on 2D, and says why, for a finish the 3D card doesn’t show (spot gloss)', async () => {
+  it('draws spot gloss in 3D since BC-4 (F9): Matte + Spot Gloss on coated 400 gsm with matte lamination', async () => {
     const user = renderStudio('business-card-premium-matte', { variantId: variantWith('business-card-premium-matte', 'lam-spot-gloss').id });
     await openPreview(user);
     await user.click(choose('3D'));
-    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
-    expect(within(dialog()).getByRole('status')).toHaveTextContent('The 3D preview doesn’t show spot gloss yet');
-    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
-    expect(drawnCards).toHaveLength(0);
+    const stub = await within(dialog()).findByTestId('card-3d-stub');
+    expect(stub).toHaveAttribute('data-print-finishes', 'lam-spot-gloss');
+    expect(stub).toHaveAttribute('data-stock', 'coated_400');
+    expect(stub).toHaveAttribute('data-finish', 'matte_lam');
   });
 
-  it('is not offered for cards outside BC-1', async () => {
-    // A die-cut shape, a foil card and a kraft card: later phases (BC-2 onwards).
-    for (const slug of ['business-card-circle', 'business-card-foil', 'business-card-kraft']) {
+  it('is not offered for cards outside BC-1, BC-2 and BC-4 (Raised Foil stays 2D, F11)', async () => {
+    // A die-cut shape, raised foil and kraft, diamond and pearl cards: not drawn in 3D.
+    for (const slug of ['business-card-circle', 'business-card-raised-foil', 'business-card-kraft', 'business-card-diamond', 'business-card-pearl']) {
       const user = renderStudio(slug);
       await openPreview(user);
       expect(within(dialog()).queryByRole('radiogroup', { name: '2D or 3D preview' }), slug).not.toBeInTheDocument();
@@ -718,5 +732,61 @@ describe('Extra Thick business cards (BC-2)', () => {
     await user.click(choose('3D'));
     expect(within(dialog()).getByRole('status')).toHaveTextContent(MUG_3D_NO_WEBGL);
     expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+  });
+});
+
+describe('foil and Spot UV business cards (BC-4)', () => {
+  const legend = () => within(dialog()).queryByTestId('preview-finish-legend');
+
+  it('Foil: 2D | 3D, the order’s foil colour handed to the card, and BC-3’s reminder while nothing is marked (F8)', async () => {
+    const user = renderStudio('business-card-foil', { variantId: variantWith('business-card-foil', 'foil-rose-gold').id });
+    await openPreview(user);
+    expect(choose('2D')).toHaveAttribute('aria-checked', 'true');
+    expect(drawnCards).toHaveLength(0);
+    await user.click(choose('3D'));
+    const stub = await within(dialog()).findByTestId('card-3d-stub');
+    expect(stub).toHaveAttribute('data-print-finishes', 'foil-rose-gold');
+    expect(stub).toHaveAttribute('data-stock', 'coated_350');
+    expect(stub).toHaveAttribute('data-finish', 'matte_lam');
+    expect(drawnCards.at(-1)!.materials.finishes[0]).toMatchObject({ kind: 'foil', look: 'rose_gold', sides: ['front'] });
+    // The description names the finish, approximate (F12).
+    expect(within(dialog()).getByText(/business card, square corners, rose gold foil \(approximate\) · Reference V1/)).toBeInTheDocument();
+    expect(legend()).toHaveTextContent('Choose what to print in rose gold foil: select text, a shape or a logo, then choose Rose gold foil under Print finish.');
+  });
+
+  it('Spot UV front & back: the whole-side line in 3D, on each side', async () => {
+    const user = renderStudio('business-card-spot-uv', { variantId: variantWith('business-card-spot-uv', 'uv-both-sides').id });
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('card-3d-stub')).toHaveAttribute('data-print-finishes', 'uv-both-sides');
+    expect(legend()).toHaveTextContent('Spot UV on the front: the whole side · gloss approximate');
+    expect(within(dialog()).getByText(/Spot UV on the front and back \(approximate\)/)).toBeInTheDocument();
+    const sides = within(dialog()).getByRole('radiogroup', { name: 'Side to preview' });
+    await user.click(within(sides).getByRole('radio', { name: /^Back/ }));
+    expect(legend()).toHaveTextContent('Spot UV on the back: the whole side · gloss approximate');
+  });
+
+  it('cards without a finish: no finish line in 3D, as before', async () => {
+    const user = renderStudio('business-card-standard');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    expect(await within(dialog()).findByTestId('card-3d-stub')).toHaveAttribute('data-print-finishes', 'none');
+    expect(legend()).not.toBeInTheDocument();
+  });
+
+  it('a finish that can’t be drawn goes back to 2D and says so (F7)', async () => {
+    finishFailing.on = true;
+    const user = renderStudio('business-card-foil');
+    await openPreview(user);
+    await user.click(choose('3D'));
+    await waitFor(() => expect(choose('2D')).toHaveAttribute('aria-checked', 'true'));
+    // The finish's own message stays: the lost context while leaving 3D doesn't replace it.
+    expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(CARD_3D_FINISH_FAILED);
+    expect(within(dialog()).queryByTestId('card-3d-stub')).not.toBeInTheDocument();
+    // Choosing 3D again starts afresh: a later failure says what it is.
+    finishFailing.on = false;
+    failing.on = true;
+    await user.click(choose('3D'));
+    await waitFor(() => expect(within(dialog()).getByTestId('preview-3d-notice')).toHaveTextContent(MUG_3D_FAILED));
   });
 });

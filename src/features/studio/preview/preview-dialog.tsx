@@ -17,7 +17,7 @@ import { useStudio, useStudioStoreApi } from '../store';
 import { useStudioSession } from '../shell/session-context';
 import { artworkFinish } from '../finishes/use-finishes';
 import { finishOffers } from '../finishes/finish-rules';
-import { designFinishes, FOIL_APPROXIMATE, sideFinishLine } from '../finishes/finish-summary';
+import { designFinishes, finishMissingText, FOIL_APPROXIMATE, sideFinishLine } from '../finishes/finish-summary';
 import { useStudioUi } from '../shell/ui-context';
 import { useElementSize } from '../shell/use-element-size';
 import { PrintLegend } from '../preflight/print-check-parts';
@@ -28,7 +28,7 @@ import { canPan, panBy, percentOf, PREVIEW_PRESETS, previewFit, previewLimits, p
 import { usePreviewReady } from './readiness';
 import { preview3DFor } from '../preview-3d/product-3d';
 import { Preview3DSlot } from '../preview-3d/preview-3d';
-import { MUG_3D_FAILED, MUG_3D_NO_WEBGL } from '../preview-3d/renderer-3d';
+import { CARD_3D_FINISH_FAILED, MUG_3D_FAILED, MUG_3D_NO_WEBGL, type Mug3DFallbackReason } from '../preview-3d/renderer-3d';
 import { usePrefersReducedMotion, webglAvailable } from '../preview-3d/support';
 import { previewRenderer } from './renderer';
 
@@ -201,12 +201,14 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
   // Print finishes (BC-3): their approximate look in the flat preview, and a line saying what is finished.
   const offers = useMemo(() => finishOffers(catalogueProduct, document.product.configuration), [catalogueProduct, document.product.configuration]);
   const finishLook = useMemo(() => artworkFinish(offers, 'look'), [offers]);
+  const finishes = useMemo(() => (offers.length > 0 ? designFinishes(document, offers) : null), [offers, document]);
   const finishLegend = useMemo(() => {
-    if (offers.length === 0) return null;
-    const side = designFinishes(document, offers).sides.find((s) => s.surfaceId === surface.id);
+    const side = finishes?.sides.find((s) => s.surfaceId === surface.id);
     const line = side ? sideFinishLine(side) : null;
     return line ? `${line}${offers.some((o) => o.kind === 'foil') ? ` · ${FOIL_APPROXIMATE}` : ' · gloss approximate'}` : null;
-  }, [offers, document, surface.id]);
+  }, [offers, finishes, surface.id]);
+  // The 3D card (BC-4) shows the finish too: the same line, or BC-3's reminder while nothing is marked (F8).
+  const finishLegend3d = finishLegend ?? (finishes?.missing && finishes.offer ? finishMissingText(finishes.offer) : null);
   const threeD = offered3d && dimension === '3d' && !printing && appearance3d !== null;
   const reducedMotion = usePrefersReducedMotion();
   const chooseDimension = (next: PreviewDimension) => {
@@ -220,12 +222,18 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
       onDimension?.('2d');
       return;
     }
+    finishFellBack.current = false;
     onNotice3d?.(null);
     onDimension?.(next);
   };
+  // A card's finish that couldn't be drawn (BC-4, F7) keeps its own message: the 3D view's
+  // teardown afterwards (its WebGL context is released) must not replace it with "couldn't be loaded".
+  const finishFellBack = useRef(false);
   const fallBack3d = useCallback(
-    (reason: 'no-webgl' | 'failed') => {
-      onNotice3d?.(reason === 'no-webgl' ? MUG_3D_NO_WEBGL : MUG_3D_FAILED);
+    (reason: Mug3DFallbackReason) => {
+      if (reason === 'finish') finishFellBack.current = true;
+      else if (finishFellBack.current) return;
+      onNotice3d?.(reason === 'no-webgl' ? MUG_3D_NO_WEBGL : reason === 'finish' ? CARD_3D_FINISH_FAILED : MUG_3D_FAILED);
       onDimension?.('2d');
     },
     [onDimension, onNotice3d],
@@ -610,9 +618,9 @@ function PreviewBody({ document, surface, profile, view, productOnly = false, re
               : onProduct
               ? `on the product · ${formatSize(size.width, size.height)} print on a ${import.meta.env.DEV && profile.devFixtures ? 'stand-in photo (development only)' : 'product photo, colours approximate'}`
               : `${formatSize(size.width, size.height)}, trimmed · guides and bleed hidden`}
-            {!threeD && !onProduct && finishLegend && (
+            {(threeD ? finishLegend3d : !onProduct && finishLegend) && (
               <span className="block" data-testid="preview-finish-legend">
-                {finishLegend}
+                {threeD ? finishLegend3d : finishLegend}
               </span>
             )}
           </p>

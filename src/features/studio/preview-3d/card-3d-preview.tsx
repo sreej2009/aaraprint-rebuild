@@ -1,10 +1,12 @@
-import { useLoader, useThree } from '@react-three/fiber';
+import { addAfterEffect, useLoader, useThree } from '@react-three/fiber';
 import { Layers2, Rotate3d } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Color,
+  Euler,
   ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
@@ -22,12 +24,15 @@ import {
 } from 'three';
 import linenNormalUrl from '../../../../assets/3d/business-cards/linen-normal-512.png?url';
 import { bakeCardEdge, type CardEdgeRecipe } from './card-edge';
-import { buildCardGeometry } from './card-geometry';
+import { applyWetLook, holographicBands, maskFromPlate, reliefNormals } from './card-finish-bake';
+import { cardSideFinish, describeCardFinishes, foilLayerValues, needsMask, spotCoatValues, type CardSideFinish, type SpotCoatValues } from './card-finish-3d';
+import { buildCardGeometry, type CardGeometryData } from './card-geometry';
 import { CARD_MODEL, cardShape, type CardAppearance, type CardShape } from './card-model';
 import { applyColourResponse, CARD_TEXTURE_LONG_EDGE, cardTextureWidth } from './card-surface';
-import type { Card3DPreviewProps } from './renderer-3d';
+import { Card3DFinishError, type Card3DPreviewProps } from './renderer-3d';
 import { ArtworkTexture, CameraRig, Preview3DShell, StudioLighting, type ExtraView, type RigApi, type SceneFrame } from './scene-kit';
 import { useArtworkCanvases } from './use-artwork-canvases';
+import type { ArtworkFinish } from '../finishes/finish-render';
 import type { SurfaceDesign } from '../schema/types';
 
 /**
@@ -41,8 +46,13 @@ import type { SurfaceDesign } from '../schema/types';
  *   `Artwork` into an off-screen canvas over the unprinted card colour. The back is mapped so it
  *   reads upright when the card is turned over left to right. The design is only read.
  * - Finishes (uncoated, matte, gloss, high-gloss UV, soft-touch) are physical materials with the
- *   card lab's values; linen adds a fine woven normal map at its real size. No foil, spot UV or
- *   emboss.
+ *   card lab's values; linen adds a fine woven normal map at its real size. No emboss.
+ * - Print finishes (BC-4): BC-3's foil and Spot UV, from BC-3's own data. A side with marked
+ *   elements gets a mask drawn by the Studio's `Artwork` in BC-3's plate view, on the same pixel
+ *   grid as its artwork (so they line up exactly); its artwork is BC-3's ink view (ink left out
+ *   under foil). Foil is a thin metal layer over the front with its own share of the light, so the
+ *   paper keeps BC-1's calibrated light. Approximate: the lab's look-dev values. A card without a
+ *   finish is drawn exactly as before.
  * - The cut edge (BC-2) is a small strip on the edge's own uv2, built in the browser
  *   (card-edge.ts): the layers, a black core between them, the bond line and the lamination film.
  *   The edge keeps its real thickness, so it is a hairline face-on; "Edge view" frames it close up.
@@ -114,6 +124,15 @@ export default function Card3DPreview({ surfaces, sideId, materials, ready, redu
     }
     return { ...look, target: new Vector3(0, 0, 0), height: shape.heightMm * MM, width: shape.widthMm * MM, radius: (materials.thicknessMm * MM) / 2 };
   }, [shape, materials.thicknessMm, edgeView, viewingBack]);
+  // BC-3's finishes on this card (BC-4): what each side shows, and the views its artwork is drawn in.
+  const offers = materials.finishes;
+  const finishes = useMemo<Record<string, CardSideFinish>>(() => {
+    const out: Record<string, CardSideFinish> = {};
+    for (const surface of [front, back]) if (surface) out[surface.id] = cardSideFinish(surface, offers);
+    return out;
+  }, [front, back, offers]);
+  const inkView = useMemo<ArtworkFinish>(() => ({ view: 'ink', offers }), [offers]);
+  const plateView = useMemo<ArtworkFinish>(() => ({ view: 'plate', offers }), [offers]);
   const [loaded, setLoaded] = useState(false);
   const modelLoaded = useCallback(() => {
     setLoaded(true);
@@ -178,11 +197,22 @@ export default function Card3DPreview({ surfaces, sideId, materials, ready, redu
         'data-thickness-provisional': String(materials.thicknessProvisional),
         'data-motion': reducedMotion ? 'reduced' : 'full',
         'data-model': `${CARD_MODEL.modelId}@${CARD_MODEL.modelVersion}`,
+        'data-print-finish': offers.length > 0 ? describeCardFinishes(finishes) : 'none',
       }}
       ariaLabel={`${label} artwork on a 3D reference business card${edgeView ? ', close up on its edge' : ''}. Arrow keys turn the card, plus and minus zoom, Home resets the view.`}
       artwork={
         ready
-          ? [front, back].map((surface) => (surface ? <ArtworkTexture key={surface.id} id={surface.id} surface={surface} textureWidth={cardTextureWidth(surface.print)} onCanvas={onArt} /> : null))
+          ? [front, back].map((surface) => {
+              if (!surface) return null;
+              const finish = finishes[surface.id] ?? { kind: 'none' };
+              const width = cardTextureWidth(surface.print);
+              return [
+                // Foil: the ink view (ink left out under foil, D6). Every other side: as before.
+                <ArtworkTexture key={surface.id} id={surface.id} surface={surface} textureWidth={width} onCanvas={onArt} finish={finish.kind === 'foil' ? inkView : undefined} />,
+                // Marked elements: the side's plate view, on the same grid, is the finish mask.
+                needsMask(finish) ? <ArtworkTexture key={`${surface.id}:plate`} id={`${surface.id}:plate`} surface={surface} textureWidth={width} onCanvas={onArt} finish={plateView} /> : null,
+              ];
+            })
           : null
       }
       rig={controls}
@@ -193,9 +223,9 @@ export default function Card3DPreview({ surfaces, sideId, materials, ready, redu
     >
       <StudioLighting />
       {materials.texture === 'linen' ? (
-        <LinenCard shape={shape} materials={materials} art={art} onLoaded={modelLoaded} />
+        <LinenCard shape={shape} materials={materials} art={art} finishes={finishes} onLoaded={modelLoaded} onError={onError} />
       ) : (
-        <CardModel shape={shape} materials={materials} art={art} grain={null} onLoaded={modelLoaded} />
+        <CardModel shape={shape} materials={materials} art={art} finishes={finishes} grain={null} onLoaded={modelLoaded} onError={onError} />
       )}
       <CameraRig rigRef={rig} frame={frame} sideTheta={rigTheta} reducedMotion={reducedMotion} refit={refit} />
     </Preview3DShell>
@@ -208,7 +238,10 @@ interface CardModelProps {
   shape: CardShape;
   materials: CardAppearance;
   art: Record<string, HTMLCanvasElement | null>;
+  /** BC-3's finishes per side (BC-4). */
+  finishes: Readonly<Record<string, CardSideFinish>>;
   onLoaded?: (() => void) | undefined;
+  onError(error: unknown): void;
 }
 
 /** The linen card waits for its grain tile (one small PNG, loaded with the 3D chunk's first linen card). */
@@ -277,8 +310,19 @@ function fitPrint(print: { canvas: HTMLCanvasElement; texture: CanvasTexture }, 
   print.texture.dispose();
 }
 
-/** One side's printed face: the unprinted card colour with the artwork over it, after the finish's colour response. */
-function drawFace(print: { canvas: HTMLCanvasElement; texture: CanvasTexture }, image: HTMLCanvasElement | null, substrate: string, saturation: number, value: number): void {
+/**
+ * One side's printed face: the unprinted card colour with the artwork over it, after the finish's
+ * colour response. `wet` (BC-4, Spot UV and spot gloss only): the coat's wet look where its mask
+ * says (`mask` null: the whole side).
+ */
+function drawFace(
+  print: { canvas: HTMLCanvasElement; texture: CanvasTexture },
+  image: HTMLCanvasElement | null,
+  substrate: string,
+  saturation: number,
+  value: number,
+  wet: { mask: Uint8Array | null; saturation: number; value: number } | null = null,
+): void {
   const { canvas } = print;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
@@ -289,13 +333,14 @@ function drawFace(print: { canvas: HTMLCanvasElement; texture: CanvasTexture }, 
   try {
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
     applyColourResponse(pixels.data, saturation, value);
+    if (wet && (!wet.mask || wet.mask.length === pixels.data.length)) applyWetLook(pixels.data, wet.mask, wet.saturation, wet.value);
     ctx.putImageData(pixels, 0, 0);
   } catch {
     // An image that can't be read back (another origin): the print without the finish's tint.
   }
 }
 
-function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & { grain: Texture | null }) {
+function CardModel({ shape, materials, art, finishes, grain, onLoaded, onError }: CardModelProps & { grain: Texture | null }) {
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -304,13 +349,31 @@ function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & 
     invalidate();
   }, [scene, invalidate]);
 
+  // BC-4: what each side's finish is, by value (a card without one keeps the same objects, so it
+  // is drawn exactly as before), its masks from the plate views, and the coat's values.
+  const coatKey = Object.entries(finishes)
+    .map(([id, f]) => `${id}:${f.kind}`)
+    .join(' ');
+  const coats = useMemo(() => Object.fromEntries(coatKey.split(' ').map((pair) => pair.split(':') as [string, CardSideFinish['kind']])), [coatKey]);
+  const masks = useFinishMasks(
+    { front: finishes.front && needsMask(finishes.front) ? art['front:plate'] : false, back: finishes.back && needsMask(finishes.back) ? art['back:plate'] : false },
+    gl.capabilities.getMaxAnisotropy(),
+    onError,
+  );
+  const spot = useMemo(() => spotCoatValues(materials.slug), [materials.slug]);
+  const reliefs = useReliefMaps(coats, masks, spot, grain, shape.widthMm);
+
+  const data = useMemo(
+    () =>
+      buildCardGeometry({
+        ...shape,
+        thicknessMm: materials.thicknessMm,
+        minCornerSegments: CARD_MODEL.geometry.minCornerSegments,
+        maxCornerChordMm: CARD_MODEL.geometry.maxCornerChordMm,
+      }),
+    [shape, materials.thicknessMm],
+  );
   const geometry = useMemo(() => {
-    const data = buildCardGeometry({
-      ...shape,
-      thicknessMm: materials.thicknessMm,
-      minCornerSegments: CARD_MODEL.geometry.minCornerSegments,
-      maxCornerChordMm: CARD_MODEL.geometry.maxCornerChordMm,
-    });
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(data.positions, 3));
     g.setAttribute('normal', new BufferAttribute(data.normals, 3));
@@ -321,7 +384,7 @@ function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & 
     for (const group of data.groups) g.addGroup(group.start, group.count, group.materialIndex);
     g.computeBoundingSphere();
     return g;
-  }, [shape, materials.thicknessMm]);
+  }, [data]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   // Front, back and edge: one physical material each, kept for the life of the view.
@@ -370,9 +433,9 @@ function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & 
   useEffect(() => {
     const finish = CARD_MODEL.finishes[materials.finish];
     const [frontFace, backFace, edge] = faces;
-    for (const [material, print] of [
-      [frontFace, prints.front],
-      [backFace, prints.back],
+    for (const [id, material, print] of [
+      ['front', frontFace, prints.front],
+      ['back', backFace, prints.back],
     ] as const) {
       material.color.set('#ffffff');
       material.map = print.texture;
@@ -386,11 +449,29 @@ function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & 
       material.normalMap = grain;
       // glTF-convention normal map, no tangents: three.js reads it with y flipped (as GLTFLoader does).
       material.normalScale = new Vector2(LINEN.normalScale, -LINEN.normalScale);
+      material.clearcoatMap = null;
+      material.clearcoatNormalMap = null;
+      // Spot UV and spot gloss (BC-4): a clear gloss coat over the lamination, everywhere (flood) or
+      // where the mask says; raised on the products the data names (F4). Approximate.
+      const coat = coats[id];
+      if (coat === 'flood' || coat === 'spot') {
+        material.clearcoat = 1;
+        material.clearcoatRoughness = spot.roughness;
+        material.clearcoatMap = coat === 'spot' ? (masks[id] ?? null) : null;
+        const relief = reliefs[id] ?? null;
+        if (relief) {
+          // Our own map: x = −∂h/∂u, y = −∂h/∂v on the artwork's uv, read as is.
+          material.normalMap = relief;
+          material.normalScale = new Vector2(1, 1);
+          material.clearcoatNormalMap = relief;
+          material.clearcoatNormalScale = new Vector2(1, 1);
+        }
+      }
       material.needsUpdate = true;
     }
     styleEdge(edge, strip);
     invalidate();
-  }, [materials.finish, faces, prints, grain, strip, invalidate]);
+  }, [materials.finish, faces, prints, grain, strip, coats, masks, reliefs, spot, invalidate]);
 
   useEffect(() => {
     const { saturation, value } = CARD_MODEL.finishes[materials.finish];
@@ -399,14 +480,199 @@ function CardModel({ shape, materials, art, grain, onLoaded }: CardModelProps & 
       const print = prints[id];
       const image = art[id] ?? null;
       fitPrint(print, image?.width ?? Math.round((CARD_TEXTURE_LONG_EDGE * shape.widthMm) / long), image?.height ?? Math.round((CARD_TEXTURE_LONG_EDGE * shape.heightMm) / long));
-      drawFace(print, image, materials.substrateHex, saturation, value);
+      const coat = coats[id];
+      const wet = coat === 'flood' || coat === 'spot' ? { mask: coat === 'spot' ? (masks[id]?.image.data as Uint8Array | undefined) ?? null : null, ...spot.wetLook } : null;
+      // A coat whose mask isn't drawn yet waits for it (the card isn't shown until then).
+      if (coat === 'spot' && !wet?.mask) continue;
+      drawFace(print, image, materials.substrateHex, saturation, value, wet);
     }
     invalidate();
-  }, [art, materials.finish, materials.substrateHex, shape, prints, invalidate]);
+  }, [art, materials.finish, materials.substrateHex, shape, prints, coats, masks, spot, invalidate]);
 
   useEffect(() => {
     onLoaded?.();
   }, [onLoaded]);
 
-  return <mesh geometry={geometry} material={faces as unknown as MeshPhysicalMaterial[]} />;
+  // For tests: the sides drawn with a mask, and the textures on the GPU (no leak when finishes change).
+  const maskSides = Object.keys(masks).sort().join(' ');
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.setAttribute('data-finish-mask', maskSides);
+    return addAfterEffect(() => canvas.setAttribute('data-textures', String(gl.info.memory.textures)));
+  }, [gl, maskSides]);
+
+  const front = finishes.front;
+  const frontMask = masks.front ?? null;
+  // A finished side is shown only with its finish: never an incomplete card (F7).
+  const complete = Object.entries(finishes).every(([id, f]) => !needsMask(f) || masks[id]);
+
+  return (
+    <group visible={complete}>
+      <mesh geometry={geometry} material={faces as unknown as MeshPhysicalMaterial[]} />
+      {front?.kind === 'foil' && frontMask && <FoilLayer data={data} mask={frontMask} look={front.look} />}
+    </group>
+  );
+}
+
+// ------------------------------------------------------------------ Finishes (BC-4)
+
+type PlateCanvas = HTMLCanvasElement | null | undefined | false;
+const NO_TEXTURES: Readonly<Record<string, DataTexture>> = Object.freeze({});
+
+/**
+ * Mask textures per side, rebuilt only when a side's plate view is drawn again. A plate: the
+ * side's plate canvas, `undefined` while it isn't drawn yet, `null` when it couldn't be read back,
+ * `false` when the side needs no mask. A mask that can't be made sends the Preview back to 2D
+ * with its own message (F7): a finished side is never shown without its finish.
+ */
+function useFinishMasks(plates: { front: PlateCanvas; back: PlateCanvas }, maxAnisotropy: number, onError: (error: unknown) => void): Readonly<Record<string, DataTexture>> {
+  const invalidate = useThree((s) => s.invalidate);
+  const { front, back } = plates;
+  const built = useMemo(() => {
+    if (front === false && back === false) return { textures: NO_TEXTURES, failed: [] as string[] };
+    const textures: Record<string, DataTexture> = {};
+    const failed: string[] = [];
+    for (const [id, plate] of [
+      ['front', front],
+      ['back', back],
+    ] as const) {
+      if (plate === false || plate === undefined) continue; // no mask, or not drawn yet
+      const texture = plate ? maskTexture(plate, maxAnisotropy) : null;
+      if (texture) textures[id] = texture;
+      else failed.push(id);
+    }
+    return { textures, failed };
+  }, [front, back, maxAnisotropy]);
+  useEffect(() => {
+    if (built.failed.length > 0) onError(new Card3DFinishError(`The ${built.failed.join(' and ')} finish mask could not be drawn`));
+    invalidate();
+    return () => Object.values(built.textures).forEach((t) => t.dispose());
+  }, [built, onError, invalidate]);
+  return built.textures;
+}
+
+/**
+ * Raised relief normal maps (owner decision F4): Spot UV marked elements on the products the data
+ * names, never on a linen card (its weave has the normal map). Built on the CPU from the mask.
+ */
+function useReliefMaps(
+  coats: Readonly<Record<string, CardSideFinish['kind']>>,
+  masks: Readonly<Record<string, DataTexture>>,
+  spot: SpotCoatValues,
+  grain: Texture | null,
+  widthMm: number,
+): Readonly<Record<string, DataTexture>> {
+  const maps = useMemo(() => {
+    const raised = spot.raisedMm;
+    if (raised === null || grain) return NO_TEXTURES;
+    const out: Record<string, DataTexture> = {};
+    for (const [id, mask] of Object.entries(masks)) {
+      if (coats[id] !== 'spot') continue;
+      const { data, width, height } = mask.image as { data: Uint8Array; width: number; height: number };
+      const texture = new DataTexture(reliefNormals(data, width, height, raised, width / widthMm), width, height, RGBAFormat);
+      texture.colorSpace = NoColorSpace;
+      texture.flipY = false;
+      texture.magFilter = LinearFilter;
+      texture.minFilter = LinearMipmapLinearFilter;
+      texture.generateMipmaps = true;
+      texture.anisotropy = mask.anisotropy;
+      texture.needsUpdate = true;
+      out[id] = texture;
+    }
+    return Object.keys(out).length > 0 ? out : NO_TEXTURES;
+  }, [coats, masks, spot, grain, widthMm]);
+  useEffect(() => () => Object.values(maps).forEach((t) => t.dispose()), [maps]);
+  return maps;
+}
+
+/** A side's plate canvas as a linear mask texture on the artwork's uv; null when it can't be read. */
+function maskTexture(plate: HTMLCanvasElement, maxAnisotropy: number): DataTexture | null {
+  try {
+    const ctx = plate.getContext('2d', { willReadFrequently: true });
+    if (!ctx || plate.width === 0 || plate.height === 0) return null;
+    const { mask } = maskFromPlate(ctx.getImageData(0, 0, plate.width, plate.height).data);
+    const texture = new DataTexture(mask, plate.width, plate.height, RGBAFormat);
+    texture.colorSpace = NoColorSpace;
+    texture.flipY = false; // row 0 = the top of the artwork, as the artwork texture
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = Math.min(8, maxAnisotropy);
+    texture.needsUpdate = true;
+    return texture;
+  } catch {
+    return null; // a plate that can't be read back (another origin)
+  }
+}
+
+/** The front cap alone: the foil layer's surface (same vertices and uv as the card's front). */
+function frontCap(data: CardGeometryData): BufferGeometry {
+  const front = data.groups[0];
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(data.positions, 3));
+  g.setAttribute('normal', new BufferAttribute(data.normals, 3));
+  g.setAttribute('uv', new BufferAttribute(data.uv, 2));
+  g.setIndex(new BufferAttribute(data.index.slice(front.start, front.start + front.count), 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+const HOLO_BANDS_SIZE = 256;
+
+/**
+ * Foil (BC-4): metal in BC-3's foil colour over the front, where the mask says, with the lab's
+ * roughness. Its own share of the studio environment (owner decision F6): the paper keeps BC-1's.
+ * Holographic: thin-film iridescence with a generated thickness variation (F5). Approximate.
+ */
+function FoilLayer({ data, mask, look }: { data: CardGeometryData; mask: DataTexture; look: Parameters<typeof foilLayerValues>[0] }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const scene = useThree((s) => s.scene);
+  const geometry = useMemo(() => frontCap(data), [data]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const values = useMemo(() => foilLayerValues(look), [look]);
+  const bands = useMemo(() => {
+    if (!values.iridescence) return null;
+    const texture = new DataTexture(holographicBands(HOLO_BANDS_SIZE, values.iridescence.bands), HOLO_BANDS_SIZE, HOLO_BANDS_SIZE, RGBAFormat);
+    texture.colorSpace = NoColorSpace;
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  }, [values]);
+  useEffect(() => () => bands?.dispose(), [bands]);
+
+  // The studio environment is attached on the scene's first commit; this layer mounts only once a
+  // mask exists, which needs the artwork drawn after that, so it is always there to share.
+  const environment = scene.environment;
+  const material = useMemo(
+    () =>
+      new MeshPhysicalMaterial({
+        name: 'AP_Foil',
+        color: new Color().setRGB(...values.colour), // linear, the working colour space
+        metalness: 1,
+        roughness: values.roughness,
+        alphaMap: mask,
+        transparent: true,
+        depthWrite: false,
+        // Exactly on the front cap: drawn in front of it, never fighting it.
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -4,
+        // Its own environment strength and turn; the paper's material keeps the scene's (BC-1).
+        envMap: environment,
+        envMapIntensity: values.environmentIntensity,
+        envMapRotation: new Euler(...values.environmentRotation),
+        ...(values.iridescence
+          ? { iridescence: 1, iridescenceIOR: values.iridescence.ior, iridescenceThicknessMinimum: values.iridescence.thicknessNm[0], iridescenceThicknessMaximum: values.iridescence.thicknessNm[1], iridescenceThicknessMap: bands }
+          : {}),
+        dithering: true,
+      }),
+    [values, mask, bands, environment],
+  );
+  useEffect(() => {
+    invalidate();
+    return () => material.dispose();
+  }, [material, invalidate]);
+
+  return <mesh geometry={geometry} material={material} renderOrder={1} />;
 }

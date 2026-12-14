@@ -9,7 +9,8 @@ import { expect, openTool, settleAnimations, test } from './fixtures';
  * the browser at the design's real size, with the stock's thickness, the finish's material and the
  * product's corners; there is no model file. 2D stays the default; 3D loads only when chosen and
  * shows the design's Front artwork on the card's front face and its Back artwork on the back face.
- * No WebGL or a drawing that fails falls back to 2D. Cards outside BC-1 get no 3D choice.
+ * No WebGL or a drawing that fails falls back to 2D. Cards outside BC-1, BC-2 and BC-4 get no 3D choice
+ * (BC-4's foil and Spot UV are tested in studio-cardfinish3d.spec.ts).
  * WebGL drawing is checked by its pixels. Widths are set per test, so this runs in the desktop project.
  */
 declare global {
@@ -19,7 +20,7 @@ declare global {
 }
 
 const SLUG = 'business-card-standard';
-const MODEL = 'business-card-parametric@1.1.0';
+const MODEL = 'business-card-parametric@1.2.0';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const WIDTHS = [
   { name: 'desktop 1440', width: 1440, height: 900 },
@@ -387,15 +388,17 @@ test('Corner Radius 6 mm: the 3D card has 6 mm round corners; the footer says so
   expect(errors, 'console errors').toEqual([]);
 });
 
-test('a finish the 3D card doesn’t show (spot gloss): stays on 2D and says why', async ({ page }) => {
+test('spot gloss is drawn in 3D since BC-4 (F9): Matte + Spot Gloss opens on the 3D card', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await openStudio(page, 'business-card-premium-matte', { optionKey: 'lam-spot-gloss' });
   await openPreview(page);
-  await dimension(preview(page)).getByRole('radio', { name: '3D' }).click();
-  await expect(preview(page).getByRole('status').filter({ hasText: 'doesn’t show spot gloss yet' })).toBeVisible();
-  await expect(dimension(preview(page)).getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true');
-  expect(threeRequests, 'nothing 3D loaded').toEqual([]);
+  await choose3d(preview(page));
+  await expect(card3d(preview(page))).toHaveAttribute('data-stock', 'coated_400');
+  await expect(card3d(preview(page))).toHaveAttribute('data-finish', 'matte_lam');
+  // Nothing marked yet: no finish on the card, and BC-3's reminder (F8).
+  await expect(card3d(preview(page))).toHaveAttribute('data-print-finish', 'front:none back:none');
+  await expect(preview(page).getByTestId('preview-finish-legend')).toContainText('Choose what to print in spot gloss');
   expect(errors, 'console errors').toEqual([]);
 });
 
@@ -439,10 +442,10 @@ test('the 3D drawing fails to load: back to 2D with a message; the design is unc
   await saved(page);
 });
 
-test('cards outside BC-1 offer no 3D and load nothing 3D', async ({ page }) => {
+test('cards outside BC-1, BC-2 and BC-4 offer no 3D and load nothing 3D (Raised Foil stays 2D, F11)', async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const slug of ['business-card-circle', 'business-card-foil', 'business-card-kraft', 'business-card-pearl']) {
+  for (const slug of ['business-card-circle', 'business-card-raised-foil', 'business-card-kraft', 'business-card-pearl']) {
     await page.goto(`/products/${slug}/design`);
     await page.waitForFunction(() => Boolean(window.Konva?.stages.some((st) => st.container().closest('#studio-canvas'))));
     await openPreview(page);

@@ -1,11 +1,11 @@
 {
   "schema": "aaraprint.card-model/1",
   "modelId": "business-card-parametric",
-  "modelVersion": "1.1.0",
+  "modelVersion": "1.2.0",
   "productionStatus": "reference-v1",
   "supplierCertified": false,
   "label": "Reference V1 — supplier stock and finish specifications pending.",
-  "statusNote": "BC-1 (plain cards) and BC-2 (thickness and core edges: Extra Thick White Core and Black Core). Geometry is generated in the browser from each design's own print size; stock calipers, lamination films and finish values are the card lab's look-dev starting points, not supplier data. See docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md.",
+  "statusNote": "BC-1 (plain cards), BC-2 (thickness and core edges: Extra Thick White Core and Black Core) and BC-4 (BC-3 foil and Spot UV finishes in 3D, approximate). Geometry is generated in the browser from each design's own print size; stock calipers, lamination films and finish values are the card lab's look-dev starting points, not supplier data. See docs/research/BUSINESS_CARD_INTEGRATION_PLAN.md.",
   "source": {
     "lab": "aaraprint-3d-lab/business-cards/card-parametric",
     "presets": "card-presets.json (schema aaraprint.card-presets/0.4)",
@@ -64,6 +64,36 @@
       "rgbLinear": [0.02, 0.02, 0.022],
       "fraction": 0.2,
       "source": "ESTIMATE, supplier confirmation pending. Catalogue: Extra Thick 'Black Core (Duplex)'. Colour: the lab's black stock edge (pvc_black_760). The black layer's share of the thickness (0.2 ≈ 0.16 mm) is not known: replace with the supplier's construction or a measured edge photo."
+    }
+  },
+  "finishLayers": {
+    "approximate": true,
+    "source": "BC-4. Look-dev values for drawing BC-3's print finishes on the 3D card: every value is the card lab's assumption (aaraprint-3d-lab business-cards/card-parametric/card-presets.json and WEB-HANDOFF.md §4, §5, §8) or measured on screen in BC-4, never a supplier value. Which finish goes where, and the foil colours, come from BC-3 only (src/features/studio/finishes): nothing here chooses a finish.",
+    "foil": {
+      "looks": {
+        "gold": { "roughness": 0.16, "approximate": true, "source": "lab card-presets.json foils.gold.roughness (assumption: true)" },
+        "silver": { "roughness": 0.14, "approximate": true, "source": "lab card-presets.json foils.silver.roughness (assumption: true)" },
+        "rose_gold": { "roughness": 0.16, "approximate": true, "source": "lab card-presets.json foils.rose_gold.roughness (assumption: true)" },
+        "holographic": {
+          "roughness": 0.1,
+          "iridescence": { "ior": 1.3, "thicknessNm": [250, 600], "bands": 3 },
+          "approximate": true,
+          "source": "lab card-presets.json foils.holographic (roughness 0.10, assumption: true) and WEB-HANDOFF.md §4 (iridescence 1, IOR 1.3, 250–600 nm on a metallic 0.95 grey base: a thin-film approximation, real holographic foil is a diffraction grating). bands: a generated low-frequency thickness variation across the card so the colours vary over the foil (owner decision F5), approximate"
+        }
+      },
+      "light": {
+        "environmentIntensity": 1.2,
+        "environmentRotationDeg": [-50, -30, 0],
+        "approximate": true,
+        "source": "BC-4 step 3 (owner decision F6), measured on screen, approximate: the foil layer's own share of the shared studio environment (the paper keeps BC-1's measured 0.6, unchanged). The room is turned (X −50°, Y −30°) so a flat card facing the camera catches its soft ceiling light, and turning the card sweeps the highlight across the foil. Measured in Chrome at 1440 × 900 on the sample design, mean foil luminance face-on / 30° right / 3/4 view / 30° left: gold 0.79 / 0.66 / 0.60 / 0.77, never below 0.45 (at the lab's defaults, 1.0 and no turn, gold fell to 0.40 in the 3/4 view and read as dull olive)."
+      }
+    },
+    "spotUv": {
+      "roughness": 0.03,
+      "wetLook": { "saturation": 1.08, "value": 0.95 },
+      "raised": { "heightMm": 0.05, "products": ["business-card-spot-uv"] },
+      "approximate": true,
+      "source": "lab card-presets.json spot_uv.flat / spot_uv.raised (roughness 0.03, raised height 0.05 mm, assumption: true) and WEB-HANDOFF.md §4 (wet look: saturation × 1.08, value × 0.95). Raised relief on the Spot UV product only, whose catalogue copy says 'raised'; spot gloss is flat (owner decision F4). Visual relief only: the card stays flat"
     }
   },
   "substrates": {

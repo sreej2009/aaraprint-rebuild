@@ -1,7 +1,7 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { Spinner } from '@/design-system';
 import type { Preview3DAppearance } from './product-3d';
-import { bottle3DRenderer, card3DRenderer, mug3DRenderer, umbrella3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
+import { bottle3DRenderer, Card3DFinishError, card3DRenderer, mug3DRenderer, umbrella3DRenderer, type Mug3DFallbackReason } from './renderer-3d';
 import type { SurfaceDesign } from '../schema/types';
 
 /**
@@ -22,7 +22,8 @@ export interface Preview3DSlotProps {
 }
 
 export function Preview3DSlot({ appearance, onFallback, ...rest }: Preview3DSlotProps) {
-  const fail = () => onFallback('failed');
+  // A card's finish that can't be drawn says so (BC-4, F7); anything else couldn't be loaded.
+  const fail = (error?: unknown) => onFallback(error instanceof Card3DFinishError ? 'finish' : 'failed');
   let drawing: ReactNode;
   if (appearance.kind === 'mug') {
     const { Preview } = mug3DRenderer();
@@ -54,13 +55,13 @@ function Loading3D() {
 }
 
 /** Errors while loading or drawing stay inside the 3D view and send the Preview back to 2D. */
-class Preview3DBoundary extends Component<{ children: ReactNode; onError(): void }, { failed: boolean }> {
+class Preview3DBoundary extends Component<{ children: ReactNode; onError(error: unknown): void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
-    this.props.onError();
+  componentDidCatch(error: unknown) {
+    this.props.onError(error);
   }
   render() {
     return this.state.failed ? null : this.props.children;

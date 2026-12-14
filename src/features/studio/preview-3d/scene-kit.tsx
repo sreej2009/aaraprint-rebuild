@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { IconButton } from '@/design-system';
 import { Artwork } from '../canvas/artwork';
+import type { ArtworkFinish } from '../finishes/finish-render';
 import { printBoxes } from '../geometry/boxes';
 import type { SurfaceDesign } from '../schema/types';
 
@@ -135,8 +136,23 @@ export function Preview3DShell({ testId, data, ariaLabel, artwork, rig, fov, far
 /**
  * One side's artwork, drawn by the Studio's `Artwork` on a small off-screen stage and read back at
  * `textureWidth` whenever Konva redraws it (images and fonts arriving included).
+ *
+ * `finish` (BC-4, business cards only): draw one of BC-3's finish views instead — the ink view
+ * (ink left out under foil) or the plate view (the finish mask). Without it, exactly as before.
  */
-export const ArtworkTexture = memo(function ArtworkTexture({ id, surface, textureWidth, onCanvas }: { id: string; surface: SurfaceDesign; textureWidth: number; onCanvas(id: string, canvas: HTMLCanvasElement | null): void }) {
+export const ArtworkTexture = memo(function ArtworkTexture({
+  id,
+  surface,
+  textureWidth,
+  onCanvas,
+  finish,
+}: {
+  id: string;
+  surface: SurfaceDesign;
+  textureWidth: number;
+  onCanvas(id: string, canvas: HTMLCanvasElement | null): void;
+  finish?: ArtworkFinish | undefined;
+}) {
   const stageRef = useRef<Konva.Stage | null>(null);
   const { trim } = printBoxes(surface.print);
   const v = Math.min(1, STAGE_EDGE / Math.max(trim.width, trim.height));
@@ -168,12 +184,12 @@ export const ArtworkTexture = memo(function ArtworkTexture({ id, surface, textur
       cancelAnimationFrame(frame);
       for (const layer of layers) layer.off('draw.texture');
     };
-  }, [id, surface, textureWidth, onCanvas]);
+  }, [id, surface, textureWidth, onCanvas, finish]);
 
   return (
     <Stage ref={stageRef} width={trim.width * v} height={trim.height * v} scaleX={v} scaleY={v} x={-trim.x * v} y={-trim.y * v} listening={false}>
       <Layer listening={false}>
-        <Artwork surface={surface} clip="trim" blank="none" />
+        <Artwork surface={surface} clip="trim" blank="none" {...(finish ? { finish } : {})} />
       </Layer>
     </Stage>
   );
