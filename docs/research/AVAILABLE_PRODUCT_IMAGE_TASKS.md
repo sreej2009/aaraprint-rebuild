@@ -3,16 +3,54 @@
 Written for Claude Desktop (Blender, BL tasks) and for the person who contacts suppliers (PH tasks).
 Dated 15 Dec 2026. The reasons are in `AVAILABLE_PRODUCT_IMAGE_AUDIT.md`.
 
-36 of the 158 Available products don't have an accurate picture yet. Twenty-two of them need a new
-model (BL-01 to BL-10). The other fourteen are branded pens that only a photo of the real pen can show
-(PH-01 to PH-03). Four branded garments have the right picture but need permission to use it (PH-04).
+**Picture coverage is not complete.** 36 of the 158 Available products don't have an accurate picture yet.
+
+| | Products | Status | Waiting for |
+|---|---:|---|---|
+| BL-01 to BL-10 | 22 | **Open** | Blender models and renders from Claude Desktop |
+| PH-01 to PH-03 | 14 | **Blocked** | Photos of the real Parker, Submarine and SwissBrand pens |
+| PH-04 | 4 | **Blocked** | Permission from four clothing brands. These pictures show the right product, so they are not among the 36. |
+
+The machine-readable list is in `scripts/catalogue/product-images.json` (`tasks`, and `task` on each product).
+
+## The 22 renders to deliver
+
+Root folder: `D:\Development Filed\Scrab\aaraprint-3d-lab\product-images\`
+
+| Model to build | Save the render as (inside the root folder) | Picture shown until then |
+|---|---|---|
+| Capped plastic stick pen | `BL-01\renders\pen-getz-cap-type.png` | Wrong: metal-trimmed rollerball |
+| Capped plastic pen with reshaped clip | `BL-01\renders\pen-new-cap-plastic-ball.png` | Wrong: the same rollerball |
+| Rolled recycled-card pen | `BL-01\renders\pen-recycled-paper.png` | Wrong: white metal pen (stock photo) |
+| Three-sided pen with wire clip | `BL-01\renders\pen-triangle-wire-clip.png` | Wrong: round pen |
+| Twist-action plastic pen | `BL-01\renders\pen-twist-plastic-ball.png` | Wrong: push-button pen |
+| Double-walled steel travel mug with lid | `BL-02\renders\mug-insulated-travel.png` | Partly: our insulated tumbler in both colours |
+| 15 oz ceramic mug | `BL-02\renders\mug-large-latte-15oz.png` | Wrong: small cup (stock photo) |
+| Saddle-stitched booklet | `BL-03\renders\flyer-booklet.png` | Wrong: hardback book |
+| Roll-up standee with fabric panel | `BL-04\renders\sign-standee-fabric-elegant.png` | Partly: our standard roll-up standee |
+| Mini tabletop roll-up | `BL-04\renders\sign-standee-tabletop.png` | Wrong: card on an oval base |
+| Acrylic L-stand | `BL-05\renders\sign-qr-code-stand.png` | Partly: right stand, no QR code |
+| Open pen gift box, rollerball | `BL-06\renders\pen-executive-roller.png` | Partly: right pens, no box |
+| Open pen gift box, fountain pen | `BL-06\renders\pen-fountain-gift-set.png` | Partly: right pens, no box |
+| Carton with crash-lock base | `BL-07\renders\pkg-box-auto-lock-bottom.png` | Partly: base not visible |
+| Carton with snap-lock (1-2-3) base | `BL-07\renders\pkg-box-lock-bottom.png` | Partly: base not visible |
+| Full-sleeve t-shirt | `BL-08\renders\apparel-tshirt-full-sleeves.png` | Partly: white, which is not sold |
+| Structured cotton cap, stitched logo | `BL-08\renders\apparel-cap-embroidered.png` | Partly: flat print, not embroidery |
+| Denim cap, stitched logo | `BL-08\renders\apparel-cap-embroidered-denim.png` | Partly: no embroidery |
+| Cotton cap, screen-printed front | `BL-08\renders\apparel-cap-printed.png` | Wrong: all-over print |
+| Kraft bag with flat tape handles | `BL-09\renders\bag-paper-kraft.png` | Partly: twisted handles |
+| Full-print paper bag, three sizes | `BL-09\renders\sign-paper-bag-full-print.png` | Partly: blank bag |
+| Acrylic and metal keychains | `BL-10\renders\flyer-custom-keychain.png` | Partly: our acrylic keychains, no metal one |
+
+Each task folder also needs its model (for example `BL-01\BL-01.blend`) and a short `NOTES.md` with the measurements
+and any licence. Claude Code turns each PNG into `public/product-images/<slug>.webp` in the website repository.
 
 ## Rules for every Blender task
 
 1. Model the product the catalogue describes. Where a size is not given, the task says "estimate":
    use the value here, and write it in the hand-over note.
 2. No real brand, logo, person or copied artwork. Printed samples say "YOUR LOGO" or use an invented name.
-3. Work in a new folder under `D:\Development Filed\Scrab\aaraprint-3d-lab\product-images\<task>\`.
+3. Work only in the task's own folder under `D:\Development Filed\Scrab\aaraprint-3d-lab\product-images\`.
    Don't change the `business-cards` or `packaging-boxes` labs; copy what you need from them.
 4. Don't commit `.blend` files to the website repository.
 
@@ -25,11 +63,15 @@ model (BL-01 to BL-10). The other fourteen are branded pens that only a photo of
 | Light | Soft daylight studio: large key light from the upper left, narrow strip light on the right, white surroundings |
 | Colour | Khronos PBR Neutral view, exposure −0.2, no colour grading |
 | Render | Cycles, 64 samples or more, denoised |
-| File name | `<product slug>.png`, exactly as written in the task |
+| File name | `<product slug>.png`, exactly as in the list above |
+
+The scripts behind the pictures already on the site are in
+`D:\Development Filed\Scrab\product-image-review\render-scripts\`. `studio.py` sets up this light, camera and
+colour, so start from it to make the new pictures match.
 
 ### Hand-over
 
-Give the PNGs and a short note with the measurements used. Claude Code then converts them to WebP, adds
+A task can be delivered on its own; it doesn't have to wait for the others. Claude Code then converts the PNGs to WebP, adds
 them to `public/product-images/`, updates `scripts/catalogue/product-images.json`, runs
 `npm run data:images` and checks each one on the category card, the listing card and the product page.
 
@@ -134,9 +176,11 @@ short chain.
 
 ---
 
-## Photos and permission from suppliers
+## Photos and permission from suppliers: blocked
 
-A drawn look-alike would be a false picture of a branded product, so these need the supplier's own photos,
+Nothing can be done on these until a supplier answers. A drawn look-alike would be a false picture of a
+branded product, so it must not be made. The same goes for the pen pictures on the current live site: their
+rights are unknown, and some brands share nearly the same AI-generated picture. These need the supplier's own photos,
 with written permission to use them on the website. Ask for a front view on white, at least 1200 px wide, for
 each finish listed.
 

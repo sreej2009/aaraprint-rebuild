@@ -1,5 +1,91 @@
 {
-  "about": "One record per Available product (src/lib/catalogue/launch.ts): how accurate its picture is and where it comes from. `image` replaces the recovered site's picture; the importer and scripts/catalogue/apply-product-images.mjs apply it. Meanings are in docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md.",
+  "about": "One record per Available product (src/lib/catalogue/launch.ts): how accurate its picture is and where it comes from. `image` replaces the recovered site's picture; the importer and scripts/catalogue/apply-product-images.mjs apply it. `tasks` lists what the remaining products wait for: coverage is complete only when every product is accurate. Meanings are in docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md.",
+  "tasks": [
+    {
+      "id": "BL-01",
+      "title": "Plastic and paper pens",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-02",
+      "title": "Mugs",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-03",
+      "title": "Booklet",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-04",
+      "title": "Roll-up standees",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-05",
+      "title": "QR code stand",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-06",
+      "title": "Pen gift boxes",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-07",
+      "title": "Cartons with a locking base",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-08",
+      "title": "Clothing and caps",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-09",
+      "title": "Paper bags",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "BL-10",
+      "title": "Custom keychains",
+      "needs": "blender-model",
+      "state": "open"
+    },
+    {
+      "id": "PH-01",
+      "title": "Parker pens",
+      "needs": "supplier-photo",
+      "state": "blocked"
+    },
+    {
+      "id": "PH-02",
+      "title": "Submarine pens",
+      "needs": "supplier-photo",
+      "state": "blocked"
+    },
+    {
+      "id": "PH-03",
+      "title": "SwissBrand pens",
+      "needs": "supplier-photo",
+      "state": "blocked"
+    },
+    {
+      "id": "PH-04",
+      "title": "Branded garments",
+      "needs": "brand-permission",
+      "state": "blocked"
+    }
+  ],
   "products": [
     {
       "slug": "business-card-bulk",
@@ -753,8 +839,13 @@
       "slug": "flyer-custom-keychain",
       "line": "Keychains",
       "status": "partial",
-      "source": "site-mockup",
-      "note": "Right for the Metal option only, and blank.",
+      "source": "own-photo",
+      "image": {
+        "kind": "photo",
+        "src": "product-media/stationery-letterheads-notebooks/stationery-keychain-acrylic/1.png",
+        "alt": "Six clear acrylic keychains in custom shapes, printed in full colour"
+      },
+      "note": "Our acrylic keychain photo: custom shapes with full-colour print. The Metal option is not shown.",
       "task": "BL-10",
       "before": {
         "status": "partial",
@@ -865,9 +956,14 @@
     {
       "slug": "mug-insulated-travel",
       "line": "Mugs",
-      "status": "mismatch",
-      "source": "stock",
-      "note": "Kept until the model exists.",
+      "status": "partial",
+      "source": "drinkware-photo",
+      "image": {
+        "kind": "render",
+        "src": "product-images/mug-insulated-travel.webp",
+        "alt": "Two insulated steel travel mugs with lids, one silver and one matte black"
+      },
+      "note": "Both Colours, steel body, lid closed. The photo is of our insulated tumbler; this mug’s own shape and lid are not confirmed.",
       "task": "BL-02",
       "before": {
         "status": "mismatch",

@@ -9,12 +9,13 @@ Coming Soon product was touched.
 | | Before | Now |
 |---|---:|---:|
 | **Accurate picture** | 72 (45.6%) | **122 (77.2%)** |
-| Partly accurate | 20 | 12 |
-| Wrong picture | 66 | 24 |
+| Partly accurate | 20 | 13 |
+| Wrong picture | 66 | 23 |
 
-36 products still need a picture. They keep the old one until a correct one exists, because a
-generic picture would only hide the gap. Each has a task in `AVAILABLE_PRODUCT_IMAGE_TASKS.md`:
-22 need a Blender model and 14 are branded pens that need the supplier's photo.
+36 products still need an accurate picture, so **coverage is not complete**. Where nothing closer is
+owned, they keep the old one, because a generic picture would only hide the gap. Each has a task in `AVAILABLE_PRODUCT_IMAGE_TASKS.md`:
+22 need a Blender model and 14 are branded pens, blocked until the
+supplier sends photos.
 
 "Accurate" means the picture shows the right shape, proportions, material, construction and an offered
 colour. "Partly" means the right product with something important missing. "Wrong" means a different
@@ -25,15 +26,19 @@ Studio setup. No physical sample was compared.
 
 ## Decisions for the owner
 
-1. **Rights to the site's own mockups.** 36 products (clothing, caps, bags, some signs and boxes) still use
+1. **Rights to the site's own mockups.** 35 products (clothing, caps, bags, some signs and boxes) still use
    mockups from the old website. Their rights are not confirmed, so the live site shows a placeholder for them.
 2. **Branded products.** The fourteen Parker, Submarine and SwissBrand pens show a generic pen. Four
    garments (Jack & Jones, Marks & Spencer, Puma, Woodland) show brand names. All need the supplier's
    permission or photos.
-3. **A5 flyers.** The Studio's print area for the A5 flyers is 105 × 148 mm, which is A6. A5 is
-   148 × 210 mm. The pictures show A5. The print area was not changed and should be checked before
-   printing.
-4. **Two own photos worth retaking.** `business-card-circle` has a brown border in the photo, and the
+3. **Other named sizes.** The four A5 flyers now print at 148 × 210 mm (they were 105 × 148 mm). Four more
+   products still have a print area that doesn't match their name: `flyer-a6-mini` (74 × 105 mm),
+   `stationery-notepad-a5`, `stationery-notebook-a4` and `stationery-diary-a5-personalised`. The last two may
+   be cover print areas. Please confirm the real sizes.
+4. **Newer pictures on the live site.** A copy of the live site's later uploads is in `live-audit-assets`. Some
+   suit products listed here (QR stand, lock-bottom boxes, full-print bags). Their rights are not confirmed, and
+   many are AI-generated: some Parker and SwissBrand pens there are nearly the same picture. None is used.
+5. **Two own photos worth retaking.** `business-card-circle` has a brown border in the photo, and the
    sample cards in `business-card-standard` carry a person's name.
 
 ## By product line
@@ -52,7 +57,7 @@ Studio setup. No physical sample was compared.
 | Roll-up Standees | 4 | 2 | 2 | 1 | 1 | 0 |
 | Acrylic QR Stands | 1 | 0 | 0 | 1 | 0 | 0 |
 | Keychains | 4 | 3 | 3 | 1 | 0 | 0 |
-| Mugs | 8 | 5 | 6 | 0 | 2 | 3 |
+| Mugs | 8 | 5 | 6 | 1 | 1 | 4 |
 | Notebooks | 3 | 3 | 3 | 0 | 0 | 0 |
 | Pens | 49 | 4 | 28 | 2 | 19 | 30 |
 | T-shirts | 13 | 10 | 12 | 1 | 0 | 0 |
@@ -60,18 +65,19 @@ Studio setup. No physical sample was compared.
 | Paper Bags | 5 | 2 | 3 | 2 | 0 | 0 |
 | Gift Boxes | 2 | 1 | 2 | 0 | 0 | 2 |
 | Custom Cartons | 6 | 4 | 4 | 2 | 0 | 3 |
-| **Total** | **158** | **72** | **122** | **12** | **24** | **55** |
+| **Total** | **158** | **72** | **122** | **13** | **23** | **56** |
 
 ## Where the pictures come from
 
 | Source | Products | Accurate |
 |---|---:|---:|
-| Own photo | 43 | 42 |
+| Own photo | 44 | 42 |
 | Owner-cleared photo | 21 | 3 |
-| Site mockup | 36 | 24 |
-| Stock photo | 3 | 0 |
+| Site mockup | 35 | 24 |
+| Stock photo | 2 | 0 |
 | New: card and paper model | 17 | 17 |
 | New: pen photo | 30 | 28 |
+| New: drinkware photo | 1 | 0 |
 | New: 11 oz mug model | 3 | 3 |
 | New: box model | 5 | 5 |
 
@@ -80,19 +86,20 @@ Studio setup. No physical sample was compared.
 - **Site mockup**: product mockups from the old website; rights not confirmed.
 - **New: pen photo**: the owner-cleared pen photos, recoloured to the barrel colours and finishes the
   product is sold in, with a sample print added.
+- **New: drinkware photo**: the owner-cleared insulated tumbler photo, recoloured to the product's two colours.
 - **New: card and paper model**: the website's own 3D card, sheet, sticker and roll shapes at the
   product's real size, rendered in Blender.
 - **New: 11 oz mug model**: the mug already used in the Studio's 3D preview.
 - **New: box model**: a copy of the packaging lab's box generator, set to each product's size. Box depths
   are estimates where the catalogue gives none. The lab itself was not changed.
 
-55 pictures are new. 9 products were switched to a better picture the site already had. The other
-94 keep their picture. Printed samples use invented names or "YOUR LOGO".
+56 pictures are new. 10 products were switched to a better picture the site already had. The other
+92 keep their picture. Printed samples use invented names or "YOUR LOGO".
 
 ## How it works
 
 - `scripts/catalogue/product-images.json` holds one record per Available product: verdict, source,
-  note, task, and the picture if it was replaced.
+  note, task, and the picture if it was replaced. It also lists the tasks and whether each is open or blocked.
 - `npm run data:images` applies it to the catalogue. The importer applies the same records, so a
   re-import keeps them.
 - New pictures are in `public/product-images/<slug>.webp` and ship with the site, so they also show on the
@@ -147,10 +154,10 @@ product. "3D model" says what exists today, whether or not the picture uses it.
 | Tri-Fold Brochures<br>`brochure-trifold-a4` | Paper Weight: 170gsm Gloss, 250gsm Gloss | 297 × 210 mm | A4 folded to 3 panels, 170gsm gloss. | App geometry | **Wrong**: The photo shows four panels; this product has three. | New: card and paper model. A4 in three 99 × 210 mm panels, gloss. | Accurate |
 | Z-Fold Brochures<br>`brochure-zfold-a4` | — | 297 × 210 mm | A4 accordion Z-fold, 170gsm gloss. | — | Accurate | Kept. Own photo. Three panels standing in a zigzag fold. | Accurate |
 | A4 Flyers<br>`flyer-a4-standard` | Sides: Single-sided, Double-sided | 210 × 297 mm | A4, 170gsm gloss, single or double sided. | — | Accurate | Kept. Own photo. A stack and both sides of a full-colour flyer in A4 proportions. | Accurate |
-| Heavyweight Flyers<br>`flyer-a5-heavyweight` | — | 105 × 148 mm | A5, 300gsm heavy board, gloss finish. | — | Accurate | Kept. Own photo. One stiff flyer standing unsupported, its board edge visible. | Accurate |
-| Matte Finish Flyers<br>`flyer-a5-matte` | Sides: Single-sided, Double-sided | 105 × 148 mm | A5, 170gsm matte, single or double sided. | — | Accurate | Kept. Own photo. Four flyers with a glare-free surface, fronts and backs. | Accurate |
-| Recycled Paper Flyers<br>`flyer-a5-recycled` | — | 105 × 148 mm | A5, 170gsm recycled uncoated stock. | — | Accurate | Kept. Own photo. Uncoated brown recycled stock with one-colour print. | Accurate |
-| A5 Flyers<br>`flyer-a5-standard` | Sides: Single-sided, Double-sided | 105 × 148 mm | A5, 170gsm gloss, single or double sided. | App geometry | **Wrong**: Uncoated natural stock; this product is 170gsm gloss. | New: card and paper model. 148 × 210 mm, gloss. | Accurate |
+| Heavyweight Flyers<br>`flyer-a5-heavyweight` | — | 148 × 210 mm | A5, 300gsm heavy board, gloss finish. | — | Accurate | Kept. Own photo. One stiff flyer standing unsupported, its board edge visible. | Accurate |
+| Matte Finish Flyers<br>`flyer-a5-matte` | Sides: Single-sided, Double-sided | 148 × 210 mm | A5, 170gsm matte, single or double sided. | — | Accurate | Kept. Own photo. Four flyers with a glare-free surface, fronts and backs. | Accurate |
+| Recycled Paper Flyers<br>`flyer-a5-recycled` | — | 148 × 210 mm | A5, 170gsm recycled uncoated stock. | — | Accurate | Kept. Own photo. Uncoated brown recycled stock with one-colour print. | Accurate |
+| A5 Flyers<br>`flyer-a5-standard` | Sides: Single-sided, Double-sided | 148 × 210 mm | A5, 170gsm gloss, single or double sided. | App geometry | **Wrong**: Uncoated natural stock; this product is 170gsm gloss. | New: card and paper model. 148 × 210 mm, gloss. | Accurate |
 | A6 Mini Flyers<br>`flyer-a6-mini` | — | 74 × 105 mm | A6 compact size, 170gsm gloss. | — | Accurate | Kept. Own photo. Two small gloss flyers in A6 proportions. | Accurate |
 | Booklets<br>`flyer-booklet` | Page Count: 8 Pages, 16 Pages, 24 Pages | 224.8 × 297 mm | Saddle-stitched multi-page booklets, 170gsm gloss. | — | **Wrong**: Shows a hardback book; the product is saddle-stitched (stapled). | Kept. Site mockup. Kept until the model exists: no saddle-stitched booklet model or photo is owned. | **Wrong**, BL-03 |
 | Brochures<br>`flyer-brochure` | Fold Type: Bi-Fold, Tri-Fold | 297 × 210 mm | Bi-fold or tri-fold brochures on 170gsm gloss stock. | App geometry | Partly: Blank mockup, tri-fold only. | New: card and paper model. Both Fold Types, A4 gloss. | Accurate |
@@ -224,7 +231,7 @@ product. "3D model" says what exists today, whether or not the picture uses it.
 
 | Product | Options | Printed size | Material and construction | 3D model | Picture before | Picture now | Verdict |
 |---|---|---|---|---|---|---|---|
-| Custom Keychains<br>`flyer-custom-keychain` | Material: Acrylic, Metal | 50.8 × 50.8 mm, rounded | Full-colour acrylic or metal keychains, custom shaped. | — | Partly: Blank round metal keychain; neither printed, custom-shaped nor acrylic. | Kept. Site mockup. Right for the Metal option only, and blank. | Partly, BL-10 |
+| Custom Keychains<br>`flyer-custom-keychain` | Material: Acrylic, Metal | 50.8 × 50.8 mm, rounded | Full-colour acrylic or metal keychains, custom shaped. | — | Partly: Blank round metal keychain; neither printed, custom-shaped nor acrylic. | Own photo. Our acrylic keychain photo: custom shapes with full-colour print. The Metal option is not shown. | Partly, BL-10 |
 | Acrylic Keychains<br>`stationery-keychain-acrylic` | Material: Acrylic, Metal | 38.1 × 38.1 mm, rounded | Custom-shaped acrylic keychains, printed both sides. | — | Accurate | Kept. Own photo. Clear acrylic keychains in custom shapes, with print. | Accurate |
 | Keychain with Light<br>`stationery-keychain-light` | Material: Acrylic, Metal | 38.1 × 38.1 mm, rounded | Keychain fitted with a small built-in LED light. | — | Accurate | Kept. Own photo. Three metal keychains with their LED on. | Accurate |
 | Oval Metal Keychains<br>`stationery-keychain-oval-metal` | Material: Acrylic, Metal | 42.3 × 29.6 mm, rounded | Oval metal keychains with an engraved or printed logo. | — | Accurate | Kept. Own photo. Five oval metal keychains, engraved. | Accurate |
@@ -238,7 +245,7 @@ product. "3D model" says what exists today, whether or not the picture uses it.
 | Colour Changing Magic Mugs<br>`gift-mug-magic-colour-change` | Base Colour: Black, Red | 228.6 × 88.9 mm | Heat-reactive coating reveals design when hot. | — | Accurate | Kept. Owner-cleared photo. Black base colour, cold state. | Accurate |
 | Personalised Mugs<br>`gift-mug-personalised` | Handle Colour: White, Black | 228.6 × 88.9 mm | 11oz ceramic mug, full-wrap personalised print. | App (11 oz GLB) | Accurate | Kept. Owner-cleared photo. The 11oz white mug, White handle. Blank sample: no print shown. | Accurate |
 | Classic Photo Mug<br>`mug-classic-photo` | Handle Colour: White, Black | 228.6 × 88.9 mm | 11oz ceramic mug, full-wrap photo print. | App (11 oz GLB) | Accurate: Stock photo of a plain white mug, no print. | New: 11 oz mug model. 11oz mug model with a photo print; White and Black handles. | Accurate |
-| Insulated Travel Mug<br>`mug-insulated-travel` | Colour: Silver, Matte Black | 228.6 × 114.3 mm | Double-walled stainless steel, spill-proof lid. | — | **Wrong**: A steel tumbler with no lid. | Kept. Stock photo. Kept until the model exists. | **Wrong**, BL-02 |
+| Insulated Travel Mug<br>`mug-insulated-travel` | Colour: Silver, Matte Black | 228.6 × 114.3 mm | Double-walled stainless steel, spill-proof lid. | — | **Wrong**: A steel tumbler with no lid. | New: drinkware photo. Both Colours, steel body, lid closed. The photo is of our insulated tumbler; this mug’s own shape and lid are not confirmed. | Partly, BL-02 |
 | Large Latte Mug<br>`mug-large-latte-15oz` | Handle Colour: White, Black | 254 × 88.9 mm | 15oz ceramic mug, extra-large wrap area. | — | **Wrong**: A small cup, not a 15oz mug. | Kept. Stock photo. Kept until the model exists. | **Wrong**, BL-02 |
 | Two-Tone Colour Mug<br>`mug-two-tone-colour` | Colour: Red, Blue, Green, Yellow | 228.6 × 88.9 mm | Coloured exterior, white interior contrast. | 11 oz GLB | **Wrong**: Stock photo of a shelf of vintage mugs. | New: 11 oz mug model. 11oz mug model in the four Colours: coloured outside and rim, white inside. | Accurate |
 
