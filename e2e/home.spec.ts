@@ -62,10 +62,10 @@ test.describe('homepage', () => {
 
   test('inner pages keep the shared header and footer', async ({ page }) => {
     await page.goto('/about');
-    await expect(page.getByRole('complementary', { name: 'Delivery and payment' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Delivery and support' })).toBeVisible();
     await expect(page.getByRole('contentinfo').getByText('We review every design')).toBeVisible();
     await page.goto('/');
-    await expect(page.getByRole('complementary', { name: 'Delivery and payment' })).toHaveCount(0);
+    await expect(page.getByRole('complementary', { name: 'Delivery and support' })).toHaveCount(0);
     await expect(page.getByRole('contentinfo').getByText('We review every design')).toHaveCount(0);
   });
 

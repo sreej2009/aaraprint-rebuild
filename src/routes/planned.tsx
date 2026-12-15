@@ -19,7 +19,7 @@ interface PlannedPage {
 }
 
 const PAGES: Record<string, PlannedPage> = {
-  checkout: { title: 'Checkout', description: 'Contact, delivery address with PIN-code lookup, pay on delivery and review.', phase: 6 },
+  checkout: { title: 'Checkout', description: 'Contact, delivery address with PIN-code lookup, payment and review.', phase: 6 },
   'track-order': { title: 'Track your order', description: 'Order status timeline, courier and tracking details.', phase: 6 },
   account: { title: 'Your account', description: 'Orders, saved designs, addresses and settings in one place.', phase: 6 },
   'account-orders': { title: 'Orders', description: 'Order history with status, invoices, cancellation and reorder.', phase: 6 },

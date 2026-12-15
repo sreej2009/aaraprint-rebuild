@@ -9,9 +9,7 @@
  *   - static files (assets, api, brand, icons) at its root;
  *   - the pre-rendered pages at its root;
  *   - the SPA fallback as 404.html, which Pages serves for every other path (Studio, search…);
- *   - .nojekyll, so files starting with "_" are served;
- *   - home-media/, the homepage's own photos (scripts/pages/home-media), since the media library
- *     isn't published there (the build uses VITE_HOME_MEDIA=bundled to point at them).
+ *   - .nojekyll, so files starting with "_" are served.
  *
  * Usage: node scripts/pages/prepare-pages.mjs [--base aaraprint-rebuild]
  */
@@ -38,7 +36,6 @@ for (const entry of await fs.readdir(client)) {
 await fs.cp(prerendered, out, { recursive: true });
 await fs.copyFile(path.join(client, 'index.html'), path.join(out, '404.html'));
 await fs.writeFile(path.join(out, '.nojekyll'), '');
-await fs.cp(path.join(ROOT, 'scripts', 'pages', 'home-media'), path.join(out, 'home-media'), { recursive: true });
 
 const count = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((f) => f.endsWith('index.html')).length;
 console.log(`GitHub Pages site ready in build/pages: ${await count(out)} pages, SPA fallback as 404.html.`);

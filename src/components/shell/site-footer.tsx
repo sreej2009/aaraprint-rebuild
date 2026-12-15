@@ -1,4 +1,4 @@
-import { RefreshCcw, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { RefreshCcw, ShieldCheck, Truck } from 'lucide-react';
 import { Link } from 'react-router';
 import { BrandLogo } from '@/design-system';
 import { categories, categoryHref } from '@/lib/catalogue/navigation';
@@ -8,7 +8,6 @@ import { companyLinks, helpLinks, legalLinks, type SiteLink } from './links';
 const YEAR = new Date().getFullYear();
 
 const promises = [
-  { Icon: Wallet, title: 'Pay on delivery', text: 'No online payment needed' },
   { Icon: Truck, title: 'Free shipping over ₹1,999', text: 'Flat ₹99 below that' },
   { Icon: RefreshCcw, title: 'Free reprint if it’s wrong', text: 'Tell us within 7 days' },
   { Icon: ShieldCheck, title: 'Print-checked files', text: 'We review every design' },
@@ -37,7 +36,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border bg-surface-subtle">
       <div className="container-page">
-        <ul className="grid grid-cols-1 gap-4 border-b border-border py-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 border-b border-border py-8 md:grid-cols-3">
           {promises.map(({ Icon, title, text }) => (
             <li key={title} className="flex items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-accent-strong shadow-1">

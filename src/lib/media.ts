@@ -9,14 +9,31 @@
 const MEDIA_BASE = (import.meta.env.VITE_MEDIA_BASE_URL ?? '/media').replace(/\/+$/, '');
 
 /**
- * False when the site is published without the media library (`VITE_MEDIA_BASE_URL=none`, as on
- * the GitHub Pages preview, which can't host the recovered files): only external images (stock
- * photos) can be shown then, and everything else falls back to its placeholder.
+ * False when the site is published without the media library (`VITE_MEDIA_BASE_URL=none`): only
+ * external images (stock photos) can be shown then, and everything else falls back to its placeholder.
  */
 export const MEDIA_AVAILABLE = MEDIA_BASE !== 'none';
 
+/** Mockup folders the business owner confirmed full rights to (`ASSET_RIGHTS` in scripts/studio/studio-rules.mjs). */
+export const OWNER_CLEARED_FOLDERS = ['products/mugs-2d/', 'products/drinkware-2d/', 'products/umbrellas-rainwear-2d/', 'products/pens-2d/'] as const;
+
+/**
+ * Whether a photo may be published: the business's own product photos and the owner-cleared folders.
+ * Every other mockup's rights are unconfirmed.
+ */
+export function isPublicMedia(ref: string): boolean {
+  return ref.startsWith('product-media/') || OWNER_CLEARED_FOLDERS.some((folder) => ref.startsWith(folder));
+}
+
+/**
+ * Set where only publishable photos are hosted (the GitHub Pages preview, which loads them from the
+ * aaraprint-media repository): the others keep their placeholder.
+ */
+const PUBLIC_ONLY = import.meta.env.VITE_MEDIA_PUBLIC_ONLY === 'true';
+
 export function hasMedia(ref: string): boolean {
-  return MEDIA_AVAILABLE || /^https?:\/\//i.test(ref);
+  if (/^https?:\/\//i.test(ref)) return true;
+  return MEDIA_AVAILABLE && (!PUBLIC_ONLY || isPublicMedia(ref));
 }
 
 export function mediaUrl(ref: string): string {

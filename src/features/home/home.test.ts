@@ -7,7 +7,7 @@ import { categories } from '@/lib/catalogue/navigation';
 import type { ProductSummary } from '@/lib/catalogue/types';
 import { DISCOVERY, USE_CASES } from './content';
 import { FEATURED_SLUGS, isFeaturable, selectFeatured } from './featured';
-import { bundledHomeImageUrl, IMAGES, rightsOf } from './imagery';
+import { IMAGES, rightsOf } from './imagery';
 
 const summaries = JSON.parse(fs.readFileSync(path.resolve('public/api/v1/catalogue/products.json'), 'utf8')) as ProductSummary[];
 const MEDIA_ROOTS = ['../recovered-additional', '../recovered'];
@@ -33,13 +33,6 @@ describe('homepage imagery', () => {
 
   it.runIf(fs.existsSync(path.resolve('../recovered')))('finds every local photo in the media library', () => {
     for (const image of Object.values(IMAGES).filter((i) => i.rights !== 'stock')) expect(localFile(image.src), image.src).not.toBeNull();
-  });
-
-  it('publishes every homepage photo with the GitHub Pages preview (scripts/pages/home-media)', () => {
-    const featured = selectFeatured(summaries).map((product) => product.image!.src);
-    const local = [...Object.values(IMAGES).filter((i) => i.rights !== 'stock').map((i) => i.src), ...featured];
-    for (const ref of local) expect(fs.existsSync(path.resolve('scripts/pages/home-media', ref)), ref).toBe(true);
-    expect(bundledHomeImageUrl('product-media/a/1.jpg')).toBe(`${import.meta.env.BASE_URL}home-media/product-media/a/1.jpg`);
   });
 
   it('never shows the same picture twice', () => {

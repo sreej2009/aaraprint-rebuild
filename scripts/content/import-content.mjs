@@ -6,6 +6,8 @@
  * Reads (read-only): ../recovered/pages/<page>/index.html
  * Writes:            src/data/generated/content/<page>.json
  *
+ * Pay on delivery isn't offered, so the original's mentions of it are left out.
+ *
  * Email addresses are replaced with a `support-email` token: the original used a
  * placeholder address, so the real one comes from configuration (VITE_SUPPORT_EMAIL).
  */
@@ -56,13 +58,16 @@ function inlines(node) {
   return out.filter((r) => r.type || r.text);
 }
 
+/** The original pages describe pay on delivery, which Aaraprint doesn't offer: list items about it are dropped. */
+const aboutPayOnDelivery = (item) => Boolean(item[0]?.strong) && /^pay on delivery\b/i.test(item[0].text);
+
 const BLOCK_TAGS = new Set(['p', 'ul', 'ol', 'table', 'dl', 'h3']);
 
 function toBlock(el) {
   const tag = el.tagName.toLowerCase();
   if (tag === 'p') return { type: 'p', content: inlines(el) };
   if (tag === 'h3') return { type: 'h3', text: clean(el.textContent).trim() };
-  if (tag === 'ul' || tag === 'ol') return { type: tag, items: [...el.querySelectorAll(':scope > li')].map(inlines) };
+  if (tag === 'ul' || tag === 'ol') return { type: tag, items: [...el.querySelectorAll(':scope > li')].map(inlines).filter((item) => !aboutPayOnDelivery(item)) };
   if (tag === 'dl') {
     const items = [];
     for (const dt of el.querySelectorAll('dt')) items.push({ term: clean(dt.textContent).trim(), details: dt.nextElementSibling ? inlines(dt.nextElementSibling) : [] });
@@ -151,6 +156,9 @@ function proseFromDocument(document, page) {
   return { slug: page, eyebrow, title, updated, intro, summary, sections, toc: Boolean(article) };
 }
 
+/** The cancellation answer opens with how to cancel pay-on-delivery orders; only the rest applies. */
+const withoutPayOnDelivery = (answer) => answer.replace(/Pay-on-delivery orders [^;.]*; for orders paid online or placed as a guest, email us/, 'Email us');
+
 /** FAQ answers live in the page's React Server Component payload (accordions start closed). */
 function faqFromHtml(html) {
   let payload = '';
@@ -167,7 +175,7 @@ function faqFromHtml(html) {
     const at = payload.indexOf(`"children":"${question}"`);
     const after = payload.slice(at + question.length, at + question.length + 2000);
     const answer = /"children":"((?:[^"\\]|\\.){20,})"/.exec(after)?.[1] ?? '';
-    return { question, answer: JSON.parse(`"${answer}"`) };
+    return { question, answer: withoutPayOnDelivery(JSON.parse(`"${answer}"`)) };
   });
 }
 

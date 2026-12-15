@@ -1,4 +1,4 @@
-import { hasMedia, mediaUrl } from '@/lib/media';
+import { hasMedia, mediaUrl, OWNER_CLEARED_FOLDERS } from '@/lib/media';
 
 /**
  * Every picture the homepage shows, with where its rights come from. Only three kinds are used:
@@ -24,8 +24,6 @@ export interface HomeImage {
   /** A cut-out product photo on white (drawn onto a coloured tile) rather than a full-frame scene. */
   cutout?: boolean;
 }
-
-export const OWNER_CLEARED_FOLDERS = ['products/mugs-2d/', 'products/drinkware-2d/', 'products/umbrellas-rainwear-2d/', 'products/pens-2d/'] as const;
 
 /** The rights a media ref or URL carries on the homepage, or null when it may not be used. */
 export function rightsOf(src: string): ImageRights | null {
@@ -66,19 +64,7 @@ export const IMAGES = {
   stickers: stock('https://images.unsplash.com/photo-1764764138654-9f29a11eed95?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'A red seal sticker on kraft paper tied with twine'),
 } as const satisfies Record<string, HomeImage>;
 
-/**
- * Set on the GitHub Pages preview, which can't publish the media library: the homepage's own photos
- * are copied there instead, from scripts/pages/home-media/<ref> (see scripts/pages/prepare-pages.mjs).
- */
-const HOME_MEDIA_BUNDLED = import.meta.env.VITE_HOME_MEDIA === 'bundled';
-
-/** Where a homepage photo is served when it comes with the Pages build rather than the media library. */
-export function bundledHomeImageUrl(ref: string): string {
-  return `${import.meta.env.BASE_URL}home-media/${ref.replace(/^\/+/, '')}`;
-}
-
-/** The URL to load, or null when no picture is published (the placeholder is shown). */
+/** The URL to load, or null when the photo isn't published with this build. */
 export function homeImageUrl(image: Pick<HomeImage, 'src'>): string | null {
-  if (hasMedia(image.src)) return mediaUrl(image.src);
-  return HOME_MEDIA_BUNDLED ? bundledHomeImageUrl(image.src) : null;
+  return hasMedia(image.src) ? mediaUrl(image.src) : null;
 }
