@@ -106,17 +106,17 @@ describe('Studio profiles', () => {
     expect(canUseAsset('unconfirmed')).toBe(false);
   });
 
-  it('report the 8 named-size mismatches without changing them (decision D2)', () => {
+  it('report the 4 named-size mismatches still open without changing them (decision D2)', () => {
     expect(meta.sizeAudit.mismatches.map((m) => m.slug)).toEqual([
-      'flyer-a5-heavyweight',
-      'flyer-a5-matte',
-      'flyer-a5-recycled',
-      'flyer-a5-standard',
       'flyer-a6-mini',
       'stationery-diary-a5-personalised',
       'stationery-notebook-a4',
       'stationery-notepad-a5',
     ]);
+    // Corrected to A5 by the owner (scripts/catalogue/print-sizes.json).
+    for (const slug of ['flyer-a5-heavyweight', 'flyer-a5-matte', 'flyer-a5-recycled', 'flyer-a5-standard']) {
+      expect(profile(slug).sizeCheck, slug).toEqual({ namedSize: 'A5', actualMm: [148, 210], expectedMm: [[148, 210]], matches: true });
+    }
     expect(profile('flyer-a4-standard').sizeCheck?.matches).toBe(true);
     expect(profile('stationery-envelope-dl').sizeCheck?.matches).toBe(true);
   });

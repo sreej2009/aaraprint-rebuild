@@ -192,3 +192,70 @@ for (const size of [
     expect(errors, 'console errors').toEqual([]);
   });
 }
+
+/**
+ * The A5 flyers' size was corrected from 105 × 148 mm to 148 × 210 mm (decision D2). These records
+ * were saved and approved by the build before the correction and are stored here unedited.
+ */
+const SAVED_FLYERS = JSON.parse(readFileSync('src/features/product-geometry/fixtures/saved-a5-flyer-designs-v5.json', 'utf8')) as (Stored & { productSlug: string })[];
+
+for (const record of SAVED_FLYERS) {
+  test(`${record.productSlug} saved at 105 × 148 mm: opens as saved and approved; Keep, Apply and Undo`, async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const studio = `/products/${record.productSlug}/design`;
+    // A new design is A5; opening one also creates the Studio's storage.
+    await page.goto(studio);
+    await studioReady(page);
+    expect(await canvasLabel(page)).toBe('Design canvas: Front, 14.8 × 21 cm');
+    await expect(notice(page)).toHaveCount(0);
+    await openTool(page, 'Background');
+    await page.getByRole('complementary', { name: 'Background' }).getByRole('button', { name: 'Deep indigo' }).click();
+    await expect(page.getByTestId('save-status')).toHaveAttribute('data-status', 'saved', { timeout: 10_000 });
+    await page.evaluate(
+      (saved) =>
+        new Promise<void>((resolve, reject) => {
+          const req = indexedDB.open('aaraprint-studio');
+          req.onsuccess = () => {
+            const tx = req.result.transaction('designs', 'readwrite');
+            tx.objectStore('designs').put(saved);
+            tx.oncomplete = () => {
+              req.result.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+      record,
+    );
+    const stored = async () => (await storedDesigns(page)).find((r) => r.designId === record.designId)!;
+
+    await page.goto(`${studio}?design=${record.designId}`);
+    await studioReady(page);
+    await expect.poll(() => canvasLabel(page)).toContain('10.5 × 14.8 cm');
+    await expect(notice(page).getByRole('heading', { name: 'This product now has a different size' })).toBeVisible();
+    await expect(notice(page).getByTestId('geometry-notice-text')).toHaveText('Each side of this saved design is 10.5 × 14.8 cm, rectangle. The product is now 14.8 × 21 cm, rectangle. Apply fits your artwork to the new size; you can undo it.');
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    expect(await approvalInReview(page)).toBe('approved');
+    await notice(page).getByRole('button', { name: 'Keep current size' }).click();
+    await expect(notice(page)).toHaveCount(0);
+    expect(await canvasLabel(page)).toContain('10.5 × 14.8 cm');
+
+    // The product page still shows it approved, and nothing was rewritten.
+    await page.goto(`/products/${record.productSlug}?designId=${record.designId}`);
+    await expect(page.getByTestId('attached-design')).toHaveAttribute('data-status', 'approved', { timeout: 10_000 });
+    expect((await stored()).document).toEqual(record.document);
+    expect((await stored()).approval).toEqual(record.approval);
+
+    await page.goto(`${studio}?design=${record.designId}`);
+    await studioReady(page);
+    await notice(page).getByRole('button', { name: 'Apply new size' }).click();
+    await expect.poll(() => canvasLabel(page)).toContain('14.8 × 21 cm');
+    expect(await approvalInReview(page)).toBe('changed');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => canvasLabel(page)).toContain('10.5 × 14.8 cm');
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    expect(await approvalInReview(page)).toBe('approved');
+    expect(errors, 'console errors').toEqual([]);
+  });
+}

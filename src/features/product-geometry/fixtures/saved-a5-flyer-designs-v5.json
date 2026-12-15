@@ -1,0 +1,558 @@
+[
+  {
+    "designId": "design_16614d1f-5e3d-4516-83cb-545f49f93790",
+    "productSlug": "flyer-a5-recycled",
+    "productId": "eecc1b46-6648-4348-aff3-5138bb60d2db",
+    "variantId": "2d0b5186-1feb-478d-9b0d-d1bfd58ac390",
+    "name": "Recycled Paper Flyers design",
+    "schemaVersion": 5,
+    "createdAt": 1797327228058,
+    "updatedAt": 1797327233320,
+    "revision": 5,
+    "fingerprint": "037200fdfca35a7c-1741",
+    "currentVersionId": "version_77532ec3-29ef-40ee-9a2c-92a39f677e4c",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 5,
+      "id": "design_16614d1f-5e3d-4516-83cb-545f49f93790",
+      "name": "Recycled Paper Flyers design",
+      "product": {
+        "slug": "flyer-a5-recycled",
+        "productId": "eecc1b46-6648-4348-aff3-5138bb60d2db",
+        "familyId": "marketing-print",
+        "variantId": "2d0b5186-1feb-478d-9b0d-d1bfd58ac390",
+        "sku": "FLYER-A5-RECYCLED-QTY-100",
+        "configuration": {
+          "options": {
+            "349c1de4-95a4-44fc-aef3-c43016304ef1": "72049ef2-d31c-47fa-a875-54f6838688a8"
+          },
+          "quantity": 1,
+          "orientation": "vertical",
+          "studio": {},
+          "sameDesignBothSides": true
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved before the A5 fix",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 268.34,
+              "id": "el_fc247bc6-cb6d-469f-b8f4-228e3602319a",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the flyer",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 134.17,
+              "id": "el_6900aac1-d1da-44dd-9872-67a8fc1d6a69",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T09:33:48.058Z",
+        "updatedAt": "2026-12-15T09:33:53.320Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_77532ec3-29ef-40ee-9a2c-92a39f677e4c",
+      "fingerprint": "037200fdfca35a7c-1741",
+      "approvedAt": 1797327233320,
+      "variantId": "2d0b5186-1feb-478d-9b0d-d1bfd58ac390",
+      "sku": "FLYER-A5-RECYCLED-QTY-100",
+      "quantity": 1
+    }
+  },
+  {
+    "designId": "design_1ace4fdc-98d3-462b-ad06-ced7bcb9cfbf",
+    "productSlug": "flyer-a5-standard",
+    "productId": "8a2cb711-1da8-49c7-9e55-ded7644bb906",
+    "variantId": "70fd2066-a65d-4e81-a2d7-ee7a06aec740",
+    "name": "A5 Flyers design",
+    "schemaVersion": 5,
+    "createdAt": 1797327207496,
+    "updatedAt": 1797327215149,
+    "revision": 5,
+    "fingerprint": "798f9f226b640333-1817",
+    "currentVersionId": "version_3e2f279a-8cc4-41c1-a1cd-f9acc7123101",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 5,
+      "id": "design_1ace4fdc-98d3-462b-ad06-ced7bcb9cfbf",
+      "name": "A5 Flyers design",
+      "product": {
+        "slug": "flyer-a5-standard",
+        "productId": "8a2cb711-1da8-49c7-9e55-ded7644bb906",
+        "familyId": "marketing-print",
+        "variantId": "70fd2066-a65d-4e81-a2d7-ee7a06aec740",
+        "sku": "FLYER-A5-STANDARD-QTY-100-SIDES-1",
+        "configuration": {
+          "options": {
+            "56a52bb1-414b-4423-8c6b-ad10450ba0b2": "5acc9f8a-e5eb-4301-90f1-e036808f3700",
+            "88b383e7-89db-4ce0-b0a4-ad7982219dee": "2508b082-a4c7-4fcb-91df-0ae15a4e2c2f"
+          },
+          "quantity": 1,
+          "orientation": "vertical",
+          "studio": {},
+          "sameDesignBothSides": null
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved before the A5 fix",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 268.34,
+              "id": "el_273752f2-901f-421f-a10c-079319e0959e",
+              "type": "text"
+            },
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the flyer",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 188.23,
+              "y": 842.35,
+              "width": 934.4,
+              "height": 134.17,
+              "id": "el_2ca44746-d660-4944-9c98-19afec9c1d50",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": []
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T09:33:27.496Z",
+        "updatedAt": "2026-12-15T09:33:35.149Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_3e2f279a-8cc4-41c1-a1cd-f9acc7123101",
+      "fingerprint": "798f9f226b640333-1817",
+      "approvedAt": 1797327215149,
+      "variantId": "70fd2066-a65d-4e81-a2d7-ee7a06aec740",
+      "sku": "FLYER-A5-STANDARD-QTY-100-SIDES-1",
+      "quantity": 1
+    }
+  },
+  {
+    "designId": "design_210aad01-90d9-4b8c-82f9-4bdc92a30bdb",
+    "productSlug": "flyer-a5-heavyweight",
+    "productId": "4ec07e90-11a1-411b-b973-66c2ff038df2",
+    "variantId": "d8114dc6-de79-410d-86cb-669d87fbb01b",
+    "name": "Heavyweight Flyers design",
+    "schemaVersion": 5,
+    "createdAt": 1797327215978,
+    "updatedAt": 1797327221321,
+    "revision": 5,
+    "fingerprint": "42df6320f76131d4-1744",
+    "currentVersionId": "version_5023a1b4-b281-4bb8-9d0a-ac41f50d18c2",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 5,
+      "id": "design_210aad01-90d9-4b8c-82f9-4bdc92a30bdb",
+      "name": "Heavyweight Flyers design",
+      "product": {
+        "slug": "flyer-a5-heavyweight",
+        "productId": "4ec07e90-11a1-411b-b973-66c2ff038df2",
+        "familyId": "marketing-print",
+        "variantId": "d8114dc6-de79-410d-86cb-669d87fbb01b",
+        "sku": "FLYER-A5-HEAVYWEIGHT-QTY-100",
+        "configuration": {
+          "options": {
+            "2f1761e7-5bd1-4069-8339-527ef60f2d33": "34f13ff9-e247-4e4c-ba61-875360ee0095"
+          },
+          "quantity": 1,
+          "orientation": "vertical",
+          "studio": {},
+          "sameDesignBothSides": true
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved before the A5 fix",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 268.34,
+              "id": "el_4bb71e13-4c39-4a9d-a28e-1b02cc05ced5",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the flyer",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 134.17,
+              "id": "el_d6ac01fa-7b5b-42fb-a2f9-fc219367f205",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T09:33:35.978Z",
+        "updatedAt": "2026-12-15T09:33:41.321Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_5023a1b4-b281-4bb8-9d0a-ac41f50d18c2",
+      "fingerprint": "42df6320f76131d4-1744",
+      "approvedAt": 1797327221321,
+      "variantId": "d8114dc6-de79-410d-86cb-669d87fbb01b",
+      "sku": "FLYER-A5-HEAVYWEIGHT-QTY-100",
+      "quantity": 1
+    }
+  },
+  {
+    "designId": "design_d1b66406-df91-4f3e-bcc8-3574b28358e6",
+    "productSlug": "flyer-a5-matte",
+    "productId": "582e1fff-ad30-49b7-b904-cff921e7c02c",
+    "variantId": "96601ce7-57fc-4eaf-ae0d-f1a674d5bb8b",
+    "name": "Matte Finish Flyers design",
+    "schemaVersion": 5,
+    "createdAt": 1797327222090,
+    "updatedAt": 1797327227188,
+    "revision": 5,
+    "fingerprint": "9a61366c5faba5ef-1821",
+    "currentVersionId": "version_276c74e0-6bb7-4f99-81d0-e6c7bed49ae2",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 5,
+      "id": "design_d1b66406-df91-4f3e-bcc8-3574b28358e6",
+      "name": "Matte Finish Flyers design",
+      "product": {
+        "slug": "flyer-a5-matte",
+        "productId": "582e1fff-ad30-49b7-b904-cff921e7c02c",
+        "familyId": "marketing-print",
+        "variantId": "96601ce7-57fc-4eaf-ae0d-f1a674d5bb8b",
+        "sku": "FLYER-A5-MATTE-QTY-100-SIDES-1",
+        "configuration": {
+          "options": {
+            "e89f4454-e9cc-4019-89e4-cbea9925cbfd": "944a168d-1a64-417c-8f66-be1fb47eac80",
+            "8952b26d-17eb-4979-81ac-8bda333084ca": "ce36ba5f-2705-4442-8600-470b66f825c8"
+          },
+          "quantity": 1,
+          "orientation": "vertical",
+          "studio": {},
+          "sameDesignBothSides": null
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved before the A5 fix",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 152.8,
+              "y": 806.92,
+              "width": 934.4,
+              "height": 268.34,
+              "id": "el_7bc0f0e5-068c-4c62-b9a8-742d8e9d1135",
+              "type": "text"
+            },
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the flyer",
+              "fontFamily": "Fraunces",
+              "fontSize": 116.67,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 188.23,
+              "y": 842.35,
+              "width": 934.4,
+              "height": 134.17,
+              "id": "el_9b1920ec-7f71-4381-90f1-06f81962afca",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 1240,
+            "heightPx": 1748,
+            "dpi": 300,
+            "bleedPx": 36,
+            "safeZonePx": 36,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": []
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T09:33:42.090Z",
+        "updatedAt": "2026-12-15T09:33:47.188Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_276c74e0-6bb7-4f99-81d0-e6c7bed49ae2",
+      "fingerprint": "9a61366c5faba5ef-1821",
+      "approvedAt": 1797327227188,
+      "variantId": "96601ce7-57fc-4eaf-ae0d-f1a674d5bb8b",
+      "sku": "FLYER-A5-MATTE-QTY-100-SIDES-1",
+      "quantity": 1
+    }
+  }
+]

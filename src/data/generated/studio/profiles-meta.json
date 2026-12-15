@@ -75,62 +75,6 @@
     "checked": 14,
     "mismatches": [
       {
-        "slug": "flyer-a5-heavyweight",
-        "namedSize": "A5",
-        "actualMm": [
-          105,
-          148
-        ],
-        "expectedMm": [
-          [
-            148,
-            210
-          ]
-        ]
-      },
-      {
-        "slug": "flyer-a5-matte",
-        "namedSize": "A5",
-        "actualMm": [
-          105,
-          148
-        ],
-        "expectedMm": [
-          [
-            148,
-            210
-          ]
-        ]
-      },
-      {
-        "slug": "flyer-a5-recycled",
-        "namedSize": "A5",
-        "actualMm": [
-          105,
-          148
-        ],
-        "expectedMm": [
-          [
-            148,
-            210
-          ]
-        ]
-      },
-      {
-        "slug": "flyer-a5-standard",
-        "namedSize": "A5",
-        "actualMm": [
-          105,
-          148
-        ],
-        "expectedMm": [
-          [
-            148,
-            210
-          ]
-        ]
-      },
-      {
         "slug": "flyer-a6-mini",
         "namedSize": "A6",
         "actualMm": [

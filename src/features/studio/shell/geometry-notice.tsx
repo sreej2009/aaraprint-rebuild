@@ -1,6 +1,7 @@
 import { Ruler } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { Button } from '@/design-system';
+import { geometryRuleFor } from '@/features/product-geometry/rules';
 import { productGeometry } from '@/features/product-geometry/session';
 import { finishedSizeMm } from '../geometry/boxes';
 import { printShapeLabel } from '../preflight/print-status';
@@ -12,7 +13,7 @@ import { StudioSessionContext } from './session-context';
 /**
  * A saved design whose size or cut shape differs from what its options now resolve to (Phase 1's
  * sizing rules: a circle card saved at the old 59.3 mm canvas, a vertical card saved unrotated, a
- * 6 mm corner saved at 3 mm…). The design is never changed on its own: this says what differs and
+ * 6 mm corner saved at 3 mm…), or whose product's own size was corrected (A5 flyers). The design is never changed on its own: this says what differs and
  * offers Apply (one undo step, artwork fitted) or Keep current size (nothing changes; the design
  * and its approval stay exactly as saved). Kept for this Studio session once dismissed; it shows
  * again if the difference itself changes (an undone Apply, another option).
@@ -47,6 +48,8 @@ export function GeometryNotice() {
   if (!signature || hidden === signature) return null;
   const first = mismatch[0]!;
   const sides = mismatch.length > 1 ? 'Each side of this saved design' : mismatch.length === 1 && surfaces.length > 1 ? `The ${first.label.toLowerCase()} of this saved design` : 'This saved design';
+  // Without a sizing rule no option sets the size: the product's own size changed.
+  const byOptions = !session || geometryRuleFor(session.profile.slug) !== null;
   const keep = () => {
     dismissed.set(store, signature);
     setHidden(signature);
@@ -62,10 +65,10 @@ export function GeometryNotice() {
         <Ruler aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
         <div className="min-w-0">
           <h2 id="studio-geometry-notice-title" className="text-body-sm font-semibold text-fg">
-            Your options now use a different size
+            {byOptions ? 'Your options now use a different size' : 'This product now has a different size'}
           </h2>
           <p className="text-caption text-fg-muted" data-testid="geometry-notice-text">
-            {sides} is {describeGeometry(first.current)}. Your options make it {describeGeometry(first.target)}. Apply fits your artwork to the new size; you can undo it.
+            {sides} is {describeGeometry(first.current)}. {byOptions ? 'Your options make it' : 'The product is now'} {describeGeometry(first.target)}. Apply fits your artwork to the new size; you can undo it.
           </p>
         </div>
       </div>

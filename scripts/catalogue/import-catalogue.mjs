@@ -8,6 +8,7 @@
  *   ../recovered/pages/categories/<slug>/index.html category descriptions
  *   ../recovered-additional/data/print-configs.json per-product print configuration
  *   scripts/catalogue/product-images.json          pictures chosen for Available products (image audit)
+ *   scripts/catalogue/print-sizes.json             print sizes the owner corrected (decision D2)
  *
  * Writes:
  *   public/api/v1/catalogue/categories.json        category list (+ nav groups, sub-types)
@@ -20,6 +21,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { applyPrintSizes, readPrintSizes } from './print-sizes.mjs';
 import { applyProductImages, readProductImages } from './product-images.mjs';
 import { PRODUCT_TYPES, productTypeFor } from './product-types.mjs';
 
@@ -124,6 +126,7 @@ async function main() {
   }
 
   applyProductImages(products, await readProductImages());
+  applyPrintSizes(products, await readPrintSizes());
 
   const productsByCategory = groupBy(products, (p) => p.categorySlug);
 

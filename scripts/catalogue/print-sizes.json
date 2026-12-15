@@ -1,0 +1,9 @@
+{
+  "about": "Print sizes the owner corrected (decision D2): the recovered site gave these products a canvas one ISO size too small. Each record names the canvas it replaces, so a changed source is noticed instead of overwritten. Applied by the importer and by scripts/catalogue/apply-print-sizes.mjs; run studio:profiles afterwards. A design already saved keeps its own size: the Studio offers the new one (src/features/product-geometry).",
+  "products": [
+    { "slug": "flyer-a5-heavyweight", "size": "A5", "widthMm": 148, "heightMm": 210, "replacesPx": [1240, 1748], "confirmed": "Owner, 15 Dec 2026" },
+    { "slug": "flyer-a5-matte", "size": "A5", "widthMm": 148, "heightMm": 210, "replacesPx": [1240, 1748], "confirmed": "Owner, 15 Dec 2026" },
+    { "slug": "flyer-a5-recycled", "size": "A5", "widthMm": 148, "heightMm": 210, "replacesPx": [1240, 1748], "confirmed": "Owner, 15 Dec 2026" },
+    { "slug": "flyer-a5-standard", "size": "A5", "widthMm": 148, "heightMm": 210, "replacesPx": [1240, 1748], "confirmed": "Owner, 15 Dec 2026" }
+  ]
+}

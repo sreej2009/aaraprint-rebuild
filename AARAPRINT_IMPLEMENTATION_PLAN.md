@@ -1156,7 +1156,7 @@ Total ≈ 25 working days (≈ 5 weeks). The original estimate was 3 weeks; the 
 | # | Decision |
 |---|----------|
 | D1 | **Approved:** the canvas is the finished trim size; bleed is added outside. |
-| D2 | **On hold:** the 8 product sizes stay unchanged until the business confirms. The discrepancies are documented in §18.19. |
+| D2 | **A5 flyers corrected; the other 4 on hold.** On 15 Dec 2026 the owner confirmed 148 × 210 mm for the 4 `flyer-a5-*` products (`scripts/catalogue/print-sizes.json`). The other 4 sizes stay unchanged until the business confirms. §18.19 lists them. |
 | D3 | **Approved:** Fraunces and Plus Jakarta Sans, in the Studio only; licences to be verified and kept (M8). |
 | D4 | **Approved:** all 178 apparel and wrap products open on their flat print area in Phase 3. |
 | D5 | **Conditionally approved:** reuse the 33 graphics only after checking their licences and usage rights (M9). Assets with uncertain rights are documented and not used. |
@@ -1201,11 +1201,11 @@ I'll report after steps 2, 4 and 5 (or after each milestone, if you prefer). Eac
 - Every referenced mockup, mask and model was found: 320 products have front/back mockups (including the shared polo mockup the original used), 35 have fabric masks, and 44 have a 3D model.
 - Print sizes are copied unchanged from the catalogue.
 
-**Named-size discrepancies (D2, on hold — not changed).**
+**Named-size discrepancies (D2).** The A5 flyers were corrected on 15 Dec 2026: the importer and `npm run data:sizes` apply `scripts/catalogue/print-sizes.json`. A design saved at 105 × 148 mm opens unchanged, keeps its approval, and the Studio offers the new size. The other 4 are on hold and not changed.
 
 | Product | Named size | Canvas (finished size) | Named size should be |
 |---------|-----------|------------------------|----------------------|
-| flyer-a5-heavyweight, flyer-a5-matte, flyer-a5-recycled, flyer-a5-standard | A5 | 105 × 148 mm (= A6) | 148 × 210 mm |
+| flyer-a5-heavyweight, flyer-a5-matte, flyer-a5-recycled, flyer-a5-standard | A5 | Was 105 × 148 mm (= A6); now 148 × 210 mm | 148 × 210 mm (done) |
 | flyer-a6-mini | A6 | 74 × 105 mm (= A7) | 105 × 148 mm |
 | stationery-notepad-a5 | A5 | 148 × 105 mm (= A6 landscape) | 148 × 210 mm |
 | stationery-notebook-a4 | A4 | 76.2 × 101.6 mm | 210 × 297 mm — may be a cover print area, not the page |

@@ -1,13 +1,13 @@
 import { print, rule, shape, text } from './build';
 
 /**
- * Flyers, invitations, a letterhead and an envelope, each laid out on a real product size: A5
+ * Flyers, invitations, a letterhead and an envelope, each laid out on a real product size: A6
  * flyer (105 × 148 mm), 5 × 7 in invitation, 5 in square invitation, A4 letterhead and DL
  * envelope. Similar sizes get a fitted copy (templates/compat.ts). Re-authored for the new
  * Studio; copy, colours and type are new.
  */
 
-const A5 = print(1240, 1748, 36, 36);
+const A6 = print(1240, 1748, 36, 36);
 const INVITE = print(1500, 2100, 36, 36);
 const SQUARE = print(1500, 1500, 36, 36);
 const A4 = print(2480, 3508, 24, 48);
@@ -34,7 +34,7 @@ export const PRINT_TEMPLATES = [
     basedOn: null,
     surfaces: {
       front: {
-        print: A5,
+        print: A6,
         background: { color: INK },
         elements: [
           shape('f-block', 'rect', [-3.05, -3.05, 111.1, 65], { name: 'Colour block', fill: INDIGO }),
@@ -59,7 +59,7 @@ export const PRINT_TEMPLATES = [
     basedOn: null,
     surfaces: {
       front: {
-        print: A5,
+        print: A6,
         background: { color: MARIGOLD },
         elements: [
           text('f-kicker', [8, 13, 89], 'BIG SALE', { size: 18, weight: 800, color: INK, align: 'center', letterSpacing: 0.12 }),
@@ -84,7 +84,7 @@ export const PRINT_TEMPLATES = [
     basedOn: null,
     surfaces: {
       front: {
-        print: A5,
+        print: A6,
         background: { color: IVORY },
         elements: [
           shape('f-bar', 'rect', [-3.05, -3.05, 9.05, 154.1], { name: 'Side bar', fill: INDIGO }),

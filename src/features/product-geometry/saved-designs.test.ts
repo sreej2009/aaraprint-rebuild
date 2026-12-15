@@ -15,6 +15,7 @@ import { createStudioStore } from '@/features/studio/store';
 import { readProduct, readProfile } from '@/features/studio/testing/catalogue-fixtures';
 import { printFromProfile } from './resolve';
 import { productGeometry } from './session';
+import savedFlyers from './fixtures/saved-a5-flyer-designs-v5.json';
 import savedMugs from './fixtures/saved-mug-designs-v4.json';
 
 /**
@@ -222,5 +223,58 @@ describe('the Studio store never changes a saved design on its own', () => {
     store.getState().actions.syncProductVariant(variantWith(product, 'diameter-65mm').id, { geometry: true });
     expect(store.getState().document.surfaces[0]!.print.widthPx).toBe(768);
     expect(store.getState().history.past).toHaveLength(0);
+  });
+});
+
+describe('A5 flyers saved before their size was corrected (decision D2: 105 × 148 mm → 148 × 210 mm)', () => {
+  // Saved and approved in the browser by the build before the correction, copied from its storage unedited.
+  const records = savedFlyers as unknown as DesignRecord[];
+  const prints = (doc: DesignDocument) => doc.surfaces.map((s) => [s.print.widthPx, s.print.heightPx]);
+  const OLD = [1240, 1748];
+  const A5 = [1748, 2480];
+
+  it('covers all four products', () => {
+    expect(records.map((r) => r.productSlug).sort()).toEqual(['flyer-a5-heavyweight', 'flyer-a5-matte', 'flyer-a5-recycled', 'flyer-a5-standard']);
+  });
+
+  it.each(records)('$productSlug opens as saved and stays approved; Apply is one undo step; Undo brings both back', (record) => {
+    const approval = record.approval as DesignApproval;
+    const restored = restore(record.document as DesignDocument);
+    expect(restored).toEqual(record.document);
+    expect(prints(restored)).toEqual([OLD, OLD]);
+    expect(designFingerprint(restored)).toBe(record.fingerprint);
+    expect(approvalStatus(approval, restored)).toBe('approved');
+
+    const geometry = productGeometry(readProduct(record.productSlug), readProfile(record.productSlug));
+    expect(geometry.mismatch(restored).map((m) => [m.target.widthPx, m.target.heightPx])).toEqual([A5, A5]);
+
+    // Opening it, and the variant sync, change nothing.
+    const store = storeFor(restored);
+    store.getState().actions.syncProductVariant(restored.product.variantId);
+    expect(store.getState().document).toEqual(restored);
+    expect(store.getState().history.past).toHaveLength(0);
+
+    expect(store.getState().actions.applyGeometry()).toBe(true);
+    const applied = store.getState().document;
+    expect(prints(applied)).toEqual([A5, A5]);
+    expect(geometry.mismatch(applied)).toEqual([]);
+    // The artwork is fitted, not lost: same elements, scaled with the sheet.
+    expect(applied.surfaces.map((s) => s.elements.map((e) => e.id))).toEqual(restored.surfaces.map((s) => s.elements.map((e) => e.id)));
+    const scale = applied.surfaces[0]!.elements[0]!.width / restored.surfaces[0]!.elements[0]!.width;
+    expect(scale).toBeGreaterThan(1.4);
+    expect(scale).toBeLessThan(1.42);
+    expect(store.getState().history.past).toHaveLength(1);
+    expect(approvalStatus(approval, applied)).toBe('changed');
+
+    store.getState().actions.undo();
+    expect(store.getState().document).toEqual(restored);
+    expect(approvalStatus(approval, store.getState().document)).toBe('approved');
+  });
+
+  it.each(records.map((r) => r.productSlug))('a new %s design is A5 and never differs', (slug) => {
+    const product = readProduct(slug);
+    const blank = createBlankDesign(readProfile(slug), { catalogue: product, variantId: defaultVariant(product).id });
+    expect(prints(blank)).toEqual([A5, A5]);
+    expect(productGeometry(product, readProfile(slug)).mismatch(blank)).toEqual([]);
   });
 });

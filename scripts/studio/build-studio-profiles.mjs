@@ -17,7 +17,7 @@
  *                                                  rights summary and missing files
  *
  * Print sizes are copied unchanged from the catalogue (decision D2): mismatches are reported,
- * never corrected here.
+ * never corrected here. A size the owner corrects goes in scripts/catalogue/print-sizes.json.
  *
  * Usage: node scripts/studio/build-studio-profiles.mjs [--roots ../recovered-additional;../recovered]
  */
