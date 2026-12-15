@@ -1,20 +1,21 @@
-import { hasMedia, mediaUrl } from '@/lib/media';
+import { BUNDLED_IMAGES, hasMedia, mediaUrl } from '@/lib/media';
 
 /**
- * Every picture the homepage shows, with where its rights come from. Only three kinds are used:
+ * Every picture the homepage shows, with where its rights come from. Only four kinds are used:
  *
  * - `owner-cleared`: the photo-frame product photos the business owner confirmed full rights to
  *   (13 Nov 2026: `products/mugs-2d/`, `drinkware-2d/`, `umbrellas-rainwear-2d/`, `pens-2d/`;
  *   `ASSET_RIGHTS` in scripts/studio/studio-rules.mjs).
  * - `own-photo`: the business's own product gallery (`product-media/`), recovered from its site and
  *   already shown on the product pages.
+ * - `own-render`: an image made for one of our own products (`public/product-images/`).
  * - `stock`: Unsplash photos the catalogue already uses, credited on /credits. Only where neither
- *   of the above has the subject (apparel, packaging, stickers), and none showing a third-party brand.
+ *   of the above has the subject (apparel), and none showing a third-party brand.
  *
  * Mockups whose rights are still unconfirmed (clothing, caps, bags, labels, packaging, signs,
  * gifts, polo) are never used here.
  */
-export type ImageRights = 'owner-cleared' | 'own-photo' | 'stock';
+export type ImageRights = 'owner-cleared' | 'own-photo' | 'own-render' | 'stock';
 
 export interface HomeImage {
   /** Media ref (see lib/media.ts) or an absolute stock URL. */
@@ -32,11 +33,13 @@ export function rightsOf(src: string): ImageRights | null {
   if (/^https:\/\/images\.unsplash\.com\//.test(src)) return 'stock';
   if (OWNER_CLEARED_FOLDERS.some((folder) => src.startsWith(folder))) return 'owner-cleared';
   if (src.startsWith('product-media/')) return 'own-photo';
+  if (src.startsWith(BUNDLED_IMAGES)) return 'own-render';
   return null;
 }
 
 const cleared = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'owner-cleared', cutout: true });
 const own = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'own-photo' });
+const made = (slug: string, alt: string): HomeImage => ({ src: `${BUNDLED_IMAGES}${slug}.webp`, alt, rights: 'own-render', cutout: true });
 const stock = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'stock' });
 
 export const IMAGES = {
@@ -44,7 +47,6 @@ export const IMAGES = {
   mugPersonalised: cleared('products/mugs-2d/personalised.png', 'Two white ceramic mugs, the right one printed with a custom design'),
   bottleSage: cleared('products/drinkware-2d/bottle-vacuum-insulated-front.png', 'A sage green insulated steel bottle'),
   tumbler: cleared('products/drinkware-2d/tumbler-insulated-coffee-front.png', 'A black insulated coffee tumbler'),
-  penMetal: cleared('products/pens-2d/metal-front.png', 'A white metal ballpoint pen'),
   umbrellaGolf: cleared('products/umbrellas-rainwear-2d/umbrella-golf-front.webp', 'An open black golf umbrella'),
 
   // The business's own product photography.
@@ -60,10 +62,13 @@ export const IMAGES = {
   coaster: own('product-media/mugs-albums-gifts/gift-coaster-customized/1.webp', 'A round wooden coaster engraved with a family name'),
   stampPackaging: own('product-media/stamps-and-ink/stamp-packaging/1.png', 'Kraft boxes and a tote stamped with a round brand logo'),
 
+  // Made for our own products (public/product-images).
+  pens: made('pen-ballpoint-classic', 'Four ballpoint pens in blue, black, white and red, printed with a logo'),
+  packaging: made('pkg-box-tuck-top', 'Two printed tuck-top boxes, one with the lid open'),
+  labels: made('label-roll-product', 'Two rolls of printed labels, one square and one round'),
+
   // Credited stock (no business photo of these subjects; no third-party brands shown).
   apparel: stock('https://images.unsplash.com/photo-1632194978058-4f2f48bc68c2?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'Colourful t-shirts on a clothes rail'),
-  packaging: stock('https://images.unsplash.com/photo-1577705998148-6da4f3963bc8?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'A plain kraft mailer box'),
-  stickers: stock('https://images.unsplash.com/photo-1764764138654-9f29a11eed95?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'A red seal sticker on kraft paper tied with twine'),
 } as const satisfies Record<string, HomeImage>;
 
 /** The URL to load, or null when the media library isn't published (the GitHub Pages preview). */

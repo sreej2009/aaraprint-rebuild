@@ -20,7 +20,7 @@ function localFile(ref: string): string | null {
 }
 
 describe('homepage imagery', () => {
-  it('uses only owner-cleared photos, the business’s own photos and credited stock', () => {
+  it('uses only owner-cleared photos, the business’s own photos, pictures made for its products and credited stock', () => {
     for (const image of Object.values(IMAGES)) expect(rightsOf(image.src), image.src).toBe(image.rights);
     expect(rightsOf('products/clothing-caps-bags-2d/apparel-cap-chef-front.png')).toBeNull();
     expect(rightsOf('products/labels-packaging-2d/pkg-box-soap-front.png')).toBeNull();
@@ -32,7 +32,11 @@ describe('homepage imagery', () => {
   });
 
   it.runIf(fs.existsSync(path.resolve('../recovered')))('finds every local photo in the media library', () => {
-    for (const image of Object.values(IMAGES).filter((i) => i.rights !== 'stock')) expect(localFile(image.src), image.src).not.toBeNull();
+    for (const image of Object.values(IMAGES).filter((i) => i.rights !== 'stock' && i.rights !== 'own-render')) expect(localFile(image.src), image.src).not.toBeNull();
+  });
+
+  it('finds every picture made for a product in public/', () => {
+    for (const image of Object.values(IMAGES).filter((i) => i.rights === 'own-render')) expect(fs.existsSync(path.resolve('public', image.src)), image.src).toBe(true);
   });
 
   it('never shows the same picture twice', () => {
@@ -78,7 +82,7 @@ describe('featured products', () => {
     for (const product of selectFeatured(summaries)) {
       expect(isComingSoon(product.slug)).toBe(false);
       expect(product.isFeatured).toBe(true);
-      expect(['owner-cleared', 'own-photo']).toContain(rightsOf(product.image!.src));
+      expect(['owner-cleared', 'own-photo', 'own-render']).toContain(rightsOf(product.image!.src));
     }
   });
 
@@ -94,8 +98,10 @@ describe('featured products', () => {
 
   it('never feature third-party brands or stock pictures', () => {
     const parker = summaries.find((p) => p.slug === 'pen-parker-odyssey-gold')!;
-    const stockPictured = summaries.find((p) => p.slug === 'mug-classic-photo')!;
+    const mug = summaries.find((p) => p.slug === 'mug-classic-photo')!;
+    const stockPictured: ProductSummary = { ...mug, image: { kind: 'stock', src: 'https://images.unsplash.com/photo-1', alt: 'A mug' } };
     expect(isFeaturable(parker)).toBe(false);
+    expect(isFeaturable(mug)).toBe(true);
     expect(isFeaturable(stockPictured)).toBe(false);
   });
 });

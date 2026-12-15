@@ -16,7 +16,7 @@ const BRAND_NAMES = /\b(parker|swissbrand|puma|woodland|jack and jones|mark & sp
 export function isFeaturable(product: ProductSummary): boolean {
   if (!product.isFeatured || isComingSoon(product.slug) || BRAND_NAMES.test(product.name)) return false;
   const rights = product.image ? rightsOf(product.image.src) : null;
-  return rights === 'owner-cleared' || rights === 'own-photo';
+  return rights === 'owner-cleared' || rights === 'own-photo' || rights === 'own-render';
 }
 
 /**

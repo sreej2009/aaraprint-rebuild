@@ -21,7 +21,7 @@ export const DISCOVERY: HomeTile[] = [
   { title: 'Apparel', text: 'T-shirts, caps and bags printed for your team or your crew.', href: category('clothing-caps-bags'), image: IMAGES.apparel },
   { title: 'Packaging', text: 'Boxes made to carry your brand all the way to the door.', href: category('labels-stickers-packaging', 'boxes'), image: IMAGES.packaging },
   { title: 'Marketing Materials', text: 'Brochures, flyers, banners and standees.', href: category('signs-posters-marketing-materials'), image: IMAGES.brochure },
-  { title: 'Stickers & Labels', text: 'Stickers and seals for products, parcels and giveaways.', href: category('labels-stickers-packaging', 'stickers'), image: IMAGES.stickers },
+  { title: 'Stickers & Labels', text: 'Stickers and seals for products, parcels and giveaways.', href: category('labels-stickers-packaging', 'stickers'), image: IMAGES.labels },
   { title: 'Photo Gifts', text: 'Frames, albums and keepsakes made from your photos.', href: category('mugs-albums-gifts', 'frames-albums'), image: IMAGES.acrylicFrame },
   { title: 'Stationery', text: 'Letterheads, envelopes, notebooks and invitations.', href: category('stationery-letterheads-notebooks'), image: IMAGES.envelopes },
 ];

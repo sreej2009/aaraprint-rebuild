@@ -4,7 +4,12 @@
  * Money is always in paise (integer, 1/100 rupee).
  */
 
-export type MediaKind = 'mockup' | 'photo' | 'stock';
+/**
+ * `photo`: the business's own product photo. `mockup`: the original site's product mockup. `render`:
+ * made for this product from its own specification (public/product-images, see
+ * scripts/catalogue/product-images.json). `stock`: an external stock photo.
+ */
+export type MediaKind = 'mockup' | 'photo' | 'render' | 'stock';
 
 export interface ProductImage {
   kind: MediaKind;

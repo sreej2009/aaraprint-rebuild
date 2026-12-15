@@ -14,7 +14,7 @@ const categoryName = (slug: string | null) => categories.find((c) => c.slug === 
 function pictureOf(product: ProductSummary): HomeImage | null {
   const rights = product.image ? rightsOf(product.image.src) : null;
   if (!product.image || !rights) return null;
-  return { src: product.image.src, alt: product.image.alt || product.name, rights, cutout: product.image.kind === 'mockup' };
+  return { src: product.image.src, alt: product.image.alt || product.name, rights, cutout: product.image.kind === 'mockup' || product.image.kind === 'render' };
 }
 
 function Price({ product }: { product: ProductSummary }) {

@@ -1,0 +1,2217 @@
+{
+  "about": "One record per Available product (src/lib/catalogue/launch.ts): how accurate its picture is and where it comes from. `image` replaces the recovered site's picture; the importer and scripts/catalogue/apply-product-images.mjs apply it. Meanings are in docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md.",
+  "products": [
+    {
+      "slug": "business-card-bulk",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-bulk.webp",
+        "alt": "Stacks of printed visiting cards, ready for a bulk order"
+      },
+      "note": "Stacks of 88.9 × 50.8 mm cards, 350gsm stock thickness.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/visiting-cards/business-card-bulk/1.jpeg",
+        "note": "A cluttered print-shop scene; no card product is clear."
+      }
+    },
+    {
+      "slug": "business-card-circle",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Own photo of round cards. It has a thick brown border, part of the photo.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-circle/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-classic",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Own photo, two-colour print.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-classic/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-custom-shape",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Many die-cut outlines, from simple to logo-like, front and back.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-custom-shape/1.png"
+      }
+    },
+    {
+      "slug": "business-card-diamond",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Standing card with the diamond-dust sparkle; a small stack beside it.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-diamond/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-eco-recycled",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Uncoated natural stock with visible fibre, front and back.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-eco-recycled/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-extra-thick",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "The edge of the heavy card is clearly visible.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-extra-thick/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-foil",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Gold foil on matte cards, front and back.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-foil/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-glossy",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "High-shine surface with reflections, front and back.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-glossy/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-kraft",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Brown uncoated kraft cards in a fan.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-kraft/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-leaf",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Own photo of leaf-shaped cards (Single Leaf). The Studio’s leaf outlines are provisional until the printer’s die line arrives.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-leaf/1.png"
+      }
+    },
+    {
+      "slug": "business-card-linen-textured",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Off-white cards in the standard size. The weave is fine and shows only close up.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-linen-textured/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-magnetic",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Cards on a steel surface, with the dark magnetic backing shown.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-magnetic/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-matte",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Glare-free printed cards in the standard size.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-matte/1.png"
+      }
+    },
+    {
+      "slug": "business-card-non-tearable",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "White cards with water drops on them, showing the waterproof stock.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-non-tearable/1.png"
+      }
+    },
+    {
+      "slug": "business-card-oval",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Two oval cards, front and back, in the right proportions.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-oval/1.png"
+      }
+    },
+    {
+      "slug": "business-card-pearl",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-pearl.webp",
+        "alt": "Pearl visiting cards in white, champagne and rose"
+      },
+      "note": "The three Pearl Shades with a pearlescent coat.",
+      "before": {
+        "status": "partial",
+        "image": "product-media/visiting-cards/business-card-pearl/1.jpg",
+        "note": "Blue cards; the product comes in white, champagne and rose."
+      }
+    },
+    {
+      "slug": "business-card-premium-matte",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-premium-matte.webp",
+        "alt": "Soft-touch matte visiting cards, dark and light sides"
+      },
+      "note": "440gsm thickness with a soft-touch matte surface, both sides.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1718670013988-c6e3edb92345?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of another printer’s card."
+      }
+    },
+    {
+      "slug": "business-card-premium-plus",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-premium-plus.webp",
+        "alt": "A stack of ultra-thick visiting cards with one card raised to show its edge"
+      },
+      "note": "88.9 × 50.8 mm cards at the 600gsm two-ply thickness; the thick edge is shown.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/visiting-cards/business-card-premium-plus/1.jpg",
+        "note": "A man at a library table; the cards are not visible."
+      }
+    },
+    {
+      "slug": "business-card-qr-code",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Card with a QR code panel on the back.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-qr-code/1.png"
+      }
+    },
+    {
+      "slug": "business-card-rounded-corner",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Two cards with evenly rounded corners.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-rounded-corner/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-spot-uv",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Matte black cards with raised gloss on the logo and leaves.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-spot-uv/1.jpeg"
+      }
+    },
+    {
+      "slug": "business-card-square",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-square.webp",
+        "alt": "Square visiting cards, 65 by 65 millimetres, in a stack"
+      },
+      "note": "65 × 65 mm, square corners, both sides.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/visiting-cards/business-card-square/1.jpeg",
+        "note": "The photo shows rounded corners; this card is square-cut."
+      }
+    },
+    {
+      "slug": "business-card-standard",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Own photo. The sample cards carry a person’s name (\"Louis O’Reilly\").",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/visiting-cards/business-card-standard/1.jpg"
+      }
+    },
+    {
+      "slug": "business-card-transparent",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-transparent.webp",
+        "alt": "Clear plastic visiting cards, one frosted and one fully clear"
+      },
+      "note": "Both Plastic Tints: frosted clear and fully clear.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1741649416153-b724f78821b9?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of bank cards with chips."
+      }
+    },
+    {
+      "slug": "business-card-velvet-touch",
+      "line": "Business Cards",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-velvet-touch.webp",
+        "alt": "Velvet-touch visiting cards in navy, charcoal and ivory"
+      },
+      "note": "The three Texture Colours: navy, charcoal, ivory.",
+      "before": {
+        "status": "partial",
+        "image": "product-media/visiting-cards/business-card-velvet-touch/1.jpg",
+        "note": "A small green card in foliage; green is not offered."
+      }
+    },
+    {
+      "slug": "brochure-bifold-a4",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A single-fold brochure, open and closed: four panels.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/brochure-bifold-a4/1.png"
+      }
+    },
+    {
+      "slug": "brochure-trifold-a4",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/brochure-trifold-a4.webp",
+        "alt": "A tri-fold A4 brochure standing open, showing its three panels"
+      },
+      "note": "A4 in three 99 × 210 mm panels, gloss.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/signs-posters-marketing-materials/brochure-trifold-a4/1.png",
+        "note": "The photo shows four panels; this product has three."
+      }
+    },
+    {
+      "slug": "brochure-zfold-a4",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Three panels standing in a zigzag fold.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/brochure-zfold-a4/1.png"
+      }
+    },
+    {
+      "slug": "flyer-a4-standard",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A stack and both sides of a full-colour flyer in A4 proportions.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a4-standard/1.png"
+      }
+    },
+    {
+      "slug": "flyer-a5-heavyweight",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "One stiff flyer standing unsupported, its board edge visible.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a5-heavyweight/1.png"
+      }
+    },
+    {
+      "slug": "flyer-a5-matte",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Four flyers with a glare-free surface, fronts and backs.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a5-matte/1.png"
+      }
+    },
+    {
+      "slug": "flyer-a5-recycled",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Uncoated brown recycled stock with one-colour print.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a5-recycled/1.png"
+      }
+    },
+    {
+      "slug": "flyer-a5-standard",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-a5-standard.webp",
+        "alt": "A stack of glossy A5 flyers with one in front"
+      },
+      "note": "148 × 210 mm, gloss.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a5-standard/1.png",
+        "note": "Uncoated natural stock; this product is 170gsm gloss."
+      }
+    },
+    {
+      "slug": "flyer-a6-mini",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Two small gloss flyers in A6 proportions.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/flyer-a6-mini/1.png"
+      }
+    },
+    {
+      "slug": "flyer-booklet",
+      "line": "Flyers and Brochures",
+      "status": "mismatch",
+      "source": "site-mockup",
+      "note": "Kept until the model exists: no saddle-stitched booklet model or photo is owned.",
+      "task": "BL-03",
+      "before": {
+        "status": "mismatch",
+        "image": "products/signs-posters-2d/flyer-booklet-front.png",
+        "note": "Shows a hardback book; the product is saddle-stitched (stapled)."
+      }
+    },
+    {
+      "slug": "flyer-brochure",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-brochure.webp",
+        "alt": "A tri-fold brochure and a bi-fold brochure standing open"
+      },
+      "note": "Both Fold Types, A4 gloss.",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/flyer-brochure-front.png",
+        "note": "Blank mockup, tri-fold only."
+      }
+    },
+    {
+      "slug": "flyer-bulk",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-bulk.webp",
+        "alt": "Tall stacks of A4, A5 and A6 flyers"
+      },
+      "note": "All three sizes (A6, A5, A4) in bulk stacks.",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/flyer-bulk-front.png",
+        "note": "Blank mockup of one size."
+      }
+    },
+    {
+      "slug": "flyer-dl-slim",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-dl-slim.webp",
+        "alt": "A stack of glossy DL flyers with one in front"
+      },
+      "note": "99 × 210 mm, gloss.",
+      "before": {
+        "status": "partial",
+        "image": "product-media/signs-posters-marketing-materials/flyer-dl-slim/1.png",
+        "note": "Uncoated stock printed \"on recycled stock\"; this product is gloss."
+      }
+    },
+    {
+      "slug": "flyer-standard",
+      "line": "Flyers and Brochures",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-standard.webp",
+        "alt": "Two printed flyers, one gloss and one matte"
+      },
+      "note": "105 × 148 mm, one gloss and one matte (Paper Finish).",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/flyer-standard-front.png",
+        "note": "Blank mockup."
+      }
+    },
+    {
+      "slug": "stationery-letterheads-standard",
+      "line": "Letterheads",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A stack of white A4 sheets with a printed heading.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-letterheads-standard/1.jpg"
+      }
+    },
+    {
+      "slug": "stationery-letterhead",
+      "line": "Letterheads",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A4 letterhead with a full-colour heading and corner art.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-letterhead/1.png"
+      }
+    },
+    {
+      "slug": "stationery-letterheads-bulk",
+      "line": "Letterheads",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A tall stack for high-volume orders, with three loose sheets.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-letterheads-bulk/1.jpg"
+      }
+    },
+    {
+      "slug": "stationery-letterhead-pads-custom",
+      "line": "Letterheads",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "A glue-bound pad with its top sheet lifting.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-letterhead-pads-custom/1.png"
+      }
+    },
+    {
+      "slug": "stationery-envelopes-standard",
+      "line": "Envelopes",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "DL envelopes with the logo on the flap. Shows the No Window option.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-envelopes-standard/1.png"
+      }
+    },
+    {
+      "slug": "stationery-envelope-dl",
+      "line": "Envelopes",
+      "status": "accurate",
+      "source": "own-photo",
+      "image": {
+        "kind": "photo",
+        "src": "product-media/stationery-letterheads-notebooks/stationery-envelopes-standard/1.png",
+        "alt": "DL envelopes printed with a logo on the flap"
+      },
+      "note": "Same specification as \"Envelopes\" (220 × 110 mm, logo on the flap, same options), so its photo represents this record.",
+      "before": {
+        "status": "mismatch",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-envelope-dl/1.jpg",
+        "note": "A short invitation-style envelope, not DL."
+      }
+    },
+    {
+      "slug": "stationery-bill-books-standard",
+      "line": "Bill Books",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Two bound bill books with ruled forms. The carbonless copy sheets are not visible.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-bill-books-standard/1.png"
+      }
+    },
+    {
+      "slug": "sticker-label-product-packaging",
+      "line": "Product Stickers",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-product-packaging.webp",
+        "alt": "Two printed product labels on their backing sheets"
+      },
+      "note": "92.9 × 101.6 mm labels with 3 mm rounded corners on a release liner.",
+      "before": {
+        "status": "partial",
+        "image": "products/labels-packaging-2d/sticker-label-product-packaging-front.png",
+        "note": "Blank mockup, roll and loose shapes."
+      }
+    },
+    {
+      "slug": "label-roll-product",
+      "line": "Roll Labels",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/label-roll-product.webp",
+        "alt": "Two rolls of printed labels, one square and one round"
+      },
+      "note": "50.8 mm labels, rounded and circle Shapes, waterproof vinyl gloss.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1780444078356-5ca1e9efe6b8?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of another company’s label (\"Gelatissimo\")."
+      }
+    },
+    {
+      "slug": "packaging-label-roll",
+      "line": "Roll Labels",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-label-roll.webp",
+        "alt": "Two rolls of printed packaging labels, rectangular and round"
+      },
+      "note": "76.2 × 63.3 mm rectangle and the circle Shape.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1780444078356-5ca1e9efe6b8?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "The same stock photo of another company’s label."
+      }
+    },
+    {
+      "slug": "sticker-label-industrial",
+      "line": "Industrial Safety Labels",
+      "status": "accurate",
+      "source": "app-3d",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-industrial.webp",
+        "alt": "A caution label and an asset tag label on their backing sheets"
+      },
+      "note": "150 × 152 mm safety label and a 100 × 50 mm asset tag.",
+      "before": {
+        "status": "partial",
+        "image": "products/labels-packaging-2d/sticker-label-industrial-front.png",
+        "note": "Blank label roll; nothing shows an equipment label."
+      }
+    },
+    {
+      "slug": "banner-vinyl-standard",
+      "line": "Vinyl Banners",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Hemmed vinyl banner tied through its grommets.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/banner-vinyl-standard/1.png"
+      }
+    },
+    {
+      "slug": "standee-rollup-retractable",
+      "line": "Roll-up Standees",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Roll-up stand on its cassette base, with the carry case.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/standee-rollup-retractable/1.png"
+      }
+    },
+    {
+      "slug": "sign-standee-rollup",
+      "line": "Roll-up Standees",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Roll-up stand on its cassette base, with the nylon bag.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/signs-posters-marketing-materials/sign-standee-rollup/1.png"
+      }
+    },
+    {
+      "slug": "sign-standee-fabric-elegant",
+      "line": "Roll-up Standees",
+      "status": "partial",
+      "source": "own-photo",
+      "image": {
+        "kind": "photo",
+        "src": "product-media/signs-posters-marketing-materials/sign-standee-rollup/1.png",
+        "alt": "A printed roll-up standee with its carry bag"
+      },
+      "note": "Our roll-up standee photo: same widths and carry case. The fabric surface itself is not visible.",
+      "task": "BL-04",
+      "before": {
+        "status": "mismatch",
+        "image": "products/signs-posters-2d/sign-standee-fabric-elegant-front.png",
+        "note": "Shows a tension-fabric frame; the product is a roll-up standee."
+      }
+    },
+    {
+      "slug": "sign-standee-tabletop",
+      "line": "Roll-up Standees",
+      "status": "mismatch",
+      "source": "site-mockup",
+      "note": "Kept until the model exists.",
+      "task": "BL-04",
+      "before": {
+        "status": "mismatch",
+        "image": "products/signs-posters-2d/sign-standee-tabletop-front.png",
+        "note": "A card on an oval base; the product is a mini roll-up standee."
+      }
+    },
+    {
+      "slug": "sign-qr-code-stand",
+      "line": "Acrylic QR Stands",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right stand, no QR code shown.",
+      "task": "BL-05",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/sign-qr-code-stand-front.png",
+        "note": "Right L-shaped stand, but blank: no QR code."
+      }
+    },
+    {
+      "slug": "flyer-custom-keychain",
+      "line": "Keychains",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right for the Metal option only, and blank.",
+      "task": "BL-10",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/flyer-custom-keychain-front.png",
+        "note": "Blank round metal keychain; neither printed, custom-shaped nor acrylic."
+      }
+    },
+    {
+      "slug": "stationery-keychain-acrylic",
+      "line": "Keychains",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Clear acrylic keychains in custom shapes, with print.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-keychain-acrylic/1.png"
+      }
+    },
+    {
+      "slug": "stationery-keychain-light",
+      "line": "Keychains",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Three metal keychains with their LED on.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-keychain-light/1.png"
+      }
+    },
+    {
+      "slug": "stationery-keychain-oval-metal",
+      "line": "Keychains",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Five oval metal keychains, engraved.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-keychain-oval-metal/1.png"
+      }
+    },
+    {
+      "slug": "gift-mug-custom-black",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "mug-11oz-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-mug-custom-black.webp",
+        "alt": "Two black mugs printed with a logo, one matte and one glossy"
+      },
+      "note": "11oz mug model in Matte and Glossy with a high-contrast print.",
+      "before": {
+        "status": "accurate",
+        "image": "products/mugs-2d/custom-black.png",
+        "note": "Right mug in the glossy finish, no print."
+      }
+    },
+    {
+      "slug": "gift-mug-custom-decorative",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "owner-cleared",
+      "note": "Owner-cleared photo, white handle.",
+      "before": {
+        "status": "accurate",
+        "image": "products/mugs-2d/custom-decorative.png"
+      }
+    },
+    {
+      "slug": "gift-mug-magic-colour-change",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "owner-cleared",
+      "note": "Owner-cleared photo, black base colour, cold state.",
+      "before": {
+        "status": "accurate",
+        "image": "products/mugs-2d/magic-colour-change.png"
+      }
+    },
+    {
+      "slug": "gift-mug-personalised",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "owner-cleared",
+      "note": "The 11oz white mug, White handle. Blank sample: no print shown.",
+      "before": {
+        "status": "accurate",
+        "image": "products/mugs-2d/personalised.png"
+      }
+    },
+    {
+      "slug": "mug-classic-photo",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "mug-11oz-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/mug-classic-photo.webp",
+        "alt": "Two white 11oz mugs printed with photos, one with a black handle"
+      },
+      "note": "11oz mug model with a photo print; White and Black handles.",
+      "before": {
+        "status": "accurate",
+        "image": "https://images.unsplash.com/photo-1616241673111-508b4662c707?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a plain white mug, no print."
+      }
+    },
+    {
+      "slug": "mug-insulated-travel",
+      "line": "Mugs",
+      "status": "mismatch",
+      "source": "stock",
+      "note": "Kept until the model exists.",
+      "task": "BL-02",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1568644205324-92c64f85b75f?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "A steel tumbler with no lid."
+      }
+    },
+    {
+      "slug": "mug-large-latte-15oz",
+      "line": "Mugs",
+      "status": "mismatch",
+      "source": "stock",
+      "note": "Kept until the model exists.",
+      "task": "BL-02",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1570784332176-fdd73da66f03?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "A small cup, not a 15oz mug."
+      }
+    },
+    {
+      "slug": "mug-two-tone-colour",
+      "line": "Mugs",
+      "status": "accurate",
+      "source": "mug-11oz-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/mug-two-tone-colour.webp",
+        "alt": "Four mugs with red, blue, green and yellow outsides and white insides"
+      },
+      "note": "11oz mug model in the four Colours: coloured outside and rim, white inside.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1544443830-22675fff7986?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a shelf of vintage mugs."
+      }
+    },
+    {
+      "slug": "stationery-notebook-a4",
+      "line": "Notebooks",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Two hardbound notebooks with full printed covers.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-notebook-a4/1.png"
+      }
+    },
+    {
+      "slug": "stationery-notebook-hardcover",
+      "line": "Notebooks",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Green hardcover with a printed quote and elastic band.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-notebook-hardcover/1.jpg"
+      }
+    },
+    {
+      "slug": "stationery-notebooks-personalised",
+      "line": "Notebooks",
+      "status": "accurate",
+      "source": "own-photo",
+      "note": "Four notebooks, each with a printed name.",
+      "before": {
+        "status": "accurate",
+        "image": "product-media/stationery-letterheads-notebooks/stationery-notebooks-personalised/1.png"
+      }
+    },
+    {
+      "slug": "pen-ballpoint-classic",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-ballpoint-classic.webp",
+        "alt": "Four ballpoint pens in blue, black, white and red, printed with a logo"
+      },
+      "note": "Click ballpoint in its four Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a wooden-looking pen on a notebook."
+      }
+    },
+    {
+      "slug": "pen-black-matte-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-black-matte-ball.webp",
+        "alt": "Three matte black ball pens printed in white, gold and silver"
+      },
+      "note": "All-black matte body; the three Print Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; this pen is matte black."
+      }
+    },
+    {
+      "slug": "pen-black-matte-roller",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-black-matte-roller.webp",
+        "alt": "Two matte black rollerball pens printed in white and gold"
+      },
+      "note": "All-black matte body; both Print Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "The shared white pen photo; this pen is matte black."
+      }
+    },
+    {
+      "slug": "pen-bulk-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-bulk-ball.webp",
+        "alt": "Six plastic ball pens in blue and black"
+      },
+      "note": "Both Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "The shared white pen photo; the barrels are blue or black."
+      }
+    },
+    {
+      "slug": "pen-custom-full-white",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-custom-full-white.webp",
+        "alt": "Two all-white ball pens, one printed in full colour and one in a single colour"
+      },
+      "note": "White body and tip; both Print Colours.",
+      "before": {
+        "status": "partial",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "White barrel but a steel tip; this pen is white from cap to tip."
+      }
+    },
+    {
+      "slug": "pen-customized-basic",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-customized-basic.webp",
+        "alt": "Four ballpoint pens in blue, black, white and red, printed with a logo"
+      },
+      "note": "Four Barrel Colours, printed.",
+      "before": {
+        "status": "accurate",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "Right pen in white, unprinted."
+      }
+    },
+    {
+      "slug": "pen-executive-metal-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-executive-metal-ball.webp",
+        "alt": "Two metal ball pens, brushed silver and matte black"
+      },
+      "note": "Both Finishes.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; the finishes are brushed silver and matte black."
+      }
+    },
+    {
+      "slug": "pen-executive-roller",
+      "line": "Pens",
+      "status": "partial",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-executive-roller.webp",
+        "alt": "Two rollerball pens, brushed silver and matte black"
+      },
+      "note": "Both Finishes. The gift box it comes in is not shown.",
+      "task": "BL-06",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a blue click ballpoint."
+      }
+    },
+    {
+      "slug": "pen-fountain-gift-set",
+      "line": "Pens",
+      "status": "partial",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-fountain-gift-set.webp",
+        "alt": "Two fountain pens in black and navy lacquer with gold trim"
+      },
+      "note": "Both Barrel Finishes with gold-tone trim. The gift box is not shown.",
+      "task": "BL-06",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1510034696085-597d716bd162?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock close-up of a nib; no product shown."
+      }
+    },
+    {
+      "slug": "pen-gel-ink",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-gel-ink.webp",
+        "alt": "Two gel pens with rubber grips, printed with a logo"
+      },
+      "note": "Owner-cleared gel pen photo: soft rubber grip.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1712762056200-50d8f803ba10?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a hand and highlighters."
+      }
+    },
+    {
+      "slug": "pen-getz-cap-type",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept until the model exists: no owned photo of a plastic capped pen.",
+      "task": "BL-01",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "A metal-trimmed rollerball; the product is a plastic pen with a snap-fit cap."
+      }
+    },
+    {
+      "slug": "pen-getz-opaque-push-type",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-getz-opaque-push-type.webp",
+        "alt": "Three push-button ballpoint pens in blue, black and green"
+      },
+      "note": "Three Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "The shared white pen photo; the barrels are blue, black or green."
+      }
+    },
+    {
+      "slug": "pen-gold-click",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-gold-click.webp",
+        "alt": "Three click pens in black, white and navy with gold trim"
+      },
+      "note": "Three Barrel Colours with gold-tone clip and tip.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "The shared white pen photo; this pen has gold-tone trim."
+      }
+    },
+    {
+      "slug": "pen-grand-opaque-ballpoint",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-grand-opaque-ballpoint.webp",
+        "alt": "Three opaque ballpoint pens in white, blue and black"
+      },
+      "note": "Three Barrel Colours.",
+      "before": {
+        "status": "accurate",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "Right pen in white, unprinted."
+      }
+    },
+    {
+      "slug": "pen-green-silver-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-green-silver-ball.webp",
+        "alt": "Two ball pens in forest green and lime green with silver trim"
+      },
+      "note": "Both Barrel Shades with silver-tone clip and tip.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "The shared white pen photo; this pen is green with silver trim."
+      }
+    },
+    {
+      "slug": "pen-highlighter-set",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-highlighter-set.webp",
+        "alt": "A set of three highlighters in yellow, pink and green"
+      },
+      "note": "A set of three in assorted colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1580569214296-5cf2bffc5ccd?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of five loose markers."
+      }
+    },
+    {
+      "slug": "pen-marble-design-metal-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-marble-design-metal-ball.webp",
+        "alt": "Two metal ball pens with marble-effect barrels, white and gold, black and silver"
+      },
+      "note": "Both Marble Colourways. The veining is indicative.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; this pen has a marble-effect barrel."
+      }
+    },
+    {
+      "slug": "pen-metal-twist",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-metal-twist.webp",
+        "alt": "Three metal twist pens in silver, gunmetal and gold"
+      },
+      "note": "Three Finishes.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1513666639414-f795d25747a8?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a rose-gold pen, cropped; rose gold is not offered."
+      }
+    },
+    {
+      "slug": "pen-multi-function",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-multi-function.webp",
+        "alt": "Two multi-function pens with click-select sliders, black and silver"
+      },
+      "note": "Both Barrel Colours; the click-select sliders are visible.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a plain click pen."
+      }
+    },
+    {
+      "slug": "pen-multicolor-ball",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-multicolor-ball.webp",
+        "alt": "Six ball pens in red, blue, green, yellow, orange and purple"
+      },
+      "note": "The Assorted (6 colours) pack.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/multicolor-front.png",
+        "note": "One white four-ink pen; the product is an assorted colour pack."
+      }
+    },
+    {
+      "slug": "pen-new-cap-plastic-ball",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept until the model exists: no owned photo of a plastic capped pen.",
+      "task": "BL-01",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "A metal-trimmed rollerball; the product is a plastic capped pen."
+      }
+    },
+    {
+      "slug": "pen-parker-aster-deluxe",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-01",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-parker-odyssey-chrome",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-01",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-parker-odyssey-gold",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-01",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-personalised-basic",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-personalised-basic.webp",
+        "alt": "Two white ballpoint pens printed with a name, in blue and black"
+      },
+      "note": "White pen with a name on the barrel.",
+      "before": {
+        "status": "accurate",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "Right pen, unprinted."
+      }
+    },
+    {
+      "slug": "pen-plastic-basic",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-plastic-basic.webp",
+        "alt": "Four plastic ballpoint pens in blue, black, red and green"
+      },
+      "note": "Four Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "The shared white pen photo; the barrels are blue, black, red or green."
+      }
+    },
+    {
+      "slug": "pen-premium-brass-golden",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-premium-brass-golden.webp",
+        "alt": "A golden brass ball pen printed with a logo"
+      },
+      "note": "Gold finish throughout.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; this pen is golden brass."
+      }
+    },
+    {
+      "slug": "pen-premium-brush-stone-black",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-premium-brush-stone-black.webp",
+        "alt": "Two textured black ball pens printed in silver and gold"
+      },
+      "note": "Textured black barrel; both Print Colours. The grain is indicative.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; this pen is textured black."
+      }
+    },
+    {
+      "slug": "pen-premium-magnetic-roller",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-premium-magnetic-roller.webp",
+        "alt": "Three capped metal rollerball pens in gunmetal, silver and rose gold"
+      },
+      "note": "Three Finishes.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "The shared white pen photo; the finishes are gunmetal, silver and rose gold."
+      }
+    },
+    {
+      "slug": "pen-premium-matte",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-premium-matte.webp",
+        "alt": "Three matte pens in black, navy and grey"
+      },
+      "note": "Three Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; the barrels are black, navy or grey."
+      }
+    },
+    {
+      "slug": "pen-promotional-basic",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-promotional-basic.webp",
+        "alt": "Three plastic ballpoint pens in blue, white and red"
+      },
+      "note": "Three Barrel Colours.",
+      "before": {
+        "status": "accurate",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "Right pen in white, unprinted."
+      }
+    },
+    {
+      "slug": "pen-recycled-paper",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "stock",
+      "note": "Kept until the model exists.",
+      "task": "BL-01",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1598911039131-9c352e9d77fe?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a white metal pen; the barrel is recycled paper."
+      }
+    },
+    {
+      "slug": "pen-sleek-metal-ballpoint",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-sleek-metal-ballpoint.webp",
+        "alt": "Three brushed metal ballpoint pens in silver, black and blue"
+      },
+      "note": "Three Finishes.",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "The shared white pen photo; the finishes are silver, black and blue."
+      }
+    },
+    {
+      "slug": "pen-stylus-combo",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-stylus-combo.webp",
+        "alt": "Three stylus pens in black, silver and navy"
+      },
+      "note": "Owner-cleared stylus pen photo in its three Barrel Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1748609115191-c222eddc7a89?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a tablet pencil."
+      }
+    },
+    {
+      "slug": "pen-submarine-artistic-round-ring",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-fountain",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/fountain-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-gold-plated-ball",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-liberty-watermark",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-mini-rose-gold-tip",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-roller-swarovski",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-sleek-roller",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-submarine-xylo-steel-roller",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-02",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/roller-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-swissbrand-eternia",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-03",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-swissbrand-legacy",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-03",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-swissbrand-zenith",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept. Only a photo of the real pen would be accurate; a look-alike must not be drawn.",
+      "task": "PH-03",
+      "permission": true,
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/metal-front.png",
+        "note": "A generic white pen, not this branded model."
+      }
+    },
+    {
+      "slug": "pen-triangle-wire-clip",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept until the model exists.",
+      "task": "BL-01",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "A round pen with a moulded clip; the product has a triangular barrel and a wire clip."
+      }
+    },
+    {
+      "slug": "pen-twist-plastic-ball",
+      "line": "Pens",
+      "status": "mismatch",
+      "source": "owner-cleared",
+      "note": "Kept until the model exists.",
+      "task": "BL-01",
+      "before": {
+        "status": "mismatch",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "A push-button pen; the product is twist-action with no button."
+      }
+    },
+    {
+      "slug": "pen-wheat-straw",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-wheat-straw.webp",
+        "alt": "Two wheat straw pens in natural and green"
+      },
+      "note": "Owner-cleared wheat straw pen photo in both Colours.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1518384401463-d3876163c195?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of patterned pens."
+      }
+    },
+    {
+      "slug": "pen-white-opaque-assorted",
+      "line": "Pens",
+      "status": "accurate",
+      "source": "pen-photos",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-white-opaque-assorted.webp",
+        "alt": "Four white pens with red, blue, green and yellow trims"
+      },
+      "note": "Four Trim Colours.",
+      "before": {
+        "status": "partial",
+        "image": "products/pens-2d/classic-front.png",
+        "note": "White with white trims; the trims are coloured."
+      }
+    },
+    {
+      "slug": "apparel-tshirt-basic-polyester-colours",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Crew-neck tee in Royal Blue, an offered colour.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-basic-polyester-colours-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-classic-cotton",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/apparel-tshirt-classic-cotton-front.png",
+        "alt": "A plain white crew-neck cotton t-shirt"
+      },
+      "note": "The site’s own mockup for this product.",
+      "before": {
+        "status": "partial",
+        "image": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo; a small t-shirt on a dark wall."
+      }
+    },
+    {
+      "slug": "apparel-tshirt-full-sleeves",
+      "line": "T-shirts",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right shirt, wrong colour.",
+      "task": "BL-08",
+      "before": {
+        "status": "partial",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-full-sleeves-front.png",
+        "note": "Right shirt, but white is not offered (Black, Navy, Grey Melange)."
+      }
+    },
+    {
+      "slug": "apparel-tshirt-jack-jones-printed",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Shows the right product, but carries a third-party brand: needs the brand’s permission or a supplier photo.",
+      "task": "PH-04",
+      "permission": true,
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-jack-jones-printed-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-kids",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Child-proportioned white tee with a sample print.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-kids-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-limited-edition-cotton",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Black crew-neck tee with a sample print.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-limited-edition-cotton-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-mark-spencer-round-neck",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Shows the right product, but carries a third-party brand: needs the brand’s permission or a supplier photo.",
+      "task": "PH-04",
+      "permission": true,
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-mark-spencer-round-neck-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-mens",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Crew-neck tee in Navy, an offered colour.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-mens-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-mens-premium-cotton",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Crew-neck tee in Navy, an offered colour.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-mens-premium-cotton-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-performance",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/apparel-tshirt-performance-front.png",
+        "alt": "A blue athletic t-shirt with raglan sleeves"
+      },
+      "note": "The site’s own mockup for this product: athletic polyester knit, Royal Blue.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1600679472183-07cc4f68b140?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a runner in another sports brand’s shirt."
+      }
+    },
+    {
+      "slug": "apparel-tshirt-polyester",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White crew-neck tee.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-polyester-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-vneck-premium",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Black v-neck tee.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-vneck-premium-front.png"
+      }
+    },
+    {
+      "slug": "apparel-tshirt-womens",
+      "line": "T-shirts",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Fitted tee in Pink. It has a v-neck; the catalogue does not state the neckline, so please confirm.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-tshirt-womens-front.png"
+      }
+    },
+    {
+      "slug": "apparel-cap-chef",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White pleated chef cap.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-chef-front.png"
+      }
+    },
+    {
+      "slug": "apparel-cap-cotton",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/apparel-cap-dad-hat-front.png",
+        "alt": "A khaki six-panel cotton cap"
+      },
+      "note": "Represented by the khaki six-panel cotton cap mockup: same construction, an offered colour.",
+      "before": {
+        "status": "partial",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-cotton-front.png",
+        "note": "A white cap; white is not offered."
+      }
+    },
+    {
+      "slug": "apparel-cap-dad-hat",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/apparel-cap-dad-hat-front.png",
+        "alt": "A khaki unstructured cotton cap"
+      },
+      "note": "The site’s own mockup for this product, Khaki.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1521369909029-2afed882baee?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a cap with another brand’s logo, in a colour not offered."
+      }
+    },
+    {
+      "slug": "apparel-cap-embroidered",
+      "line": "Caps",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right cap, but the logo is a flat print, not embroidery.",
+      "task": "BL-08",
+      "before": {
+        "status": "partial",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-embroidered-front.png",
+        "note": "Right cap, but the logo is a flat print, not embroidery."
+      }
+    },
+    {
+      "slug": "apparel-cap-embroidered-denim",
+      "line": "Caps",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right denim cap, no embroidery shown.",
+      "task": "BL-08",
+      "before": {
+        "status": "partial",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-embroidered-denim-front.png",
+        "note": "Right denim cap, no embroidery shown."
+      }
+    },
+    {
+      "slug": "apparel-cap-premium-cotton",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White six-panel cotton cap. Blank sample.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-premium-cotton-front.png"
+      }
+    },
+    {
+      "slug": "apparel-cap-printed",
+      "line": "Caps",
+      "status": "mismatch",
+      "source": "site-mockup",
+      "note": "Kept until the model exists.",
+      "task": "BL-08",
+      "before": {
+        "status": "mismatch",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-printed-front.png",
+        "note": "An all-over print; the product has a screen-printed logo area on a plain cap."
+      }
+    },
+    {
+      "slug": "apparel-cap-promotional-plain",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White plain cap, as the product is sold.",
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-promotional-plain-front.png"
+      }
+    },
+    {
+      "slug": "apparel-cap-puma",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Shows the right product, but carries a third-party brand: needs the brand’s permission or a supplier photo.",
+      "task": "PH-04",
+      "permission": true,
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-puma-front.png"
+      }
+    },
+    {
+      "slug": "apparel-cap-structured",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/apparel-cap-structured-front.png",
+        "alt": "A navy structured six-panel cap"
+      },
+      "note": "The site’s own mockup for this product, Navy.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a mesh-back trucker cap."
+      }
+    },
+    {
+      "slug": "apparel-cap-woodland",
+      "line": "Caps",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Shows the right product, but carries a third-party brand: needs the brand’s permission or a supplier photo.",
+      "task": "PH-04",
+      "permission": true,
+      "before": {
+        "status": "accurate",
+        "image": "products/clothing-caps-bags-2d/apparel-cap-woodland-front.png"
+      }
+    },
+    {
+      "slug": "flyer-paper-bag",
+      "line": "Paper Bags",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White paper bag with twisted handles. Blank sample.",
+      "before": {
+        "status": "accurate",
+        "image": "products/signs-posters-2d/flyer-paper-bag-front.png"
+      }
+    },
+    {
+      "slug": "pkg-bag-paper-custom",
+      "line": "Paper Bags",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "White Coated paper bag with twisted handles. Blank sample.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-bag-paper-custom-front.png"
+      }
+    },
+    {
+      "slug": "bag-paper-kraft",
+      "line": "Paper Bags",
+      "status": "partial",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/bag-paper-kraft-front.png",
+        "alt": "A kraft brown paper shopping bag"
+      },
+      "note": "The site’s own mockup: uncoated kraft. Its handles are twisted paper; the product says flat handles.",
+      "task": "BL-09",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of another shop’s bag (\"Henry\")."
+      }
+    },
+    {
+      "slug": "bag-paper-laminated",
+      "line": "Paper Bags",
+      "status": "accurate",
+      "source": "site-mockup",
+      "image": {
+        "kind": "mockup",
+        "src": "products/clothing-caps-bags-2d/bag-paper-laminated-front.png",
+        "alt": "A white laminated paper bag with black rope handles"
+      },
+      "note": "The site’s own mockup: rigid paper, rope handles.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1677753727712-c79ce4c420c1?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of a bag with ribbon handles."
+      }
+    },
+    {
+      "slug": "sign-paper-bag-full-print",
+      "line": "Paper Bags",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right bag, no print shown.",
+      "task": "BL-09",
+      "before": {
+        "status": "partial",
+        "image": "products/signs-posters-2d/sign-paper-bag-full-print-front.png",
+        "note": "Right bag, but blank white; the product is full-print."
+      }
+    },
+    {
+      "slug": "packaging-rigid-gift-box",
+      "line": "Gift Boxes",
+      "status": "accurate",
+      "source": "box-lab-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-rigid-gift-box.webp",
+        "alt": "A two-piece rigid gift box with its lid lifting off"
+      },
+      "note": "Two-piece rigid box, lid 264 × 170 mm (the Studio’s print area); Lift-Off Lid.",
+      "before": {
+        "status": "mismatch",
+        "image": "https://images.unsplash.com/photo-1674620213535-9b2a2553ef40?fm=jpg&q=80&w=1200&fit=crop&auto=format",
+        "note": "Stock photo of ribboned gift boxes."
+      }
+    },
+    {
+      "slug": "pkg-box-pull-out",
+      "line": "Gift Boxes",
+      "status": "accurate",
+      "source": "box-lab-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-pull-out.webp",
+        "alt": "A drawer-style box with its tray sliding out of the sleeve"
+      },
+      "note": "The Small size, 6 × 4 × 2 in: tray and sleeve, printed.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-box-pull-out-front.png",
+        "note": "Right construction, blank."
+      }
+    },
+    {
+      "slug": "pkg-box-auto-lock-bottom",
+      "line": "Custom Cartons",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right carton; the locking base, which is the product’s point, is not visible.",
+      "task": "BL-07",
+      "before": {
+        "status": "partial",
+        "image": "products/labels-packaging-2d/pkg-box-auto-lock-bottom-front.png",
+        "note": "Right carton, but the locking base is not visible."
+      }
+    },
+    {
+      "slug": "pkg-box-chocolate-bar",
+      "line": "Custom Cartons",
+      "status": "accurate",
+      "source": "box-lab-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-chocolate-bar.webp",
+        "alt": "Two slim printed chocolate bar boxes"
+      },
+      "note": "Slim tuck-end carton with the Studio’s 114 × 57 mm front; the depth is an estimate.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-box-chocolate-bar-front.png",
+        "note": "Right construction, blank."
+      }
+    },
+    {
+      "slug": "pkg-box-lock-bottom",
+      "line": "Custom Cartons",
+      "status": "partial",
+      "source": "site-mockup",
+      "note": "Right carton; the locking base, which is the product’s point, is not visible.",
+      "task": "BL-07",
+      "before": {
+        "status": "partial",
+        "image": "products/labels-packaging-2d/pkg-box-lock-bottom-front.png",
+        "note": "Right carton, but the locking base is not visible."
+      }
+    },
+    {
+      "slug": "pkg-box-popcorn",
+      "line": "Custom Cartons",
+      "status": "accurate",
+      "source": "site-mockup",
+      "note": "Open popcorn carton with a scalloped rim. Blank sample.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-box-popcorn-front.png"
+      }
+    },
+    {
+      "slug": "pkg-box-soap",
+      "line": "Custom Cartons",
+      "status": "accurate",
+      "source": "box-lab-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-soap.webp",
+        "alt": "Two printed soap boxes, one open"
+      },
+      "note": "Tuck-end carton with the Studio’s 140 × 102 mm front; the depth is an estimate.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-box-soap-front.png",
+        "note": "Right construction, blank."
+      }
+    },
+    {
+      "slug": "pkg-box-tuck-top",
+      "line": "Custom Cartons",
+      "status": "accurate",
+      "source": "box-lab-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-tuck-top.webp",
+        "alt": "Two printed tuck-top boxes, one with the lid open"
+      },
+      "note": "Tuck-top carton with the Studio’s 145 × 178 mm front; the depth is an estimate.",
+      "before": {
+        "status": "accurate",
+        "image": "products/labels-packaging-2d/pkg-box-tuck-top-front.png",
+        "note": "Right construction, blank."
+      }
+    }
+  ]
+}

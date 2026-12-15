@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
     "data:import": "node scripts/catalogue/import-catalogue.mjs",
+    "data:images": "node scripts/catalogue/apply-product-images.mjs",
     "assets:recover": "node scripts/recovery/recover-additional-assets.mjs",
     "content:import": "node scripts/content/import-content.mjs",
     "studio:profiles": "node scripts/studio/build-studio-profiles.mjs",

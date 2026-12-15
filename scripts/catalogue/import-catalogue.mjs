@@ -7,6 +7,7 @@
  *   ../recovered/pages/index.html                  category navigation tree
  *   ../recovered/pages/categories/<slug>/index.html category descriptions
  *   ../recovered-additional/data/print-configs.json per-product print configuration
+ *   scripts/catalogue/product-images.json          pictures chosen for Available products (image audit)
  *
  * Writes:
  *   public/api/v1/catalogue/categories.json        category list (+ nav groups, sub-types)
@@ -19,6 +20,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { applyProductImages, readProductImages } from './product-images.mjs';
 import { PRODUCT_TYPES, productTypeFor } from './product-types.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -120,6 +122,8 @@ async function main() {
       print: normalisePrintConfig(printConfig),
     });
   }
+
+  applyProductImages(products, await readProductImages());
 
   const productsByCategory = groupBy(products, (p) => p.categorySlug);
 

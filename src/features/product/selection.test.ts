@@ -94,4 +94,11 @@ describe('gallery', () => {
     expect(galleryImages(load('drinkware-bottle-cello-swift')).some((i) => i.kind === 'mockup')).toBe(true);
     expect(galleryImages(load('apparel-polo-classic')).map((i) => i.src)).toContain('products/polo/front.png');
   });
+
+  it('shows only its own picture when one was made for the product, not the mockups it replaces', () => {
+    const flyer = load('flyer-standard');
+    expect(flyer.print?.mockups.front).toBeTruthy();
+    expect(galleryImages(flyer)).toEqual(flyer.images);
+    expect(flyer.images[0]?.kind).toBe('render');
+  });
 });

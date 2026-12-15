@@ -76,6 +76,7 @@ public/api/v1/catalogue/   mock catalogue API: categories, collections, 533 prod
 public/api/v1/studio/      mock Studio API: 532 product profiles (generated)
 scripts/
   catalogue/import-catalogue.mjs        builds the catalogue data from ../recovered (+ print configs)
+  catalogue/product-images.json         pictures of the 158 Available products: verdict, source and file
   catalogue/product-types.mjs           product-type rules used for the "Type" filter
   content/import-content.mjs            converts the original content/policy pages into structured blocks
   studio/build-studio-profiles.mjs      builds a Design Studio profile per product (print area, trim, sides, mockups, rights, product-view placements)
@@ -89,7 +90,7 @@ e2e/                       Playwright specs (routing, navigation, keyboard, axe 
 
 ## Data and media
 
-- `npm run data:import` regenerates `public/api/v1/catalogue/**` and `src/data/generated/navigation.json`; `npm run content:import` regenerates `src/data/generated/content/**`; `npm run studio:profiles` regenerates `public/api/v1/studio/**` and `src/data/generated/studio/profiles-meta.json` (run it after `data:import`); `npm run studio:families` regenerates `src/data/generated/studio/product-families.json` from the catalogue and `scripts/studio/data/original-studio-survey.json`. The catalogue and profile scripts read `../recovered` (and the print configs in `../recovered-additional`). Generated files are committed so the app runs without the recovered folders.
+- `npm run data:import` regenerates `public/api/v1/catalogue/**` and `src/data/generated/navigation.json`; `npm run data:images` applies the pictures chosen in `scripts/catalogue/product-images.json` (the import does too; see `docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md`); `npm run content:import` regenerates `src/data/generated/content/**`; `npm run studio:profiles` regenerates `public/api/v1/studio/**` and `src/data/generated/studio/profiles-meta.json` (run it after `data:import`); `npm run studio:families` regenerates `src/data/generated/studio/product-families.json` from the catalogue and `scripts/studio/data/original-studio-survey.json`. The catalogue and profile scripts read `../recovered` (and the print configs in `../recovered-additional`). Generated files are committed so the app runs without the recovered folders.
 - Media are referenced by path (e.g. `products/pens-2d/classic-front.png`) and resolved by `mediaUrl()`. In dev/preview `/media/*` is served from `../recovered-additional` then `../recovered` (override with `AARAPRINT_MEDIA_ROOTS`). In production set `VITE_MEDIA_BASE_URL` to the CDN.
 - `../recovered/` is read-only. Recovery scripts refuse to write inside it.
 
