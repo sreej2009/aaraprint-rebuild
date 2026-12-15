@@ -260,6 +260,8 @@ test.describe('Design it: flows', () => {
 
 test.describe('Design it: responsive', () => {
   test('G · the dialog fits and works at 1440, 1280, 820, 390 and 360 px', async ({ page }) => {
+    // Five visits and two Studio loads: 16 s alone, over 30 s beside two other heavy workers.
+    test.setTimeout(90_000);
     for (const [width, height] of [
       [1440, 900],
       [1280, 800],

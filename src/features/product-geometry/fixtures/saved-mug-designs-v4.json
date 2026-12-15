@@ -1,0 +1,280 @@
+[
+  {
+    "designId": "design_690356b4-6b76-4bbb-ae0d-0b8c204d591c",
+    "productSlug": "gift-mug-personalised",
+    "productId": "1b54e940-6ad8-407d-ac57-932a64a2f4f2",
+    "variantId": "c2a600a5-4d6a-4f8d-8a0c-20b765d85aad",
+    "name": "Personalised Mugs design",
+    "schemaVersion": 4,
+    "createdAt": 1797313723306,
+    "updatedAt": 1797313730519,
+    "revision": 5,
+    "fingerprint": "e0ba3fa94fda28e0-1719",
+    "currentVersionId": "version_363c0582-b013-4a52-96ee-c8fe881cb432",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 4,
+      "id": "design_690356b4-6b76-4bbb-ae0d-0b8c204d591c",
+      "name": "Personalised Mugs design",
+      "product": {
+        "slug": "gift-mug-personalised",
+        "productId": "1b54e940-6ad8-407d-ac57-932a64a2f4f2",
+        "familyId": "mug",
+        "variantId": "c2a600a5-4d6a-4f8d-8a0c-20b765d85aad",
+        "sku": "GIFT-MUG-PERSONALISED-HANDLE-WHITE",
+        "configuration": {
+          "options": {
+            "12d045e3-c3a2-44c8-9fe6-364efdb01183": "09dd80c6-f3de-452f-9af4-4e19ca9ea3b6"
+          },
+          "quantity": 1,
+          "orientation": "horizontal",
+          "studio": {},
+          "sameDesignBothSides": null
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 2700,
+            "heightPx": 1050,
+            "dpi": 300,
+            "bleedPx": 0,
+            "safeZonePx": 60,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved at 7fe5137",
+              "fontFamily": "Fraunces",
+              "fontSize": 93.75,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 318,
+              "y": 471.1,
+              "width": 2064,
+              "height": 107.81,
+              "id": "el_d6a00c4c-5aec-40e5-a42c-897f1dc3c358",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 2700,
+            "heightPx": 1050,
+            "dpi": 300,
+            "bleedPx": 0,
+            "safeZonePx": 60,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the mug",
+              "fontFamily": "Fraunces",
+              "fontSize": 93.75,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 318,
+              "y": 471.1,
+              "width": 2064,
+              "height": 107.81,
+              "id": "el_4faa958c-e10a-4391-b6a5-85d36d821684",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T05:48:43.306Z",
+        "updatedAt": "2026-12-15T05:48:50.519Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_363c0582-b013-4a52-96ee-c8fe881cb432",
+      "fingerprint": "e0ba3fa94fda28e0-1719",
+      "approvedAt": 1797313730519,
+      "variantId": "c2a600a5-4d6a-4f8d-8a0c-20b765d85aad",
+      "sku": "GIFT-MUG-PERSONALISED-HANDLE-WHITE",
+      "quantity": 1
+    }
+  },
+  {
+    "designId": "design_c01d7894-e79e-45f5-a7f0-9cddcd10f185",
+    "productSlug": "gift-mug-custom-black",
+    "productId": "da7a3146-7cbf-49c8-88f9-c7bc1f3950b4",
+    "variantId": "a3b4bbea-f03b-4fab-9a0c-cc00c2e1bed6",
+    "name": "Custom Mugs Black design",
+    "schemaVersion": 4,
+    "createdAt": 1797313731234,
+    "updatedAt": 1797313736150,
+    "revision": 5,
+    "fingerprint": "351c4f7ff28bc348-1717",
+    "currentVersionId": "version_12cc211e-1eff-4dec-86ce-4d396e60b65d",
+    "document": {
+      "format": "aaraprint.design",
+      "schemaVersion": 4,
+      "id": "design_c01d7894-e79e-45f5-a7f0-9cddcd10f185",
+      "name": "Custom Mugs Black design",
+      "product": {
+        "slug": "gift-mug-custom-black",
+        "productId": "da7a3146-7cbf-49c8-88f9-c7bc1f3950b4",
+        "familyId": "mug",
+        "variantId": "a3b4bbea-f03b-4fab-9a0c-cc00c2e1bed6",
+        "sku": "GIFT-MUG-CUSTOM-BLACK-FINISH-MATTE",
+        "configuration": {
+          "options": {
+            "1790cef6-a278-4c5b-99a1-a95467fef7c7": "6c587793-a851-4c63-86c5-ceb155e1de25"
+          },
+          "quantity": 1,
+          "orientation": "vertical",
+          "studio": {},
+          "sameDesignBothSides": null
+        }
+      },
+      "surfaces": [
+        {
+          "id": "front",
+          "label": "Front",
+          "print": {
+            "widthPx": 2700,
+            "heightPx": 1050,
+            "dpi": 300,
+            "bleedPx": 0,
+            "safeZonePx": 60,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": "#2f2a7a"
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Saved at 7fe5137",
+              "fontFamily": "Fraunces",
+              "fontSize": 93.75,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 318,
+              "y": 471.1,
+              "width": 2064,
+              "height": 107.81,
+              "id": "el_53a3ae1a-f914-4fab-ac06-327db49b2205",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "Back",
+          "print": {
+            "widthPx": 2700,
+            "heightPx": 1050,
+            "dpi": 300,
+            "bleedPx": 0,
+            "safeZonePx": 60,
+            "trim": {
+              "shape": "rectangle",
+              "cornerRadiusPx": 0
+            }
+          },
+          "background": {
+            "color": null
+          },
+          "elements": [
+            {
+              "name": null,
+              "rotation": 0,
+              "opacity": 1,
+              "locked": false,
+              "hidden": false,
+              "text": "Back of the mug",
+              "fontFamily": "Fraunces",
+              "fontSize": 93.75,
+              "fontWeight": 600,
+              "italic": false,
+              "underline": false,
+              "color": "#1b1f27",
+              "align": "center",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "placeholder": false,
+              "x": 318,
+              "y": 471.1,
+              "width": 2064,
+              "height": 107.81,
+              "id": "el_653a4bb5-dd3c-4bd0-b56e-653c633770ca",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "assets": {},
+      "meta": {
+        "createdAt": "2026-12-15T05:48:51.234Z",
+        "updatedAt": "2026-12-15T05:48:56.150Z",
+        "revision": 5
+      }
+    },
+    "approval": {
+      "versionId": "version_12cc211e-1eff-4dec-86ce-4d396e60b65d",
+      "fingerprint": "351c4f7ff28bc348-1717",
+      "approvedAt": 1797313736150,
+      "variantId": "a3b4bbea-f03b-4fab-9a0c-cc00c2e1bed6",
+      "sku": "GIFT-MUG-CUSTOM-BLACK-FINISH-MATTE",
+      "quantity": 1
+    }
+  }
+]

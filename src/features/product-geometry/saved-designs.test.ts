@@ -6,7 +6,7 @@ import type { Product } from '@/lib/catalogue/types';
 import { approvalStatus } from '@/features/studio/approval/approval';
 import { sampleDesignFor } from '@/features/studio/demo/sample-design';
 import { designFingerprint, fingerprintVersion } from '@/features/studio/persistence/fingerprint';
-import type { DesignApproval } from '@/features/studio/persistence/records';
+import type { DesignApproval, DesignRecord } from '@/features/studio/persistence/records';
 import type { StudioProfile } from '@/features/studio/profile/types';
 import { createBlankDesign, createShapeElement } from '@/features/studio/schema/create';
 import type { DesignDocument } from '@/features/studio/schema/types';
@@ -15,6 +15,7 @@ import { createStudioStore } from '@/features/studio/store';
 import { readProduct, readProfile } from '@/features/studio/testing/catalogue-fixtures';
 import { printFromProfile } from './resolve';
 import { productGeometry } from './session';
+import savedMugs from './fixtures/saved-mug-designs-v4.json';
 
 /**
  * Saved designs and Phase 1's sizing rules (owner requirement): a design saved before a rule — a
@@ -101,6 +102,26 @@ describe('v4 → v5: every saved design opens unchanged, with the same approval'
     expect(designFingerprint(restored)).toBe(designFingerprint(marked));
     const v3 = asVersion(savedBeforePhase1('business-card-classic'), 3);
     expect(designFingerprint(restore(v3))).toBe(designFingerprint(v3));
+  });
+
+  // Saved and approved in the browser by the 7fe5137 build (BC-4), copied from its storage unedited.
+  it.each(savedMugs as unknown as DesignRecord[])('a real saved mug ($productSlug) opens unchanged and stays approved', (record) => {
+    expect(record.schemaVersion).toBe(4);
+    const restored = restore(record.document as DesignDocument);
+    const approval = record.approval as DesignApproval;
+    expect(restored.schemaVersion).toBe(5);
+    expect(asVersion(restored, 4)).toEqual(record.document);
+    expect(designFingerprint(restored)).toBe(record.fingerprint);
+    expect(approvalStatus(approval, restored)).toBe('approved');
+    expect(productGeometry(readProduct(record.productSlug), readProfile(record.productSlug)).mismatch(restored)).toEqual([]);
+    // Opening it in the Studio changes nothing; an edit does make the approval stale, and Undo restores it.
+    const store = storeFor(restored);
+    store.getState().actions.syncProductVariant(restored.product.variantId);
+    expect(store.getState().document).toEqual(restored);
+    store.getState().actions.execute('Clear front', (d) => ({ ...d, surfaces: d.surfaces.map((s, i) => (i === 0 ? { ...s, elements: [] } : s)) }));
+    expect(approvalStatus(approval, store.getState().document)).toBe('changed');
+    store.getState().actions.undo();
+    expect(approvalStatus(approval, store.getState().document)).toBe('approved');
   });
 
   it('the fingerprint rule: v5 only for die-cut paths, so no older design ever moves', () => {
