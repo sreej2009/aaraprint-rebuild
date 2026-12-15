@@ -126,7 +126,7 @@ export const typeScale: { token: string; size: string; lineHeight: string; usage
   { token: 'text-h1', size: '28–32px (fluid)', lineHeight: '1.2', usage: 'Page titles', sample: 'Classic visiting cards' },
   { token: 'text-h2', size: '24px', lineHeight: '1.3', usage: 'Section titles', sample: 'Quantity and pricing' },
   { token: 'text-h3', size: '18px', lineHeight: '1.4', usage: 'Card and panel titles', sample: 'Print specifications' },
-  { token: 'text-lead', size: '18px', lineHeight: '1.6', usage: 'Intro paragraphs', sample: 'Design online, see exactly what will print, and pay on delivery.' },
+  { token: 'text-lead', size: '18px', lineHeight: '1.6', usage: 'Intro paragraphs', sample: 'Design online, see exactly what will print, and approve it.' },
   { token: 'text-body', size: '16px', lineHeight: '1.6', usage: 'Body text, inputs', sample: 'Most orders go to print within 24–48 hours.' },
   { token: 'text-body-sm', size: '14px', lineHeight: '1.5', usage: 'UI labels, tables', sample: 'Dispatch in 2–3 days' },
   { token: 'text-caption', size: '12px', lineHeight: '1.4', usage: 'Badges, helper text', sample: '₹1.52 per card · Save 33%' },

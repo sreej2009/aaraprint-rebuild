@@ -208,10 +208,10 @@ export function FormsDemo() {
               <RadioGroup
                 label="Payment method"
                 variant="cards"
-                defaultValue="cod"
+                defaultValue="upi"
                 options={[
-                  { value: 'cod', label: 'Pay on delivery', description: 'Pay the courier in cash or UPI when your order arrives.' },
-                  { value: 'online', label: 'Pay online', description: 'UPI, cards and netbanking — coming later.', disabled: true },
+                  { value: 'upi', label: 'UPI', description: 'Pay from any UPI app.' },
+                  { value: 'card', label: 'Card or netbanking', description: 'Coming later.', disabled: true },
                 ]}
               />
             </div>

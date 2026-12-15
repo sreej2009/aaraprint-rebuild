@@ -1,4 +1,4 @@
-import { CircleCheck, Clock, PenTool, RefreshCcw, ShoppingCart, Truck, Upload, Wallet } from 'lucide-react';
+import { CircleCheck, Clock, PenTool, RefreshCcw, ShoppingCart, Truck, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
@@ -237,10 +237,6 @@ export function PurchasePanel({ product, categoryName, session, availability = a
           <span>
             Dispatched in {product.dispatchDays ? `${product.dispatchDays.min}–${product.dispatchDays.max}` : `${business.dispatchDays.min}–${business.dispatchDays.max}`} days
           </span>
-        </li>
-        <li className="flex items-start gap-2.5">
-          <Wallet aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-accent-strong" />
-          <span>Pay on delivery</span>
         </li>
         <li className="flex items-start gap-2.5">
           <CircleCheck aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-accent-strong" />

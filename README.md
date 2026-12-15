@@ -130,7 +130,7 @@ e2e/                       Playwright specs (routing, navigation, keyboard, axe 
 | 3 | Design Studio core — all customisable products, flat artwork view, desktop/tablet/phone | ✅ Done (plan §18.19) |
 | 4 | Studio advanced (snapping, QR, preflight, on-product apparel & wrap modes, options panel) | In progress: M1 product view, M2 on-product workspace, M3 product colour, M4 pens and mugs done (plan §19); workflow parity track M1 schema v3 + product family registry, M2 product options UI, M3 "Design it" entry workflow, M4 product-first Studio workspace, M4-C photo-frame correction, M4-C2 photo-frame rendering and M5 Review → Approve → design attached → cart and M6 print check and proof workflow done (plan §21) |
 | 5 | 3D previews and remaining product modes | — |
-| 6 | Cart, checkout (pay on delivery), accounts, tracking — needs backend | — |
+| 6 | Cart, checkout, accounts, tracking — needs backend | — |
 | 7 | Polish, performance, SEO and launch | — |
 
 ## Test results (end of Phase 2)

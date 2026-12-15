@@ -3,7 +3,7 @@ import type { MetaDescriptor } from 'react-router';
 export const SITE_NAME = 'Aaraprint';
 const SITE_URL = (import.meta.env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
 const DEFAULT_DESCRIPTION =
-  'Design and order visiting cards, stationery, signage, apparel, mugs and gifts online. Print-checked files, pay on delivery and free shipping across India over ₹1,999.';
+  'Design and order visiting cards, stationery, signage, apparel, mugs and gifts online. Print-checked files and free shipping across India over ₹1,999.';
 
 export interface SeoInput {
   /** Page title without the site name. Omit for the home page. */

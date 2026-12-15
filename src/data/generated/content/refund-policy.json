@@ -152,22 +152,6 @@
           "items": [
             [
               {
-                "text": "Pay on delivery, with an account:",
-                "strong": true
-              },
-              {
-                "text": " open the order in "
-              },
-              {
-                "text": "your orders",
-                "href": "/account/orders"
-              },
-              {
-                "text": " and choose “Cancel order”. It's cancelled straight away and we email you a confirmation."
-              }
-            ],
-            [
-              {
                 "text": "Paid online, or a guest order:",
                 "strong": true
               },
@@ -382,15 +366,6 @@
               },
               {
                 "text": " refunded to the original payment method (UPI, card or netbanking) through Razorpay."
-              }
-            ],
-            [
-              {
-                "text": "Pay on delivery:",
-                "strong": true
-              },
-              {
-                "text": " refunded by bank transfer or UPI to an account you share with us. We don't refund in cash."
               }
             ],
             [

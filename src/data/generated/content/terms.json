@@ -195,15 +195,6 @@
           "items": [
             [
               {
-                "text": "Pay on delivery:",
-                "strong": true
-              },
-              {
-                "text": " pay the courier when your order arrives. Nothing is charged online."
-              }
-            ],
-            [
-              {
                 "text": "Pay online:",
                 "strong": true
               },
