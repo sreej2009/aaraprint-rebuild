@@ -9,7 +9,10 @@ async function brokenImages(page: Page) {
       await new Promise((resolve) => setTimeout(resolve, 60));
     }
     window.scrollTo(0, 0);
-    // Wait for every image that started loading to finish or fail (at most 10 s).
+    // A lazy image the quick scroll passed before it started loading would never load and look
+    // broken on a busy machine, so ask for every image now.
+    for (const img of document.images) img.loading = 'eager';
+    // Wait for every image still loading to finish or fail (at most 10 s).
     const settled = (img: HTMLImageElement) =>
       new Promise((resolve) => {
         img.addEventListener('load', resolve, { once: true });
@@ -110,6 +113,17 @@ test.describe('homepage', () => {
     await page.goBack();
     await page.getByRole('main').getByRole('link', { name: /^Corporate teams/ }).click();
     await expect(page).toHaveURL(/\/categories\/stationery-letterheads-notebooks\?type=desk-gifting$/);
+  });
+
+  test('the category band under the hero names every category and can be paused', async ({ page }) => {
+    await page.goto('/');
+    const band = page.getByTestId('category-marquee');
+    for (const name of ['Visiting Cards', 'Pens', 'Umbrellas & Rainwear']) await expect(band.getByText(name, { exact: true }).first()).toBeAttached();
+    const pause = band.getByRole('button', { name: 'Pause the category band' });
+    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+    await pause.click();
+    await expect(band.getByRole('button', { name: 'Play the category band' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(band).toHaveClass(/is-paused/);
   });
 
   test('featured products open product pages at their catalogue prices', async ({ page }) => {

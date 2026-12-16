@@ -10,6 +10,9 @@ export async function loader() {
 
 export const meta: Route.MetaFunction = ({ location }) => seo({ title: 'Photo and model credits', path: location.pathname });
 
+/** Fonts the site uses that the Studio doesn't offer: the homepage headlines. */
+const SITE_FONTS = [{ family: 'Archivo', copyright: 'The Archivo Project Authors' }];
+
 const linkClasses = 'font-medium text-accent-strong underline decoration-accent-strong/30 underline-offset-2 hover:decoration-accent-strong';
 
 export default function Credits({ loaderData }: Route.ComponentProps) {
@@ -41,7 +44,7 @@ export default function Credits({ loaderData }: Route.ComponentProps) {
           :
         </p>
         <ul className="flex flex-col gap-1 text-body-sm text-fg-muted">
-          {STUDIO_FONTS.map((font) => (
+          {[...STUDIO_FONTS, ...SITE_FONTS].map((font) => (
             <li key={font.family}>
               <span className="font-medium text-fg">{font.family}</span> — © {font.copyright}
             </li>

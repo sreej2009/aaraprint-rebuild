@@ -1,6 +1,6 @@
-import frauncesItalicUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url';
-import frauncesLatinUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+import archivoLatinUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { CategoryDiscovery } from '@/features/home/category-discovery';
+import { CategoryMarquee } from '@/features/home/category-marquee';
 import { ClosingCta } from '@/features/home/closing-cta';
 import { Customise } from '@/features/home/customise';
 import { FeaturedProducts } from '@/features/home/featured-products';
@@ -15,11 +15,8 @@ import { getProductSummaries } from '@/lib/catalogue/catalogue.server';
 import { seo } from '@/lib/seo';
 import type { Route } from './+types/home';
 
-/** The headline font, upright and italic (React preloads the hero picture itself: it has fetchPriority="high"). */
-export const links: Route.LinksFunction = () => [
-  { rel: 'preload', href: frauncesLatinUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-  { rel: 'preload', href: frauncesItalicUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-];
+/** The headline font (React preloads the hero picture itself: it has fetchPriority="high"). */
+export const links: Route.LinksFunction = () => [{ rel: 'preload', href: archivoLatinUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' }];
 
 export const meta: Route.MetaFunction = () => seo({ path: '/' });
 
@@ -37,6 +34,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col bg-home-canvas text-home-ink">
       <Hero />
+      <CategoryMarquee />
       <CategoryDiscovery />
       <FeaturedProducts products={loaderData.featured} />
       <WhyAaraprint />

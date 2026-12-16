@@ -53,27 +53,30 @@
   --color-guide-safe: #0b7f5c;
   --color-guide-snap: #f23da4;
 
-  /* Homepage (premium redesign, Dec 2026): warm off-white, deep charcoal and the logo's orange. Used by src/features/home only */
+  /* Homepage (premium redesign, Dec 2026): warm off-white, the logo's navy and orange. Used by src/features/home only */
   --color-home-canvas: #f7f4ee; /* warm off-white page */
-  --color-home-ink: #1c1b19; /* deep charcoal text and dark sections */
-  --color-home-ink-muted: #5c5952; /* secondary text on the light homepage surfaces */
-  --color-home-on-ink-muted: #b7b2a8; /* secondary text on home-ink */
+  --color-home-ink: #161a3a; /* navy-black ink: text */
+  --color-home-ink-muted: #545a72; /* secondary text on the light homepage surfaces */
+  --color-home-on-ink-muted: #b8bedb; /* secondary text on home-ink */
   --color-home-line: #e2ddd2; /* decorative rules */
-  --color-home-accent: #1c1b19; /* charcoal: actions, links and focus */
-  --color-home-accent-hover: #3b3833;
-  --color-home-on-accent-muted: #b7b2a8; /* secondary text on charcoal */
+  --color-home-accent: #121c60; /* logo navy: actions, links, headings and dark bands */
+  --color-home-accent-hover: #1f2d8a;
+  --color-home-on-accent-muted: #b8bedb; /* secondary text on navy */
   --color-home-orange: #db4605; /* logo orange: large text, icons and fills only */
   --color-home-orange-strong: #b13804; /* orange for small text */
   --color-home-sand: #eee9df; /* product tiles */
-  --color-home-mist: #e7e2d8; /* selected and quiet surfaces */
+  --color-home-mist: #e7e9f3; /* navy-tinted quiet surfaces */
   --color-home-orange-soft: #f9e6da;
-  --color-home-navy: #121c60; /* logo navy, for the logo and rare details */
+  --color-home-orange-light: #ff8a4c; /* orange for small text on navy */
+  --color-home-navy: #121c60; /* logo navy (same as home-accent) */
 
   /* ------------------------------------------------------------ Typography */
   --font-*: initial;
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
   --font-display: 'Manrope Variable', 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif; /* homepage display headlines */
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  /* Homepage headlines: Archivo (SIL OFL), set wide and heavy. */
+  --font-headline: 'Archivo Variable', 'Arial Black', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   --text-*: initial;
@@ -252,9 +255,41 @@
   }
 }
 
+/* The category band under the hero: two copies of the list side by side, moved left by one copy,
+   so the loop is seamless. It holds still for reduced motion, while hovered and when paused. */
+@keyframes home-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-marquee-track {
+    animation: home-marquee 70s linear infinite;
+  }
+
+  .home-marquee:hover .home-marquee-track,
+  .home-marquee.is-paused .home-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* With no motion there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee-toggle {
+    display: none;
+  }
+}
+
 /* The hero's picture and 3D canvas fade out at their edges (all background there), so a one-step
    colour difference from WebP compression or a GPU never shows as a box on the page. */
 .home-hero-frame {
   mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
+}
+
+/* Homepage headline type: Archivo set wide (its width axis runs 62% to 125%). */
+@utility headline {
+  font-family: var(--font-headline);
+  font-stretch: 118%;
 }

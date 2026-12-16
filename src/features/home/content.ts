@@ -1,4 +1,4 @@
-import { categoryHref } from '@/lib/catalogue/navigation';
+import { categories, categoryHref } from '@/lib/catalogue/navigation';
 import { IMAGES, type HomeImage } from './imagery';
 
 export interface HomeTile {
@@ -25,6 +25,15 @@ export const DISCOVERY: HomeTile[] = [
   { title: 'Photo Gifts', text: 'Frames, albums and keepsakes made from your photos.', href: category('mugs-albums-gifts', 'frames-albums'), image: IMAGES.acrylicFrame },
   { title: 'Stationery', text: 'Letterheads, envelopes, notebooks and invitations.', href: category('stationery-letterheads-notebooks'), image: IMAGES.envelopes },
 ];
+
+/** How many products a tile leads to: its category's count, or its product type's when the link filters to one. */
+export function tileProductCount(href: string): number | null {
+  const [path, query = ''] = href.split('?');
+  const category = categories.find((c) => categoryHref(c.slug) === path);
+  if (!category) return null;
+  const type = new URLSearchParams(query).get('type');
+  return type ? (category.types.find((t) => t.slug === type)?.productCount ?? null) : category.productCount;
+}
 
 /** Who prints with Aaraprint, each linking to where they would start. */
 export const USE_CASES: HomeTile[] = [

@@ -19,6 +19,22 @@ const REASONS = [
   { title: 'Free shipping over ₹1,999', text: 'A flat ₹99 on smaller orders, delivered across India.', href: '/shipping' },
 ] as const;
 
+/** Figures from the catalogue and the shipping and refund policies. */
+const FIGURES = [
+  { value: String(totalProducts), label: 'products to personalise' },
+  { value: String(categories.length), label: 'categories, from cards to umbrellas' },
+  { value: '7 days', label: 'to tell us, for a free reprint' },
+  { value: '₹1,999', label: 'and up ships free' },
+];
+
+/** Navy first, plain between, the orange tint last. */
+const FIGURE_TONES = [
+  'bg-home-accent text-home-canvas [&_dt]:text-home-on-accent-muted',
+  'bg-home-canvas text-home-accent [&_dt]:text-home-ink-muted',
+  'bg-home-canvas text-home-accent [&_dt]:text-home-ink-muted',
+  'bg-home-orange-soft text-home-orange-strong [&_dt]:text-home-ink-muted',
+];
+
 /** Section E: an editorial list rather than icon cards. */
 export function WhyAaraprint() {
   return (
@@ -26,24 +42,30 @@ export function WhyAaraprint() {
       <div className="container-page grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
           <Eyebrow>Why Aaraprint</Eyebrow>
-          <h2 id="why-heading" className={cn(titleClasses, 'text-home-ink')}>
-            Careful from the first proof to the <span className="text-home-orange italic">last box.</span>
+          <h2 id="why-heading" className={cn(titleClasses, 'text-home-accent')}>
+            Careful from the first proof to the <span className="text-home-orange">last box.</span>
           </h2>
-          <p className="max-w-md text-lead text-home-ink-muted">
-            {totalProducts} products across {categories.length} categories, each one designed by you and checked by us.
-          </p>
+          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-home-line bg-home-line">
+            {FIGURES.map((figure, index) => (
+              <div key={figure.label} className={cn('flex flex-col gap-1.5 p-5 md:p-6', FIGURE_TONES[index] ?? FIGURE_TONES[1])}>
+                {/* The label reads first; the figure is shown above it. */}
+                <dt className="order-2 text-body-sm">{figure.label}</dt>
+                <dd className="order-1 headline text-[2rem] leading-none font-[800] tracking-[-0.02em] tabular-nums md:text-[2.5rem]">{figure.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <ol className="flex flex-col">
           {REASONS.map((reason, index) => (
             <li key={reason.title} className="home-reveal grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 border-t border-home-line py-7 first:border-t-0 first:pt-0 md:grid-cols-[5rem_1fr] md:py-9 md:first:border-t md:first:pt-9">
-              <span aria-hidden="true" className="font-serif text-[2rem] leading-none font-[380] text-home-orange tabular-nums md:text-[2.75rem]">
+              <span aria-hidden="true" className="headline text-[1.75rem] leading-none font-[800] text-home-orange tabular-nums md:text-[2.25rem]">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <div className="flex flex-col gap-2">
-                <h3 className="font-serif text-[1.5rem] leading-tight font-[450] tracking-[-0.015em] text-home-ink md:text-[1.875rem]">{reason.title}</h3>
+                <h3 className="headline text-[1.3125rem] leading-tight font-[750] tracking-[-0.015em] text-home-accent md:text-[1.625rem]">{reason.title}</h3>
                 <p className="max-w-xl text-body text-home-ink-muted md:text-lead">{reason.text}</p>
                 {'href' in reason && (
-                  <Link to={reason.href} className="mt-1 inline-flex w-fit items-center gap-1.5 text-body-sm font-semibold text-home-ink underline decoration-home-line underline-offset-4 hover:decoration-home-ink">
+                  <Link to={reason.href} className="mt-1 inline-flex w-fit items-center gap-1.5 text-body-sm font-semibold text-home-accent underline decoration-home-orange underline-offset-4 hover:decoration-home-accent">
                     {reason.href === '/shipping' ? 'Shipping details' : 'Refund and reprint policy'} <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 )}

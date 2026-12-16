@@ -1,4 +1,4 @@
-import { ArrowRight, PenLine, RefreshCcw, Truck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { productHref } from '@/features/catalogue/links';
@@ -15,13 +15,6 @@ export const CUSTOMISE_SLUG = 'business-card-standard';
 /** A picture of the 3D scene at rest (scripts/home/capture-hero.mjs), shown first and wherever 3D isn't drawn. */
 export const HERO_STILL = `${import.meta.env.BASE_URL}home/hero-composition.webp`;
 const HERO_STILL_ALT = 'Printed products made with your design: a kraft paper bag, an A5 flyer, a tri-fold brochure, a printed box, a mug, business cards and a roll of labels';
-
-/** Only promises the site already makes (shipping and refund pages). */
-const SUPPORT = [
-  { Icon: PenLine, text: 'Design online, see it before it prints' },
-  { Icon: Truck, text: 'Free shipping over ₹1,999' },
-  { Icon: RefreshCcw, text: 'Free reprint if it’s wrong' },
-];
 
 declare global {
   interface Window {
@@ -44,7 +37,7 @@ function useLiveScene() {
     let cancelled = false;
     const start = () => {
       // The textures use the page's fonts: wait for them, so the first frame is the final one.
-      Promise.all([document.fonts.load('400 100px "Fraunces Variable"'), document.fonts.load('600 40px "Inter Variable"')])
+      Promise.all([document.fonts.load('800 100px "Archivo Variable"'), document.fonts.load('600 40px "Inter Variable"')])
         .catch(() => {})
         .then(() => !cancelled && setLive(true));
     };
@@ -84,7 +77,7 @@ function HeroVisual() {
       data-scene={drawn ? '3d' : 'still'}
       className="home-hero-frame relative mx-auto aspect-[6/5] w-full max-w-[44rem] motion-safe:animate-[home-rise_900ms_var(--ease-standard)_120ms_both] lg:max-w-none"
     >
-      <img src={HERO_STILL} alt={HERO_STILL_ALT} width={1320} height={1100} fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-contain" />
+      <img src={HERO_STILL} alt={HERO_STILL_ALT} width={1320} height={1100} fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-contain mix-blend-darken" />
       {live && (
         <div className={cn('absolute inset-0 transition-opacity duration-700 ease-standard', drawn ? 'opacity-100' : 'opacity-0')}>
           <Suspense fallback={null}>
@@ -102,10 +95,10 @@ export function Hero() {
       <div className="container-page grid items-center gap-8 pt-8 pb-14 md:gap-10 md:pt-12 md:pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pt-10 lg:pb-14">
         <div className="relative z-10 flex flex-col items-start gap-6 motion-safe:animate-[home-rise_700ms_var(--ease-standard)_both] md:gap-7">
           <Eyebrow>Custom printing & merchandise</Eyebrow>
-          <h1 id="hero-heading" className="font-serif text-[clamp(3rem,1.4rem+6.4vw,6.25rem)] leading-[0.95] font-[450] tracking-[-0.035em] text-home-ink">
+          <h1 id="hero-heading" className="headline text-[clamp(2.625rem,1.3rem+5vw,5rem)] leading-[0.98] font-[800] tracking-[-0.03em] text-home-accent">
             Your ideas.
             <br />
-            <span className="text-home-orange italic">Beautifully</span> printed.
+            <span className="text-home-orange">Beautifully</span> printed.
           </h1>
           <p className="max-w-md text-[1.0625rem] leading-relaxed text-home-ink-muted md:text-[1.1875rem]">
             Business cards, packaging, mugs and more, designed by you in our online studio and printed with care.
@@ -118,14 +111,6 @@ export function Hero() {
               Start Customising
             </Link>
           </div>
-          <ul aria-label="Ordering with Aaraprint" className="mt-1 flex flex-col gap-2.5 text-body-sm text-home-ink-muted sm:flex-row sm:flex-wrap sm:gap-x-6">
-            {SUPPORT.map(({ Icon, text }) => (
-              <li key={text} className="inline-flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-4 text-home-orange" />
-                {text}
-              </li>
-            ))}
-          </ul>
         </div>
         <HeroVisual />
       </div>

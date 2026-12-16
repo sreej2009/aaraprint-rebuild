@@ -83,23 +83,22 @@ export function Showcase3D({ products }: { products: ShowcaseProduct[] }) {
                   tabIndex={i === index ? 0 : -1}
                   className={cn(
                     'flex min-h-11 items-center justify-between gap-4 rounded-full border px-4 text-left text-body font-medium transition-colors lg:min-h-16 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-b lg:px-0',
-                    i === index ? 'border-home-ink bg-home-ink text-home-canvas lg:border-home-line lg:bg-transparent lg:text-home-ink' : 'border-home-line text-home-ink-muted hover:text-home-ink',
+                    i === index ? 'border-home-accent bg-home-accent text-home-canvas lg:border-home-line lg:bg-transparent lg:text-home-accent' : 'border-home-line text-home-ink-muted hover:text-home-accent',
                   )}
                 >
-                  <span className={cn('lg:font-serif lg:text-[1.625rem] lg:leading-none lg:tracking-[-0.02em]', i === index && 'lg:text-home-ink')}>{product.item.label}</span>
+                  <span className={cn('lg:headline lg:text-[1.375rem] lg:leading-none lg:font-[750] lg:tracking-[-0.02em]', i === index && 'lg:text-home-accent')}>{product.item.label}</span>
                   <span aria-hidden="true" className={cn('hidden size-2 rounded-full bg-home-orange lg:block', i === index ? 'opacity-100' : 'opacity-0')} />
                 </button>
               ))}
             </div>
             <div className="flex flex-col items-start gap-3">
               <p className="text-body-sm text-home-ink-muted">Shown on</p>
-              <p className="text-lead font-semibold text-home-ink">{current.name}</p>
-              <p className="flex items-center gap-3 text-body text-home-ink">
-                <span>
-                  <span className="text-home-ink-muted">from </span>
-                  <span className="font-semibold tabular-nums">{formatINR(current.fromPriceCents)}</span>
+              <p className="headline text-[1.375rem] leading-tight font-[750] text-home-accent">{current.name}</p>
+              <p className="flex items-center gap-3 text-body text-home-accent">
+                <span className="inline-flex items-baseline gap-1 rounded-full bg-home-mist px-3 py-1 text-body-sm">
+                  from <span className="text-body font-semibold tabular-nums">{formatINR(current.fromPriceCents)}</span>
                 </span>
-                {current.comingSoon && <span className="rounded-full bg-home-mist px-2.5 py-0.5 text-caption font-semibold text-home-ink">Coming soon</span>}
+                {current.comingSoon && <span className="rounded-full bg-home-orange-soft px-2.5 py-0.5 text-caption font-semibold text-home-orange-strong">Coming soon</span>}
               </p>
               <Link to={productHref(current.item.slug)} className={cn(cta.secondary, 'mt-2')}>
                 {current.comingSoon ? 'See the product' : 'Design your own'} <ArrowRight aria-hidden="true" className="size-4.5" />
@@ -114,15 +113,21 @@ export function Showcase3D({ products }: { products: ShowcaseProduct[] }) {
             aria-labelledby={`showcase-tab-${current.item.slug}`}
             data-testid="showcase-stage"
             data-live={live ? 'true' : 'false'}
-            className="relative aspect-[4/3] overflow-hidden rounded-lg border border-home-line bg-home-sand"
+            className="relative aspect-[4/3] overflow-hidden rounded-lg border border-home-line bg-home-mist"
           >
+            {live && (
+              <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-home-canvas/90 px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-home-accent uppercase backdrop-blur-sm">
+                <span className="size-1.5 rounded-full bg-home-orange motion-safe:animate-pulse" />
+                Live 3D · drag to turn
+              </span>
+            )}
             {live ? (
               <Suspense fallback={null}>
                 <ShowcaseStage key={current.item.slug} item={current.item} reducedMotion={reducedMotion} onFallback={fallBack} />
               </Suspense>
             ) : (
               <>
-                {current.picture && <HomePicture image={current.picture} tone="sand" className="absolute inset-0" imgClassName={current.picture.cutout ? 'p-[10%]' : undefined} />}
+                {current.picture && <HomePicture image={current.picture} tone="mist" className="absolute inset-0" imgClassName={current.picture.cutout ? 'p-[10%]' : undefined} />}
                 {capable && !failed.has(current.item.slug) && (
                   <button type="button" onClick={ask} className={cn(cta.primary, 'absolute bottom-5 left-1/2 -translate-x-1/2')}>
                     <Box aria-hidden="true" className="size-4.5" /> View in 3D

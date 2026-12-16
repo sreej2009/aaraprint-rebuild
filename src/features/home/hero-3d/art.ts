@@ -1,10 +1,13 @@
 /**
  * The sample artwork printed on the hero's products, drawn at runtime on canvases (no image files,
  * no third-party artwork). Every design is invented for the hero: "YOUR LOGO" marks and made-up
- * event copy, in the homepage's charcoal, cream and logo orange.
+ * event copy, in the logo's navy and orange on cream.
  */
 
-export const INK = '#1c1b19';
+/** The logo's navy: the dark ink of every sample design. */
+export const INK = '#121c60';
+/** Deeper navy for the glossy card fronts, which the studio light brightens. */
+const INK_DEEP = '#080d33';
 export const CREAM = '#f7f4ee';
 export const ORANGE = '#db4605';
 export const PEACH = '#f4c9ae';
@@ -12,7 +15,8 @@ export const SAGE = '#a7b59c';
 export const KRAFT = '#b88a5a';
 
 const SANS = "'Inter Variable', 'Inter', system-ui, sans-serif";
-const SERIF = "'Fraunces Variable', Georgia, serif";
+/** The homepage headline face, so the sample designs match the page. */
+const DISPLAY = "'Archivo Variable', 'Arial Black', sans-serif";
 
 function sheet(width: number, height: number, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -57,10 +61,10 @@ function rule(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.fillRect(x, y, w, h);
 }
 
-/** Business card front (89 × 51 mm): charcoal, orange mark, cream type. */
+/** Business card front (89 × 51 mm): navy, orange mark, cream type. */
 export const cardFront = () =>
   sheet(890, 510, (ctx, w, h) => {
-    rule(ctx, 0, 0, w, h, INK);
+    rule(ctx, 0, 0, w, h, INK_DEEP);
     mark(ctx, 120, 140, 52, ORANGE);
     text(ctx, 'YOUR LOGO', 200, 160, 54, CREAM, { weight: 700, spacing: 4 });
     rule(ctx, 70, 300, 120, 6, ORANGE);
@@ -100,8 +104,8 @@ export const flyer = () =>
     ctx.quadraticCurveTo(300, 400, w, 560);
     ctx.lineTo(w, 600);
     ctx.fill();
-    text(ctx, 'Summer', 60, 730, 110, INK, { weight: 500, font: SERIF });
-    text(ctx, 'Market', 60, 840, 110, ORANGE, { weight: 500, font: SERIF });
+    text(ctx, 'Summer', 60, 730, 110, INK, { weight: 800, font: DISPLAY, spacing: -2 });
+    text(ctx, 'Market', 60, 840, 110, ORANGE, { weight: 800, font: DISPLAY, spacing: -2 });
     text(ctx, 'SAT 12 · 10 AM – 6 PM', 64, 920, 30, INK, { weight: 600, spacing: 3 });
     rule(ctx, 64, 960, w - 128, 3, INK);
     text(ctx, 'yourbrand.example', 64, 1010, 26, '#5c5952', { weight: 500 });
@@ -125,8 +129,8 @@ export const brochure = () =>
     }
     ctx.globalAlpha = 1;
     // Middle panel: text.
-    text(ctx, 'What', p + 44, 200, 64, INK, { weight: 500, font: SERIF });
-    text(ctx, 'we make', p + 44, 270, 64, INK, { weight: 500, font: SERIF });
+    text(ctx, 'What', p + 44, 200, 64, INK, { weight: 800, font: DISPLAY, spacing: -2 });
+    text(ctx, 'we make', p + 44, 270, 64, INK, { weight: 800, font: DISPLAY, spacing: -2 });
     for (let i = 0; i < 6; i++) rule(ctx, p + 44, 340 + i * 44, p - 88 - (i % 3) * 60, 12, '#c9c3b6');
     rule(ctx, p + 44, 660, 90, 8, ORANGE);
     // Right panel: the cover.
@@ -204,7 +208,7 @@ export const mugWrap = () =>
     ctx.bezierCurveTo(360, 180, 700, 420, w, 260);
     ctx.lineTo(w, h);
     ctx.fill();
-    text(ctx, 'good morning', w / 2, 212, 150, INK, { weight: 450, font: SERIF, align: 'center' });
+    text(ctx, 'good morning', w / 2, 208, 128, INK, { weight: 800, font: DISPLAY, align: 'center', spacing: -3 });
     mark(ctx, 720, 430, 56, CREAM);
   });
 

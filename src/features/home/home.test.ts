@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { isComingSoon } from '@/lib/catalogue/launch';
 import { categories } from '@/lib/catalogue/navigation';
 import type { ProductSummary } from '@/lib/catalogue/types';
-import { DISCOVERY, USE_CASES } from './content';
+import { DISCOVERY, USE_CASES, tileProductCount } from './content';
 import { FEATURED_SLUGS, isFeaturable, selectFeatured } from './featured';
 import { IMAGES, rightsOf } from './imagery';
 import { SHOWCASE_ITEMS, selectShowcase } from './showcase/showcase-items';
@@ -61,6 +61,15 @@ describe('homepage links', () => {
       expect(category, `${title}: ${href}`).toBeDefined();
       expect(!type || category!.types.some((t) => t.slug === type), `${title}: ${href}`).toBe(true);
     }
+  });
+
+  it('count each tile’s products from the catalogue: its category, or the product type it filters to', () => {
+    for (const { title, href } of DISCOVERY) expect(tileProductCount(href), title).toBeGreaterThan(0);
+    const visiting = categories.find((c) => c.slug === 'visiting-cards')!;
+    expect(tileProductCount('/categories/visiting-cards')).toBe(visiting.productCount);
+    const gifts = categories.find((c) => c.slug === 'mugs-albums-gifts')!;
+    expect(tileProductCount('/categories/mugs-albums-gifts?type=frames-albums')).toBe(gifts.types.find((t) => t.slug === 'frames-albums')!.productCount);
+    expect(tileProductCount('/categories/no-such-range')).toBeNull();
   });
 
   it('shows nine discovery categories and five use cases', () => {

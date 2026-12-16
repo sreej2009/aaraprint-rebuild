@@ -1,9 +1,8 @@
-import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 import { USE_CASES } from './content';
 import { HomePicture } from './home-image';
-import { SectionHeading } from './ui';
+import { ArrowBadge, SectionHeading } from './ui';
 
 /** Two wide tiles, then three tall ones on desktop; one wide and a 2 × 2 grid on smaller screens. */
 const LAYOUT = [
@@ -29,15 +28,12 @@ export function UseCases() {
             <li key={tile.title} className={cn('relative', LAYOUT[index])}>
               <Link to={tile.href} className="group block size-full overflow-hidden rounded-lg">
                 <HomePicture image={tile.image} tone={tile.tone} decorative zoom className="size-full" />
-                <span className="absolute inset-x-2 bottom-2 flex items-start justify-between gap-3 rounded-md bg-home-canvas p-3 md:inset-x-3 md:bottom-3 md:p-4">
+                <span className="absolute inset-x-2 bottom-2 flex items-start justify-between gap-3 rounded-md bg-home-canvas p-3 transition-colors duration-300 ease-standard group-hover:bg-home-accent group-focus-visible:bg-home-accent md:inset-x-3 md:bottom-3 md:p-4">
                   <span className="flex flex-col gap-1">
-                    <span className="text-body font-semibold text-home-ink md:text-lead">{tile.title}</span>
-                    <span className="hidden text-body-sm text-home-ink-muted sm:block">{tile.text}</span>
+                    <span className="headline text-[1rem] leading-tight font-[750] text-home-accent transition-colors duration-300 group-hover:text-home-canvas group-focus-visible:text-home-canvas md:text-[1.25rem]">{tile.title}</span>
+                    <span className="hidden text-body-sm text-home-ink-muted transition-colors duration-300 group-hover:text-home-on-accent-muted group-focus-visible:text-home-on-accent-muted sm:block">{tile.text}</span>
                   </span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="mt-0.5 size-5 shrink-0 text-home-ink transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
+                  <ArrowBadge className="hidden group-hover:border-home-orange group-hover:bg-home-orange group-focus-visible:bg-home-orange sm:grid" />
                 </span>
               </Link>
             </li>

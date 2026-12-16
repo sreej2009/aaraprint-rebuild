@@ -53,6 +53,14 @@ export function HomeFooter() {
           <p>Free shipping over ₹1,999 · Free reprint if it’s wrong</p>
         </div>
       </div>
+      {/* The name, as wide as the page and cut by its foot. SVG text, stretched to the exact width; decorative. */}
+      <div aria-hidden="true" className="container-page overflow-hidden select-none">
+        <svg viewBox="0 0 1000 128" className="-mb-[2.5%] block w-full">
+          <text x="0" y="128" textLength="1000" lengthAdjust="spacingAndGlyphs" className="headline fill-home-mist text-[150px] font-[900]">
+            AARAPRINT
+          </text>
+        </svg>
+      </div>
     </footer>
   );
 }

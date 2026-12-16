@@ -19,9 +19,9 @@ function pictureOf(product: ProductSummary): HomeImage | null {
 
 function Price({ product }: { product: ProductSummary }) {
   return (
-    <p className="text-body text-home-ink">
-      <span className="text-home-ink-muted">from </span>
-      <span className="font-semibold tabular-nums">{formatINR(product.fromPriceCents)}</span>
+    <p className="inline-flex w-fit items-baseline gap-1 rounded-full bg-home-mist px-3 py-1 text-body-sm text-home-accent">
+      <span>from</span>{' '}
+      <span className="text-body font-semibold tabular-nums">{formatINR(product.fromPriceCents)}</span>
     </p>
   );
 }
@@ -48,7 +48,7 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
           eyebrow="Featured products"
           title="Picked to personalise."
           action={
-            <Link to="/categories/view-all" className="inline-flex shrink-0 items-center gap-1.5 text-body font-semibold text-home-ink hover:underline">
+            <Link to="/categories/view-all" className="inline-flex shrink-0 items-center gap-1.5 text-body font-semibold text-home-accent underline decoration-home-orange decoration-2 underline-offset-[6px] hover:decoration-home-accent">
               Browse the catalogue <ArrowRight aria-hidden="true" className="size-4.5" />
             </Link>
           }
@@ -58,8 +58,8 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
             {leadPicture && <HomePicture image={leadPicture} tone="canvas" decorative zoom className="aspect-[4/3] rounded-lg md:aspect-[16/10] lg:aspect-[5/4]" imgClassName="object-cover" />}
             <div className="flex flex-col gap-2.5 md:flex-row md:items-end md:justify-between md:gap-10">
               <div className="flex max-w-lg flex-col gap-2">
-                <p className="text-body-sm text-home-ink-muted">{categoryName(lead.categorySlug)}</p>
-                <h3 className="font-sans text-[clamp(1.5rem,1.2rem+1vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-home-ink">
+                <p className="text-caption font-semibold tracking-[0.08em] text-home-orange-strong uppercase">{categoryName(lead.categorySlug)}</p>
+                <h3 className="headline text-[clamp(1.5rem,1.1rem+1.2vw,2.125rem)] leading-tight font-[750] tracking-[-0.02em] text-home-accent">
                   <ProductLink product={lead} />
                 </h3>
                 <p className="text-body text-home-ink-muted">{lead.shortDescription}</p>
@@ -80,8 +80,8 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
                       <div aria-hidden="true" className="aspect-square rounded-md bg-home-sand" />
                     )}
                     <div className="flex min-w-0 flex-col gap-1.5">
-                      <p className="text-caption text-home-ink-muted">{categoryName(product.categorySlug)}</p>
-                      <h3 className="font-sans text-[1.125rem] leading-snug font-semibold text-home-ink">
+                      <p className="text-caption font-semibold tracking-[0.08em] text-home-orange-strong uppercase">{categoryName(product.categorySlug)}</p>
+                      <h3 className="headline text-[1.125rem] leading-snug font-[700] tracking-[-0.01em] text-home-accent">
                         <ProductLink product={product} />
                       </h3>
                       <p className="hidden text-body-sm text-home-ink-muted sm:block">

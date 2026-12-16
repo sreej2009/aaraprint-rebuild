@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+// The sample designs use the Studio's own fonts (Fraunces, Plus Jakarta Sans), declared here so they load with the stage.
+import '@/features/studio/assets/studio-fonts.css';
 import { createId } from '@/features/studio/ids';
 import { preview3DFor } from '@/features/studio/preview-3d/product-3d';
 import { Preview3DSlot } from '@/features/studio/preview-3d/preview-3d';
@@ -72,6 +74,31 @@ function useShowcaseDesign(item: ShowcaseItem): Load {
   return load;
 }
 
+/**
+ * Flat pieces (cards, labels) face the camera at first, which hides that they are 3D. Once drawn,
+ * press the preview's own "3/4 view" control, as a visitor would; products without one are left as they are.
+ */
+function useThreeQuarterView(frame: React.RefObject<HTMLDivElement | null>, drawn: boolean) {
+  useEffect(() => {
+    if (!drawn) return;
+    let tries = 0;
+    let timer = 0;
+    const find = () => [...(frame.current?.querySelectorAll('button') ?? [])].find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim() === '3/4 view');
+    // A moment after the first frame, so the preview's camera rig exists.
+    const start = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        const button = find();
+        if (button || ++tries > 20) window.clearInterval(timer);
+        button?.click();
+      }, 250);
+    }, 700);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(timer);
+    };
+  }, [frame, drawn]);
+}
+
 export interface ShowcaseStageProps {
   item: ShowcaseItem;
   reducedMotion: boolean;
@@ -81,6 +108,7 @@ export interface ShowcaseStageProps {
 
 function Drawing({ document, product, profile, reducedMotion, onFallback }: { document: DesignDocument; product: Product; profile: Parameters<typeof createBlankDesign>[0]; reducedMotion: boolean; onFallback(): void }) {
   const ready = usePreviewReady(document.surfaces);
+  const frame = useRef<HTMLDivElement>(null);
   const appearance = useMemo(() => {
     const state = preview3DFor(profile)?.state(product, document.product.configuration);
     return state?.status === 'ready' ? state.appearance : null;
@@ -88,8 +116,13 @@ function Drawing({ document, product, profile, reducedMotion, onFallback }: { do
   useEffect(() => {
     if (!appearance) onFallback();
   }, [appearance, onFallback]);
+  useThreeQuarterView(frame, ready && appearance !== null);
   if (!appearance) return null;
-  return <Preview3DSlot appearance={appearance} surfaces={document.surfaces} sideId={document.surfaces[0]!.id} ready={ready} reducedMotion={reducedMotion} onFallback={onFallback} />;
+  return (
+    <div ref={frame} className="absolute inset-0">
+      <Preview3DSlot appearance={appearance} surfaces={document.surfaces} sideId={document.surfaces[0]!.id} ready={ready} reducedMotion={reducedMotion} onFallback={onFallback} />
+    </div>
+  );
 }
 
 export default function ShowcaseStage({ item, reducedMotion, onFallback }: ShowcaseStageProps) {
