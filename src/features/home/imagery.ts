@@ -1,4 +1,4 @@
-import { BUNDLED_IMAGES, hasMedia, mediaUrl } from '@/lib/media';
+import { BUNDLED_IMAGES, hasMedia, mediaUrl, OWNER_CLEARED_FOLDERS } from '@/lib/media';
 
 /**
  * Every picture the homepage shows, with where its rights come from. Three kinds are used:
@@ -25,8 +25,6 @@ export interface HomeImage {
   /** A cut-out product photo on white (drawn onto a coloured tile) rather than a full-frame scene. */
   cutout?: boolean;
 }
-
-export const OWNER_CLEARED_FOLDERS = ['products/mugs-2d/', 'products/drinkware-2d/', 'products/umbrellas-rainwear-2d/', 'products/pens-2d/'] as const;
 
 /** The rights a media ref or URL carries on the homepage, or null when it may not be used. */
 export function rightsOf(src: string): ImageRights | null {
@@ -68,7 +66,7 @@ export const IMAGES = {
 
 } as const satisfies Record<string, HomeImage>;
 
-/** The URL to load, or null when the media library isn't published (the GitHub Pages preview). */
+/** The URL to load, or null when the photo isn't published with this build. */
 export function homeImageUrl(image: Pick<HomeImage, 'src'>): string | null {
   return hasMedia(image.src) ? mediaUrl(image.src) : null;
 }

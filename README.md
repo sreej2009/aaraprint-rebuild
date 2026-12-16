@@ -99,7 +99,8 @@ e2e/                       Playwright specs (routing, navigation, keyboard, axe 
 | Variable | Purpose | Default |
 |----------|---------|---------|
 | `VITE_API_BASE_URL` | Catalogue API base | `/api/v1` (static mock) |
-| `VITE_MEDIA_BASE_URL` | Product media base | `/media` |
+| `VITE_MEDIA_BASE_URL` | Product media base (`none`: no media) | `/media` |
+| `VITE_MEDIA_PUBLIC_ONLY` | `true`: show only photos cleared for publishing, placeholders for the rest | unset |
 | `VITE_SITE_URL` | Origin for canonical / Open Graph URLs | unset (tags omitted) |
 | `VITE_SUPPORT_EMAIL` | Support / grievance email shown on content pages | unset (links to /contact) |
 | `AARAPRINT_MEDIA_ROOTS` | Local media folders for dev/preview | `../recovered-additional;../recovered` |
@@ -147,9 +148,9 @@ Known limitations are listed in `AARAPRINT_IMPLEMENTATION_PLAN.md` §17.
 
 ## Public preview (GitHub Pages)
 
-Every push to `main` rebuilds the site and publishes it at https://sreej2009.github.io/aaraprint-rebuild/ (`.github/workflows/pages.yml`). It's built under the `/aaraprint-rebuild/` sub-path (`PAGES_BASE`) and without the recovered media library, which isn't in this repository, so product photos show their placeholders there. To check that build locally:
+Every push to `main` rebuilds the site and publishes it at https://sreej2009.github.io/aaraprint-rebuild/ (`.github/workflows/pages.yml`). It's built under the `/aaraprint-rebuild/` sub-path (`PAGES_BASE`) and loads product photos from [aaraprint-media](https://github.com/sreej2009/aaraprint-media), which holds only the business's own and owner-cleared photos (`isPublicMedia()` in `src/lib/media.ts`). Mockups whose rights aren't confirmed show their placeholders. A catalogue photo added to those folders must be added to that repository too. To check that build locally:
 
 ```bash
-PAGES_BASE=/aaraprint-rebuild/ VITE_API_BASE_URL=/aaraprint-rebuild/api/v1 VITE_MEDIA_BASE_URL=none npm run build
+PAGES_BASE=/aaraprint-rebuild/ VITE_API_BASE_URL=/aaraprint-rebuild/api/v1 VITE_MEDIA_BASE_URL=https://sreej2009.github.io/aaraprint-media VITE_MEDIA_PUBLIC_ONLY=true npm run build
 node scripts/pages/prepare-pages.mjs && node scripts/pages/serve-pages.mjs   # http://localhost:4174/aaraprint-rebuild/
 ```

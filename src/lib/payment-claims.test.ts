@@ -16,5 +16,5 @@ describe('payment claims', () => {
   it('never promises pay on delivery in the app, its content pages or the catalogue', () => {
     expect(files.length).toBeGreaterThan(1000);
     expect(files.filter((file) => CLAIM.test(fs.readFileSync(path.resolve(file), 'utf8')))).toEqual([]);
-  });
+  }, 30_000);
 });

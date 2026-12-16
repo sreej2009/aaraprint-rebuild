@@ -1,6 +1,7 @@
 # Public preview on GitHub Pages: https://sreej2009.github.io/aaraprint-rebuild/
-# Rebuilds on every push to main. Served under /aaraprint-rebuild/ and without the recovered
-# media library (it lives outside this repository), so product photos show their placeholders.
+# Rebuilds on every push to main. Served under /aaraprint-rebuild/. Product photos come from the
+# aaraprint-media repository, which holds only those cleared for publishing; mockups whose rights
+# aren't confirmed show their placeholders.
 name: Deploy preview to GitHub Pages
 
 on:
@@ -32,7 +33,8 @@ jobs:
         env:
           PAGES_BASE: /aaraprint-rebuild/
           VITE_API_BASE_URL: /aaraprint-rebuild/api/v1
-          VITE_MEDIA_BASE_URL: none
+          VITE_MEDIA_BASE_URL: https://sreej2009.github.io/aaraprint-media
+          VITE_MEDIA_PUBLIC_ONLY: 'true'
           VITE_SITE_URL: https://sreej2009.github.io/aaraprint-rebuild
       - name: Arrange the build for GitHub Pages
         run: node scripts/pages/prepare-pages.mjs
