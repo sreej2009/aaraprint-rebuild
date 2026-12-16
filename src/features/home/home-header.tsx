@@ -25,11 +25,9 @@ const CATEGORY_PICTURES: Record<string, HomeImage> = {
   'stamps-and-ink': IMAGES.stampPackaging,
   'signs-posters-marketing-materials': IMAGES.brochure,
   'labels-stickers-packaging': IMAGES.labels,
-  'clothing-caps-bags': IMAGES.apparel,
   'mugs-albums-gifts': IMAGES.acrylicFrame,
   pens: IMAGES.pens,
   drinkware: IMAGES.tumbler,
-  'custom-polo-t-shirts': IMAGES.apparel,
   'umbrellas-rainwear': IMAGES.umbrellaGolf,
 };
 
@@ -183,7 +181,7 @@ function HomeNav() {
                     key={category.slug}
                     value={category.slug}
                     onPointerEnter={() => setActive(category.slug)}
-                    className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-body-sm font-medium text-home-ink transition-colors hover:bg-home-sand data-[state=active]:bg-home-navy-soft data-[state=active]:text-home-accent"
+                    className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-body-sm font-medium text-home-ink transition-colors hover:bg-home-sand data-[state=active]:bg-home-mist data-[state=active]:text-home-accent"
                   >
                     <span className="truncate">{category.name}</span>
                     <span className="text-caption text-home-ink-muted tabular-nums">{category.productCount}</span>
@@ -232,7 +230,7 @@ function HomeNav() {
                                   <NavigationMenu.Link asChild>
                                     <Link to={item.href} className="inline-flex items-center gap-1.5 text-body-sm text-home-ink hover:text-home-accent hover:underline">
                                       {item.name}
-                                      {item.isNew && <span className="rounded-full bg-home-navy-soft px-1.5 text-[0.6875rem] font-semibold text-home-accent">New</span>}
+                                      {item.isNew && <span className="rounded-full bg-home-mist px-1.5 text-[0.6875rem] font-semibold text-home-accent">New</span>}
                                     </Link>
                                   </NavigationMenu.Link>
                                 </li>

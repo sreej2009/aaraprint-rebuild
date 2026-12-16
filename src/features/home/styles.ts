@@ -11,5 +11,5 @@ export const cta = {
     'inline-flex h-12 shrink-0 items-center whitespace-nowrap justify-center gap-2 rounded-full border border-home-canvas/40 px-6 text-body font-semibold text-home-canvas transition-colors duration-200 hover:border-home-canvas hover:bg-home-canvas hover:text-home-ink',
 };
 
-/** Large editorial section title: Inter, tight tracking. */
-export const titleClasses = 'font-sans text-[clamp(2.125rem,1.35rem+3vw,3.75rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance';
+/** Large editorial section title: Fraunces, as in the hero. */
+export const titleClasses = 'font-serif text-[clamp(2.25rem,1.3rem+3.4vw,4.25rem)] leading-[1.02] font-[420] tracking-[-0.03em] text-balance';

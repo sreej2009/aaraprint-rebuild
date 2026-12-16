@@ -1,7 +1,7 @@
 import { BUNDLED_IMAGES, hasMedia, mediaUrl } from '@/lib/media';
 
 /**
- * Every picture the homepage shows, with where its rights come from. Only four kinds are used:
+ * Every picture the homepage shows, with where its rights come from. Three kinds are used:
  *
  * - `owner-cleared`: the photo-frame product photos the business owner confirmed full rights to
  *   (13 Nov 2026: `products/mugs-2d/`, `drinkware-2d/`, `umbrellas-rainwear-2d/`, `pens-2d/`;
@@ -9,8 +9,8 @@ import { BUNDLED_IMAGES, hasMedia, mediaUrl } from '@/lib/media';
  * - `own-photo`: the business's own product gallery (`product-media/`), recovered from its site and
  *   already shown on the product pages.
  * - `own-render`: an image made for one of our own products (`public/product-images/`).
- * - `stock`: Unsplash photos the catalogue already uses, credited on /credits. Only where neither
- *   of the above has the subject (apparel), and none showing a third-party brand.
+ * - `stock`: Unsplash photos some catalogue products use. Recognised so they are never featured,
+ *   but the homepage itself shows none (no generic stock imagery).
  *
  * Mockups whose rights are still unconfirmed (clothing, caps, bags, labels, packaging, signs,
  * gifts, polo) are never used here.
@@ -40,7 +40,6 @@ export function rightsOf(src: string): ImageRights | null {
 const cleared = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'owner-cleared', cutout: true });
 const own = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'own-photo' });
 const made = (slug: string, alt: string): HomeImage => ({ src: `${BUNDLED_IMAGES}${slug}.webp`, alt, rights: 'own-render', cutout: true });
-const stock = (src: string, alt: string): HomeImage => ({ src, alt, rights: 'stock' });
 
 export const IMAGES = {
   // Owner-cleared product photos (cut-outs on white).
@@ -67,8 +66,6 @@ export const IMAGES = {
   packaging: made('pkg-box-tuck-top', 'Two printed tuck-top boxes, one with the lid open'),
   labels: made('label-roll-product', 'Two rolls of printed labels, one square and one round'),
 
-  // Credited stock (no business photo of these subjects; no third-party brands shown).
-  apparel: stock('https://images.unsplash.com/photo-1632194978058-4f2f48bc68c2?fm=jpg&q=80&w=1200&fit=crop&auto=format', 'Colourful t-shirts on a clothes rail'),
 } as const satisfies Record<string, HomeImage>;
 
 /** The URL to load, or null when the media library isn't published (the GitHub Pages preview). */

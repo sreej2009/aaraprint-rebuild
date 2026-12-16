@@ -8,6 +8,11 @@ import type { ProductSummary } from '@/lib/catalogue/types';
 import { DISCOVERY, USE_CASES } from './content';
 import { FEATURED_SLUGS, isFeaturable, selectFeatured } from './featured';
 import { IMAGES, rightsOf } from './imagery';
+import { SHOWCASE_ITEMS, selectShowcase } from './showcase/showcase-items';
+import { preview3DFor } from '@/features/studio/preview-3d/product-3d';
+import type { StudioProfile } from '@/features/studio/profile/types';
+import { TEMPLATE_DEFINITIONS } from '@/features/studio/templates/data';
+import { buildCatalogue } from '@/features/studio/templates/validate';
 
 const summaries = JSON.parse(fs.readFileSync(path.resolve('public/api/v1/catalogue/products.json'), 'utf8')) as ProductSummary[];
 const MEDIA_ROOTS = ['../recovered-additional', '../recovered'];
@@ -20,19 +25,22 @@ function localFile(ref: string): string | null {
 }
 
 describe('homepage imagery', () => {
-  it('uses only owner-cleared photos, the business’s own photos, pictures made for its products and credited stock', () => {
+  it('uses only owner-cleared photos, the business’s own photos and pictures made for its products', () => {
     for (const image of Object.values(IMAGES)) expect(rightsOf(image.src), image.src).toBe(image.rights);
     expect(rightsOf('products/clothing-caps-bags-2d/apparel-cap-chef-front.png')).toBeNull();
     expect(rightsOf('products/labels-packaging-2d/pkg-box-soap-front.png')).toBeNull();
   });
 
-  it('uses only stock photos the catalogue already shows (and so credits on /credits)', () => {
-    const catalogue = ['products.json', 'categories.json'].map((file) => fs.readFileSync(path.resolve('public/api/v1/catalogue', file), 'utf8')).join('');
-    for (const image of Object.values(IMAGES).filter((i) => i.rights === 'stock')) expect(catalogue.includes(image.src.split('?')[0]!), image.src).toBe(true);
+  it('shows no generic stock photos', () => {
+    expect(Object.values(IMAGES).filter((i) => (i.rights as string) === 'stock')).toEqual([]);
+  });
+
+  it('ships the hero picture and the Design Studio screenshots', () => {
+    for (const file of ['hero-composition.webp', 'studio-editor.webp', 'studio-preview-3d.webp']) expect(fs.existsSync(path.resolve('public/home', file)), file).toBe(true);
   });
 
   it.runIf(fs.existsSync(path.resolve('../recovered')))('finds every local photo in the media library', () => {
-    for (const image of Object.values(IMAGES).filter((i) => i.rights !== 'stock' && i.rights !== 'own-render')) expect(localFile(image.src), image.src).not.toBeNull();
+    for (const image of Object.values(IMAGES).filter((i) => i.rights !== 'own-render')) expect(localFile(image.src), image.src).not.toBeNull();
   });
 
   it('finds every picture made for a product in public/', () => {
@@ -60,7 +68,7 @@ describe('homepage links', () => {
       'Mugs & Drinkware',
       'Business Cards',
       'Umbrellas',
-      'Apparel',
+      'Pens',
       'Packaging',
       'Marketing Materials',
       'Stickers & Labels',
@@ -103,5 +111,29 @@ describe('featured products', () => {
     expect(isFeaturable(parker)).toBe(false);
     expect(isFeaturable(mug)).toBe(true);
     expect(isFeaturable(stockPictured)).toBe(false);
+  });
+});
+
+describe('3D showcase', () => {
+  const templates = buildCatalogue(TEMPLATE_DEFINITIONS).templates;
+  const profile = (slug: string) => JSON.parse(fs.readFileSync(path.resolve('public/api/v1/studio', `${slug}.json`), 'utf8')) as StudioProfile;
+
+  it('shows only products with a Studio 3D preview, and templates that exist', () => {
+    for (const item of SHOWCASE_ITEMS) {
+      expect(preview3DFor(profile(item.slug)), item.slug).not.toBeNull();
+      if (item.template) expect(templates.some((t) => t.id === item.template), item.template).toBe(true);
+    }
+  });
+
+  it('takes names, prices and Coming soon from the catalogue, and never a stock picture', () => {
+    const showcase = selectShowcase(summaries);
+    expect(showcase.map((p) => p.item.slug)).toEqual(SHOWCASE_ITEMS.map((i) => i.slug));
+    for (const product of showcase) {
+      const summary = summaries.find((p) => p.slug === product.item.slug)!;
+      expect(product.name).toBe(summary.name);
+      expect(product.fromPriceCents).toBe(summary.fromPriceCents);
+      expect(product.comingSoon).toBe(isComingSoon(summary.slug));
+      if (product.picture) expect(product.picture.rights).not.toBe('stock');
+    }
   });
 });

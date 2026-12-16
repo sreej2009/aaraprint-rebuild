@@ -2,7 +2,7 @@ import { ImageOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { homeImageUrl, type HomeImage } from './imagery';
 
-const TONES = { navy: 'bg-home-navy-soft', orange: 'bg-home-orange-soft', sand: 'bg-home-sand', canvas: 'bg-home-canvas' } as const;
+const TONES = { mist: 'bg-home-mist', orange: 'bg-home-orange-soft', sand: 'bg-home-sand', canvas: 'bg-home-canvas' } as const;
 
 export interface HomePictureProps {
   image: HomeImage;

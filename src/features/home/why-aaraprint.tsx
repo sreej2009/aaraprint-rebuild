@@ -1,0 +1,57 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router';
+import { categories } from '@/lib/catalogue/navigation';
+import { cn } from '@/lib/cn';
+import { titleClasses } from './styles';
+import { Eyebrow } from './ui';
+
+const totalProducts = categories.reduce((sum, c) => sum + c.productCount, 0);
+
+/**
+ * Only what the site already promises elsewhere (Design Studio, footer, shipping and refund pages);
+ * the counts come from the catalogue. No ratings, customer numbers or certifications are claimed.
+ */
+const REASONS = [
+  { title: 'Design it yourself', text: 'Add your text, photos and logo in the Design Studio, right in your browser, or start from one of its templates.' },
+  { title: 'See it before it prints', text: 'Preview every side as it will be printed and trimmed. On selected products, turn it around in 3D.' },
+  { title: 'A person checks every file', text: 'We review every design before it goes to print.' },
+  { title: 'Free reprint if it’s wrong', text: 'Tell us within 7 days of delivery and we’ll reprint it free, or refund you in full.', href: '/refund-policy' },
+  { title: 'Free shipping over ₹1,999', text: 'A flat ₹99 on smaller orders, delivered across India.', href: '/shipping' },
+] as const;
+
+/** Section E: an editorial list rather than icon cards. */
+export function WhyAaraprint() {
+  return (
+    <section aria-labelledby="why-heading" className="border-t border-home-line bg-home-canvas">
+      <div className="container-page grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+          <Eyebrow>Why Aaraprint</Eyebrow>
+          <h2 id="why-heading" className={cn(titleClasses, 'text-home-ink')}>
+            Careful from the first proof to the <span className="text-home-orange italic">last box.</span>
+          </h2>
+          <p className="max-w-md text-lead text-home-ink-muted">
+            {totalProducts} products across {categories.length} categories, each one designed by you and checked by us.
+          </p>
+        </div>
+        <ol className="flex flex-col">
+          {REASONS.map((reason, index) => (
+            <li key={reason.title} className="home-reveal grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 border-t border-home-line py-7 first:border-t-0 first:pt-0 md:grid-cols-[5rem_1fr] md:py-9 md:first:border-t md:first:pt-9">
+              <span aria-hidden="true" className="font-serif text-[2rem] leading-none font-[380] text-home-orange tabular-nums md:text-[2.75rem]">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div className="flex flex-col gap-2">
+                <h3 className="font-serif text-[1.5rem] leading-tight font-[450] tracking-[-0.015em] text-home-ink md:text-[1.875rem]">{reason.title}</h3>
+                <p className="max-w-xl text-body text-home-ink-muted md:text-lead">{reason.text}</p>
+                {'href' in reason && (
+                  <Link to={reason.href} className="mt-1 inline-flex w-fit items-center gap-1.5 text-body-sm font-semibold text-home-ink underline decoration-home-line underline-offset-4 hover:decoration-home-ink">
+                    {reason.href === '/shipping' ? 'Shipping details' : 'Refund and reprint policy'} <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

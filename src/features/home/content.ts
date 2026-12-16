@@ -8,17 +8,17 @@ export interface HomeTile {
   href: string;
   image: HomeImage;
   /** Background behind a cut-out photo. */
-  tone?: 'navy' | 'orange' | 'sand' | 'canvas';
+  tone?: 'mist' | 'orange' | 'sand' | 'canvas';
 }
 
 const category = (slug: string, type?: string) => `${categoryHref(slug)}${type ? `?type=${type}` : ''}`;
 
 /** The nine ranges the homepage leads with (the full list of 11 is one click away). */
 export const DISCOVERY: HomeTile[] = [
-  { title: 'Mugs & Drinkware', text: 'Mugs, bottles, tumblers and flasks with your name, photo or logo.', href: category('drinkware'), image: IMAGES.tumbler, tone: 'navy' },
+  { title: 'Mugs & Drinkware', text: 'Mugs, bottles, tumblers and flasks with your name, photo or logo.', href: category('drinkware'), image: IMAGES.tumbler, tone: 'mist' },
   { title: 'Business Cards', text: 'Foil, velvet, kraft and classic cards that leave an impression.', href: category('visiting-cards'), image: IMAGES.cardsFoil },
   { title: 'Umbrellas', text: 'Branded umbrellas and rainwear for teams and events.', href: category('umbrellas-rainwear'), image: IMAGES.umbrellaGolf, tone: 'sand' },
-  { title: 'Apparel', text: 'T-shirts, caps and bags printed for your team or your crew.', href: category('clothing-caps-bags'), image: IMAGES.apparel },
+  { title: 'Pens', text: 'Ballpoint, gel and metal pens printed with your logo.', href: category('pens'), image: IMAGES.pens, tone: 'mist' },
   { title: 'Packaging', text: 'Boxes made to carry your brand all the way to the door.', href: category('labels-stickers-packaging', 'boxes'), image: IMAGES.packaging },
   { title: 'Marketing Materials', text: 'Brochures, flyers, banners and standees.', href: category('signs-posters-marketing-materials'), image: IMAGES.brochure },
   { title: 'Stickers & Labels', text: 'Stickers and seals for products, parcels and giveaways.', href: category('labels-stickers-packaging', 'stickers'), image: IMAGES.labels },

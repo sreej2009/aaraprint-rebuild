@@ -53,25 +53,27 @@
   --color-guide-safe: #0b7f5c;
   --color-guide-snap: #f23da4;
 
-  /* Homepage, Phase 5 ("Premium Creative Commerce"), in the logo's navy and orange: used by src/features/home only */
-  --color-home-canvas: #fafaf8; /* warm white page */
-  --color-home-ink: #191919; /* deep charcoal text and dark sections */
-  --color-home-ink-muted: #5b5a55; /* secondary text on the light homepage surfaces */
-  --color-home-on-ink-muted: #b4b2aa; /* secondary text on home-ink */
-  --color-home-line: #e4e1da; /* decorative rules */
-  --color-home-accent: #121c60; /* logo navy: actions, links and the navy bands */
-  --color-home-accent-hover: #0b1445;
-  --color-home-on-accent-muted: #b9bfdc; /* secondary text on navy */
+  /* Homepage (premium redesign, Dec 2026): warm off-white, deep charcoal and the logo's orange. Used by src/features/home only */
+  --color-home-canvas: #f7f4ee; /* warm off-white page */
+  --color-home-ink: #1c1b19; /* deep charcoal text and dark sections */
+  --color-home-ink-muted: #5c5952; /* secondary text on the light homepage surfaces */
+  --color-home-on-ink-muted: #b7b2a8; /* secondary text on home-ink */
+  --color-home-line: #e2ddd2; /* decorative rules */
+  --color-home-accent: #1c1b19; /* charcoal: actions, links and focus */
+  --color-home-accent-hover: #3b3833;
+  --color-home-on-accent-muted: #b7b2a8; /* secondary text on charcoal */
   --color-home-orange: #db4605; /* logo orange: large text, icons and fills only */
-  --color-home-orange-strong: #b83a04; /* orange for small text */
-  --color-home-sand: #f1eee7; /* product tiles */
-  --color-home-navy-soft: #e9ebf5;
-  --color-home-orange-soft: #fcebe2;
+  --color-home-orange-strong: #b13804; /* orange for small text */
+  --color-home-sand: #eee9df; /* product tiles */
+  --color-home-mist: #e7e2d8; /* selected and quiet surfaces */
+  --color-home-orange-soft: #f9e6da;
+  --color-home-navy: #121c60; /* logo navy, for the logo and rare details */
 
   /* ------------------------------------------------------------ Typography */
   --font-*: initial;
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
   --font-display: 'Manrope Variable', 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif; /* homepage display headlines */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   --text-*: initial;
@@ -222,6 +224,30 @@
     }
     to {
       height: 0;
+    }
+  }
+}
+
+/* Homepage entrance: a short rise and fade, used with motion-safe: only. */
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Homepage sections ease in as they scroll into view, where the browser supports scroll-driven
+   animation and the visitor hasn't asked for less motion. Elsewhere they are simply shown. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-reveal {
+      animation: home-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
     }
   }
 }
