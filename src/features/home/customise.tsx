@@ -25,8 +25,8 @@ const FEATURES = [
 export function Customise() {
   return (
     <section aria-labelledby="studio-heading" className="relative overflow-hidden bg-home-accent text-home-canvas">
-      <div className="container-page grid gap-14 py-20 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
-        <div className="flex flex-col gap-8">
+      <div className="container-page grid gap-12 py-16 md:gap-14 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
+        <div className="flex min-w-0 flex-col gap-7 md:gap-8">
           <div className="flex flex-col gap-5">
             <Eyebrow className="text-home-on-accent-muted">The Design Studio</Eyebrow>
             <h2 id="studio-heading" className={cn(titleClasses, 'text-home-canvas')}>
@@ -34,14 +34,20 @@ export function Customise() {
             </h2>
             <p className="max-w-md text-lead text-home-on-accent-muted">No software to install and nothing to send back and forth. What you design is what we print.</p>
           </div>
-          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          {/* On phones it scrolls sideways with nothing to tab to inside, so the list itself takes focus (for arrow keys). */}
+          <ul
+            aria-label="What the Studio does"
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-reachable
+            tabIndex={0}
+            className="home-rail rounded-md pb-2 focus-visible:outline-offset-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6 sm:overflow-visible sm:px-0 sm:pb-0"
+          >
             {FEATURES.map((feature) => (
-              <div key={feature.title} className="flex flex-col gap-1.5 border-t border-home-canvas/15 pt-4">
-                <dt className="headline text-[1.0625rem] font-[700] text-home-canvas">{feature.title}</dt>
-                <dd className="text-body-sm text-home-on-accent-muted">{feature.text}</dd>
-              </div>
+              <li key={feature.title} className="flex w-[72%] flex-col gap-1.5 rounded-md bg-home-canvas/[0.06] p-4 sm:w-auto sm:rounded-none sm:border-t sm:border-home-canvas/15 sm:bg-transparent sm:p-0 sm:pt-4">
+                <h3 className="headline text-[1.0625rem] font-[700] text-home-canvas">{feature.title}</h3>
+                <p className="text-body-sm text-home-on-accent-muted">{feature.text}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link to={productHref(CUSTOMISE_SLUG)} className={cta.light}>
               Start Customising <ArrowRight aria-hidden="true" className="size-4.5" />

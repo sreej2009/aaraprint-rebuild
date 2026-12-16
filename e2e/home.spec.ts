@@ -186,6 +186,19 @@ test.describe('homepage', () => {
         const box = (await menu.boundingBox())!;
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
       }
+
+      // Phones get the bottom menu, as in an app; wider screens don't.
+      const quick = page.getByRole('navigation', { name: 'Quick menu' });
+      if (width < 768) {
+        await expect(quick).toBeVisible();
+        await expect(quick.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+        for (const name of ['Categories', 'Search', /^Cart/, 'Account']) {
+          const box = (await quick.getByRole('link', { name }).boundingBox())!;
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        }
+      } else {
+        await expect(quick).toBeHidden();
+      }
     });
   }
 });

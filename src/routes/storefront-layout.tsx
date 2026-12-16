@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useMatches } from 'react-router';
-import { SiteFooter, SiteHeader, SkipLink, UtilityBar } from '@/components/shell';
+import { MobileTabBar, SiteFooter, SiteHeader, SkipLink, UtilityBar } from '@/components/shell';
 import { HomeFooter } from '@/features/home/home-footer';
 import { HomeHeader } from '@/features/home/home-header';
 
@@ -40,6 +40,9 @@ export default function StorefrontLayout() {
         <Outlet />
       </main>
       {home ? <HomeFooter /> : <SiteFooter />}
+      {/* Room at the foot of the page for the phone's bottom menu, so it never covers the footer. */}
+      <div aria-hidden="true" className={home ? 'h-(--tab-bar-height) bg-home-canvas md:hidden' : 'h-(--tab-bar-height) md:hidden'} />
+      <MobileTabBar />
     </>
   );
 }

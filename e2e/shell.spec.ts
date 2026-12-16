@@ -84,10 +84,24 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Umbrellas & Rainwear' })).toBeVisible();
   });
 
+  test('the bottom menu on phones moves between pages and marks where you are', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile navigation');
+    await page.goto('/about');
+    const quick = page.getByRole('navigation', { name: 'Quick menu' });
+    await quick.getByRole('link', { name: 'Categories' }).click();
+    await expect(page).toHaveURL(/\/categories\/view-all$/);
+    await expect(quick.getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page');
+    await quick.getByRole('link', { name: /^Cart/ }).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await quick.getByRole('link', { name: 'Home' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(quick.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  });
+
   test('search submits to /search with the query', async ({ page, isMobile }) => {
     await page.goto('/');
-    // The header's search box; on phones the header links to the search page, which has its own.
-    if (isMobile) await page.getByRole('banner').getByRole('link', { name: 'Search products' }).click();
+    // The header's search box; on phones the bottom menu links to the search page, which has its own.
+    if (isMobile) await page.getByRole('navigation', { name: 'Quick menu' }).getByRole('link', { name: 'Search' }).click();
     const search = (isMobile ? page.getByRole('main') : page.getByRole('banner')).getByRole('combobox', { name: 'Search products' });
     await search.fill('mug');
     await search.press('Enter');

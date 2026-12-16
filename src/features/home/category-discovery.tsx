@@ -26,19 +26,19 @@ export function CategoryDiscovery() {
             </Link>
           }
         />
-        <ul className="grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-5 md:gap-y-10">
+        <ul className="home-rail pb-2 md:mx-0 md:grid md:grid-flow-dense md:grid-cols-4 md:gap-x-5 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0">
           {DISCOVERY.map((tile, index) => {
             const lead = index === 0;
             const count = tileProductCount(tile.href);
             return (
-              <li key={tile.title} className={cn(lead && 'col-span-2 md:row-span-2')}>
+              <li key={tile.title} className={cn('w-[70%] sm:w-[44%] md:w-auto', lead && 'md:col-span-2 md:row-span-2')}>
                 <Link to={tile.href} className="group relative flex h-full flex-col gap-3.5">
                   <HomePicture
                     image={tile.image}
                     tone={tile.tone}
                     decorative
                     zoom
-                    className={cn('rounded-md transition-shadow duration-500 ease-standard group-hover:shadow-[0_22px_44px_-26px_rgb(18_28_96/0.5)]', lead ? 'aspect-[4/3] md:aspect-auto md:min-h-0 md:flex-1' : 'aspect-[4/3]')}
+                    className={cn('rounded-md transition-shadow duration-500 ease-standard group-hover:shadow-[0_22px_44px_-26px_rgb(18_28_96/0.5)]', lead ? 'aspect-[5/4] md:aspect-auto md:min-h-0 md:flex-1' : 'aspect-[5/4] md:aspect-[4/3]')}
                     imgClassName={tile.image.cutout ? (lead ? 'p-[12%]' : 'p-[14%]') : undefined}
                   />
                   {count !== null && (
@@ -51,10 +51,10 @@ export function CategoryDiscovery() {
                       <span aria-hidden="true" className="text-caption font-semibold tracking-[0.08em] text-home-orange-strong tabular-nums">
                         {String(index + 1).padStart(2, '0')}
                       </span>
-                      <span className={cn('headline leading-tight font-[750] tracking-[-0.015em] text-home-accent', lead ? 'text-[1.5rem] md:text-[2rem]' : 'text-[1.0625rem] md:text-[1.25rem]')}>{tile.title}</span>
-                      <span className={cn('text-body-sm text-home-ink-muted', !lead && 'hidden sm:block')}>{tile.text}</span>
+                      <span className={cn('headline leading-tight font-[750] tracking-[-0.015em] text-home-accent', lead ? 'text-[1.25rem] md:text-[2rem]' : 'text-[1.125rem] md:text-[1.25rem]')}>{tile.title}</span>
+                      <span className="text-body-sm text-home-ink-muted">{tile.text}</span>
                     </span>
-                    <ArrowBadge className={cn('mt-5', !lead && 'hidden sm:grid')} />
+                    <ArrowBadge className="mt-5" />
                   </span>
                 </Link>
               </li>

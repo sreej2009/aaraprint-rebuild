@@ -248,10 +248,10 @@ export function PurchasePanel({ product, categoryName, session, availability = a
         </li>
       </ul>
 
-      {/* Sticky buy bar for phones and tablets */}
+      {/* Sticky buy bar for phones and tablets, above the phone's bottom menu */}
       <div
         aria-hidden={ctaVisible}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-3 backdrop-blur transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-x-0 bottom-(--tab-bar-height) z-30 border-t border-border bg-surface/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-3 backdrop-blur transition-transform duration-200 lg:hidden ${
           ctaVisible ? 'translate-y-full' : 'translate-y-0'
         }`}
       >

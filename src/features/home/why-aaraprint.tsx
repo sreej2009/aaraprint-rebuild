@@ -39,7 +39,7 @@ const FIGURE_TONES = [
 export function WhyAaraprint() {
   return (
     <section aria-labelledby="why-heading" className="border-t border-home-line bg-home-canvas">
-      <div className="container-page grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      <div className="container-page grid gap-10 py-16 md:gap-12 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
           <Eyebrow>Why Aaraprint</Eyebrow>
           <h2 id="why-heading" className={cn(titleClasses, 'text-home-accent')}>
@@ -55,9 +55,9 @@ export function WhyAaraprint() {
             ))}
           </dl>
         </div>
-        <ol className="flex flex-col">
+        <ol className="home-rail min-w-0 pb-2 md:mx-0 md:flex md:flex-col md:gap-0 md:overflow-visible md:px-0 md:pb-0">
           {REASONS.map((reason, index) => (
-            <li key={reason.title} className="home-reveal grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 border-t border-home-line py-7 first:border-t-0 first:pt-0 md:grid-cols-[5rem_1fr] md:py-9 md:first:border-t md:first:pt-9">
+            <li key={reason.title} className="home-reveal relative flex w-[80%] flex-col gap-3 rounded-lg border border-home-line bg-home-canvas p-5 md:grid md:w-auto md:grid-cols-[5rem_1fr] md:gap-x-4 md:gap-y-2 md:rounded-none md:border-x-0 md:border-b-0 md:bg-transparent md:p-0 md:py-9">
               <span aria-hidden="true" className="headline text-[1.75rem] leading-none font-[800] text-home-orange tabular-nums md:text-[2.25rem]">
                 {String(index + 1).padStart(2, '0')}
               </span>

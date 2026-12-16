@@ -231,6 +231,18 @@
   }
 }
 
+/* The phone's bottom menu (components/shell/mobile-tab-bar.tsx) is this tall below the md
+   breakpoint; fixed bars and toasts sit above it, and the page leaves this much room at its foot. */
+:root {
+  --tab-bar-height: 0px;
+}
+
+@media (width < 48rem) {
+  :root {
+    --tab-bar-height: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Homepage entrance: a short rise and fade, used with motion-safe: only. */
 @keyframes home-rise {
   from {
@@ -251,6 +263,24 @@
       animation: home-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 38%;
+    }
+  }
+}
+
+/* How it works: each step's line draws itself as it scrolls into view (and is simply shown otherwise). */
+@keyframes home-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-draw {
+      transform-origin: left;
+      animation: home-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
     }
   }
 }
@@ -292,4 +322,27 @@
 @utility headline {
   font-family: var(--font-headline);
   font-stretch: 118%;
+}
+
+/* On phones, a row of cards that scrolls sideways and snaps, running to the screen edges as in an
+   app. Wider screens switch the list back to a grid (e.g. `md:grid md:mx-0 md:px-0`). */
+@utility home-rail {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
 }

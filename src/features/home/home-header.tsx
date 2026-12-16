@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, RefreshCcw, Search, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react';
+import { ArrowRight, ChevronDown, RefreshCcw, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react';
 import { NavigationMenu, Tabs } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -116,10 +116,8 @@ export function HomeHeader() {
             )}
           />
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <Link to="/search" aria-label="Search products" className={cn(iconActionClasses, 'md:hidden')}>
-              <Search aria-hidden="true" className="size-5" />
-            </Link>
-            <Link to="/login" aria-label="Sign in" className={iconActionClasses}>
+            {/* On phones, search and the account are in the bottom menu (MobileTabBar). */}
+            <Link to="/login" aria-label="Sign in" className={cn(iconActionClasses, 'hidden md:inline-flex')}>
               <UserRound aria-hidden="true" className="size-5" />
             </Link>
             <Link

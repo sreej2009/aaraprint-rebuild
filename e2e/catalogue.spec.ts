@@ -188,7 +188,8 @@ test.describe('search', () => {
   });
 
   test('suggestions work with the keyboard', async ({ page }) => {
-    await page.goto('/');
+    // The search page has its own box in the page (the homepage's is in the header).
+    await page.goto('/search');
     const box = page.getByRole('main').getByRole('combobox', { name: 'Search products' });
     await box.fill('bottle');
     await expect(page.getByRole('main').getByRole('option').first()).toBeVisible();
@@ -199,7 +200,8 @@ test.describe('search', () => {
   });
 
   test('suggestion "see all" goes to the results page', async ({ page }) => {
-    await page.goto('/');
+    // The search page has its own box in the page (the homepage's is in the header).
+    await page.goto('/search');
     const box = page.getByRole('main').getByRole('combobox', { name: 'Search products' });
     await box.fill('polo');
     await page.getByRole('main').getByRole('option', { name: /See all \d+ results for “polo”/ }).click();

@@ -60,9 +60,10 @@ export function Showcase3D({ products }: { products: ShowcaseProduct[] }) {
           title="Turn it around before it’s printed."
           intro="The same 3D preview you get in the Design Studio. Drag to turn it, zoom in on the details. Shown here with a sample design."
         />
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
-          <div className="flex flex-col gap-8">
-            <div role="tablist" aria-label="Products with a 3D preview" className="flex flex-wrap gap-2 lg:flex-col lg:gap-0">
+        {/* On phones the stage sits between the tabs and the product details (the left column dissolves into the grid). */}
+        <div className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
+          <div className="contents lg:flex lg:flex-col lg:gap-8">
+            <div role="tablist" aria-label="Products with a 3D preview" className="order-1 flex flex-wrap gap-2 lg:order-none lg:flex-col lg:gap-0">
               {products.map((product, i) => (
                 <button
                   key={product.item.slug}
@@ -91,7 +92,7 @@ export function Showcase3D({ products }: { products: ShowcaseProduct[] }) {
                 </button>
               ))}
             </div>
-            <div className="flex flex-col items-start gap-3">
+            <div className="order-3 flex flex-col items-start gap-3 lg:order-none">
               <p className="text-body-sm text-home-ink-muted">Shown on</p>
               <p className="headline text-[1.375rem] leading-tight font-[750] text-home-accent">{current.name}</p>
               <p className="flex items-center gap-3 text-body text-home-accent">
@@ -113,7 +114,7 @@ export function Showcase3D({ products }: { products: ShowcaseProduct[] }) {
             aria-labelledby={`showcase-tab-${current.item.slug}`}
             data-testid="showcase-stage"
             data-live={live ? 'true' : 'false'}
-            className="relative aspect-[4/3] overflow-hidden rounded-lg border border-home-line bg-home-mist"
+            className="relative order-2 aspect-[4/3] overflow-hidden rounded-lg border border-home-line bg-home-mist lg:order-none"
           >
             {live && (
               <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-home-canvas/90 px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-home-accent uppercase backdrop-blur-sm">

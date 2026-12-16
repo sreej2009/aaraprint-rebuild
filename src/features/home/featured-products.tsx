@@ -53,9 +53,9 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
             </Link>
           }
         />
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="grid gap-8 md:gap-12 lg:grid-cols-12 lg:gap-14">
           <article className="group relative flex flex-col gap-6 lg:col-span-7">
-            {leadPicture && <HomePicture image={leadPicture} tone="canvas" decorative zoom className="aspect-[4/3] rounded-lg md:aspect-[16/10] lg:aspect-[5/4]" imgClassName="object-cover" />}
+            {leadPicture && <HomePicture image={leadPicture} tone="canvas" decorative zoom className="aspect-[16/10] rounded-lg lg:aspect-[5/4]" imgClassName="object-cover" />}
             <div className="flex flex-col gap-2.5 md:flex-row md:items-end md:justify-between md:gap-10">
               <div className="flex max-w-lg flex-col gap-2">
                 <p className="text-caption font-semibold tracking-[0.08em] text-home-orange-strong uppercase">{categoryName(lead.categorySlug)}</p>
@@ -68,12 +68,12 @@ export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
             </div>
           </article>
 
-          <ul className="flex flex-col lg:col-span-5">
+          <ul className="home-rail min-w-0 pb-2 sm:mx-0 sm:flex-col sm:gap-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-5">
             {rest.map((product) => {
               const picture = pictureOf(product);
               return (
-                <li key={product.slug} className="border-t border-home-line py-6 first:border-t-0 first:pt-0 last:pb-0 lg:first:border-t lg:first:pt-6">
-                  <article className="group relative grid grid-cols-[7.5rem_1fr] items-center gap-5 sm:grid-cols-[10rem_1fr] lg:grid-cols-[9rem_1fr] xl:grid-cols-[11rem_1fr]">
+                <li key={product.slug} className="w-[62%] sm:w-auto sm:border-t sm:border-home-line sm:py-6 sm:first:border-t-0 sm:first:pt-0 sm:last:pb-0 lg:first:border-t lg:first:pt-6">
+                  <article className="group relative flex flex-col gap-3 sm:grid sm:grid-cols-[10rem_1fr] sm:items-center sm:gap-5 lg:grid-cols-[9rem_1fr] xl:grid-cols-[11rem_1fr]">
                     {picture ? (
                       <HomePicture image={picture} tone="sand" decorative zoom className="aspect-square rounded-md" imgClassName={picture.cutout ? 'p-[12%]' : undefined} />
                     ) : (
