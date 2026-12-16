@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 test.describe('pre-rendering and routing', () => {
   test('home page HTML is pre-rendered with content (works without JavaScript)', async ({ request }) => {
     const html = await (await request.get('/')).text();
-    expect(html).toContain('Turn your ideas into beautifully printed products');
+    expect(html).toMatch(/Your ideas\.[\s\S]{0,200}Beautifully[\s\S]{0,40}printed\./);
     expect(html).toContain('Business Cards');
     expect(html).toMatch(/<title>Aaraprint — Custom printing, designed by you<\/title>/);
   });
@@ -84,9 +84,11 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Umbrellas & Rainwear' })).toBeVisible();
   });
 
-  test('search submits to /search with the query', async ({ page }) => {
+  test('search submits to /search with the query', async ({ page, isMobile }) => {
     await page.goto('/');
-    const search = page.getByRole('main').getByRole('combobox', { name: 'Search products' });
+    // The header's search box; on phones the header links to the search page, which has its own.
+    if (isMobile) await page.getByRole('banner').getByRole('link', { name: 'Search products' }).click();
+    const search = (isMobile ? page.getByRole('main') : page.getByRole('banner')).getByRole('combobox', { name: 'Search products' });
     await search.fill('mug');
     await search.press('Enter');
     await expect(page).toHaveURL(/\/search\?q=mug$/);

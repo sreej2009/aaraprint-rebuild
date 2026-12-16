@@ -19,7 +19,7 @@ export function HowItWorks() {
         <SectionHeading id="how-heading" eyebrow="How it works" title="Four steps from idea to print." />
         <ol className="grid gap-px overflow-hidden rounded-lg border border-home-line bg-home-line sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="home-reveal flex flex-col gap-10 bg-home-canvas p-6 md:p-8">
+            <li key={step.title} className="home-reveal flex flex-col gap-5 bg-home-canvas p-6 md:gap-10 md:p-8">
               <span aria-hidden="true" className="font-serif text-[3.5rem] leading-none font-[350] text-home-ink/25 tabular-nums">
                 {index + 1}
               </span>

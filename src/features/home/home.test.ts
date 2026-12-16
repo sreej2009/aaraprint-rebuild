@@ -119,10 +119,9 @@ describe('3D showcase', () => {
   const profile = (slug: string) => JSON.parse(fs.readFileSync(path.resolve('public/api/v1/studio', `${slug}.json`), 'utf8')) as StudioProfile;
 
   it('shows only products with a Studio 3D preview, and templates that exist', () => {
-    for (const item of SHOWCASE_ITEMS) {
-      expect(preview3DFor(profile(item.slug)), item.slug).not.toBeNull();
-      if (item.template) expect(templates.some((t) => t.id === item.template), item.template).toBe(true);
-    }
+    for (const item of SHOWCASE_ITEMS) expect(preview3DFor(profile(item.slug)), item.slug).not.toBeNull();
+    const named = SHOWCASE_ITEMS.flatMap((item) => (item.template ? [item.template] : []));
+    expect(named.filter((id) => !templates.some((t) => t.id === id))).toEqual([]);
   });
 
   it('takes names, prices and Coming soon from the catalogue, and never a stock picture', () => {
@@ -133,7 +132,7 @@ describe('3D showcase', () => {
       expect(product.name).toBe(summary.name);
       expect(product.fromPriceCents).toBe(summary.fromPriceCents);
       expect(product.comingSoon).toBe(isComingSoon(summary.slug));
-      if (product.picture) expect(product.picture.rights).not.toBe('stock');
     }
+    expect(showcase.filter((p) => p.picture?.rights === 'stock')).toEqual([]);
   });
 });

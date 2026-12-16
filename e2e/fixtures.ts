@@ -25,8 +25,11 @@ export { expect };
  * so checks such as axe never see half-faded text. Deterministic, unlike a fixed sleep.
  */
 export async function settleAnimations(page: Page): Promise<void> {
-  // Endless ones (spinners) never finish, so they don't count.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+  // Endless ones (spinners) never finish, so they don't count; nor do scroll-driven ones (the
+  // homepage's reveals), which follow the scroll position rather than time.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity || !(a.timeline instanceof DocumentTimeline)),
+  );
 }
 
 /**

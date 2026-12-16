@@ -44,7 +44,7 @@ function useLiveScene() {
     let cancelled = false;
     const start = () => {
       // The textures use the page's fonts: wait for them, so the first frame is the final one.
-      Promise.all([document.fonts.load('500 100px "Fraunces Variable"'), document.fonts.load('600 40px "Inter Variable"')])
+      Promise.all([document.fonts.load('400 100px "Fraunces Variable"'), document.fonts.load('600 40px "Inter Variable"')])
         .catch(() => {})
         .then(() => !cancelled && setLive(true));
     };
@@ -82,7 +82,7 @@ function HeroVisual() {
       ref={ref}
       data-testid="hero-visual"
       data-scene={drawn ? '3d' : 'still'}
-      className="relative mx-auto aspect-[6/5] w-full max-w-[44rem] motion-safe:animate-[home-rise_900ms_var(--ease-standard)_120ms_both] lg:max-w-none"
+      className="home-hero-frame relative mx-auto aspect-[6/5] w-full max-w-[44rem] motion-safe:animate-[home-rise_900ms_var(--ease-standard)_120ms_both] lg:max-w-none"
     >
       <img src={HERO_STILL} alt={HERO_STILL_ALT} width={1320} height={1100} fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-contain" />
       {live && (
