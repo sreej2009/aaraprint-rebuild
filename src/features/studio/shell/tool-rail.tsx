@@ -1,14 +1,17 @@
+import { useContext } from 'react';
 import { cn } from '@/lib/cn';
 import { railButtonId, TOOL_PANEL_ID } from './dom-ids';
-import { HELP_TOOL, RAIL_TOOLS, type ToolDefinition } from './tools';
+import { StudioSessionContext } from './session-context';
+import { HELP_TOOL, railTools, type ToolDefinition } from './tools';
 import { useStudioUi } from './ui-context';
 
 /** Vertical tool rail for tablet and larger (64 px, icon + label). */
 export function ToolRail() {
+  const profile = useContext(StudioSessionContext)?.profile;
   return (
     <nav aria-label="Design tools" className="flex w-18 shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-surface py-1">
       <ul className="flex flex-col">
-        {RAIL_TOOLS.map((tool) => (
+        {railTools(profile).map((tool) => (
           <li key={tool.id}>
             <RailButton tool={tool} />
           </li>

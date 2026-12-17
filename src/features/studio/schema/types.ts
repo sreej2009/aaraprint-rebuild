@@ -15,12 +15,15 @@
  *   adds an optional print finish (foil, spot UV) on any element; the artwork stays editable.
  *   Version 5 (Phase 1 flat products) adds die-cut outlines: a trim may be a `path` (a leaf, a
  *   ticket, a tag…) stored with the surface, so the design always carries the shape it is cut to.
+ *   Version 6 (M3 Studio cutline) adds an optional cutline per surface for products cut to the
+ *   artwork's own silhouette. It is geometry only, kept apart from the print artwork.
  */
 import type { ProductConfiguration } from '@/features/product-workflow/configuration';
 import type { ProductFamilyId } from '@/features/product-workflow/types';
+import type { Cutline, InkRule } from '@/features/cutline/types';
 
 export const DESIGN_FORMAT = 'aaraprint.design';
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 /** Lower-case slug, e.g. "front", "back", "flap", "cover-front". */
 export type SurfaceId = string;
@@ -72,6 +75,35 @@ export interface SurfaceDesign {
   background: SurfaceBackground;
   /** Bottom to top: the last element is drawn on top. */
   elements: DesignElement[];
+  /** Schema v6: the cut around the artwork, on products cut to the artwork's silhouette. Absent elsewhere. */
+  cutline?: SurfaceCutline;
+}
+
+/**
+ * The cutline of a product cut to its artwork's own silhouette (schema v6, M3). It belongs to one
+ * uploaded image on the side (the complete artwork) and is drawn with that image's transform, so
+ * it moves and turns with it. Its points are in the artwork's analysis pixels: the image as drawn,
+ * scaled so its longer side is at most 2048 px. It is geometry only: never part of the print
+ * artwork, and never a production file format (decision D8).
+ *
+ * The offset is in millimetres at print size, so a cutline only fits the artwork at the size it
+ * was made for (`elementWidthPx` × `elementHeightPx`); a resized artwork needs a new one.
+ */
+export interface SurfaceCutline {
+  /** The image element the cut follows. */
+  elementId: string;
+  /** The uploaded file that image showed when the cutline was made. */
+  assetId: string;
+  /** The image's printed size (print px) when the cutline was made. */
+  elementWidthPx: number;
+  elementHeightPx: number;
+  /** Size of the analysis image the points are in. */
+  artworkWidthPx: number;
+  artworkHeightPx: number;
+  /** How the artwork was told apart from its background (chosen by the customer, never guessed). */
+  ink: InkRule;
+  /** The editable cutline (M2): points, revision, what detection suggested, and what was confirmed. */
+  cutline: Cutline;
 }
 
 /** Print finishes an element can carry besides ink (BC-3). */

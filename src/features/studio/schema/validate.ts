@@ -11,6 +11,8 @@ import {
 } from '@/features/product-workflow/configuration';
 import { familyIdForSlug } from '@/features/product-workflow/registry';
 import { isProductFamilyId } from '@/features/product-workflow/types';
+import { MAX_CUTLINE_POINTS, settingsProblem } from '@/features/cutline/settings';
+import type { Cutline, CutlineSettings, CutPoint, InkRule } from '@/features/cutline/types';
 import {
   CURRENT_SCHEMA_VERSION,
   DESIGN_FORMAT,
@@ -27,6 +29,7 @@ import {
   type DesignElement,
   type ElementFinish,
   type ImageSource,
+  type SurfaceCutline,
   type SurfaceDesign,
   type SurfacePrint,
   type OutlinePoint,
@@ -103,11 +106,21 @@ export function migrateV4ToV5(raw: Record<string, unknown>): Record<string, unkn
   return raw;
 }
 
+/**
+ * v5 → v6 (M3 Studio cutline): a surface may carry a cutline around its artwork. A v5 design has
+ * none, so nothing changes; the version moves so that an older Studio refuses a design whose
+ * cutline it would silently drop.
+ */
+export function migrateV5ToV6(raw: Record<string, unknown>): Record<string, unknown> {
+  return raw;
+}
+
 /** Registered upgrades, keyed by the version they upgrade *from*. v2 is this app's first format. */
 export const MIGRATIONS: ReadonlyMap<number, Migration> = new Map([
   [2, migrateV2ToV3],
   [3, migrateV3ToV4],
   [4, migrateV4ToV5],
+  [5, migrateV5ToV6],
 ]);
 
 /** Generous: a busy design is ~100 KB. Anything near this limit is almost certainly embedded data. */
@@ -391,8 +404,105 @@ function readSurface(c: Checker, path: string, raw: unknown): SurfaceDesign | un
       if (element) elements.push(element);
     });
   }
+  // v6: the cutline around the artwork. Its element may since have been removed or resized; the
+  // Studio reports that (the cutline then needs redoing) instead of the design failing to open.
+  let cutline: SurfaceCutline | undefined;
+  if (s.cutline !== undefined) {
+    cutline = readSurfaceCutline(c, `${path}.cutline`, s.cutline);
+    if (!cutline) return undefined;
+  }
   if (id === undefined || label === undefined || !print || !background || background.color === undefined) return undefined;
-  return { id, label, print, background: { color: background.color }, elements };
+  return cutline ? { id, label, print, background: { color: background.color }, elements, cutline } : { id, label, print, background: { color: background.color }, elements };
+}
+
+const CUTLINE_ORIGINS: readonly Cutline['origin'][] = ['detected', 'edited'];
+const MAX_REVISION = 1_000_000_000;
+
+function readSurfaceCutline(c: Checker, path: string, raw: unknown): SurfaceCutline | undefined {
+  const r = c.record(path, raw);
+  if (!r) return undefined;
+  const elementId = c.string(`${path}.elementId`, r.elementId, { pattern: ID_PATTERN });
+  const assetId = c.string(`${path}.assetId`, r.assetId, { pattern: ID_PATTERN });
+  const elementWidthPx = c.number(`${path}.elementWidthPx`, r.elementWidthPx, { min: 0.01, max: MAX_COORDINATE });
+  const elementHeightPx = c.number(`${path}.elementHeightPx`, r.elementHeightPx, { min: 0.01, max: MAX_COORDINATE });
+  const artworkWidthPx = c.number(`${path}.artworkWidthPx`, r.artworkWidthPx, { min: 1, max: 8192, integer: true });
+  const artworkHeightPx = c.number(`${path}.artworkHeightPx`, r.artworkHeightPx, { min: 1, max: 8192, integer: true });
+  const ink = readInkRule(c, `${path}.ink`, r.ink);
+  const cutline = readCutline(c, `${path}.cutline`, r.cutline);
+  if ([elementId, assetId, elementWidthPx, elementHeightPx, artworkWidthPx, artworkHeightPx].some((v) => v === undefined) || !ink || !cutline) return undefined;
+  return { elementId: elementId!, assetId: assetId!, elementWidthPx: elementWidthPx!, elementHeightPx: elementHeightPx!, artworkWidthPx: artworkWidthPx!, artworkHeightPx: artworkHeightPx!, ink, cutline };
+}
+
+function readInkRule(c: Checker, path: string, raw: unknown): InkRule | undefined {
+  const r = c.record(path, raw);
+  if (!r) return undefined;
+  const kind = c.oneOf(`${path}.kind`, r.kind, ['alpha', 'background'] as const);
+  if (kind === 'alpha') {
+    const threshold = c.number(`${path}.threshold`, r.threshold, { min: 1, max: 255, integer: true });
+    return threshold === undefined ? undefined : { kind, threshold };
+  }
+  if (kind !== 'background') return undefined;
+  const list = c.array(`${path}.colour`, r.colour);
+  if (!list) return undefined;
+  if (list.length !== 3) return c.fail(`${path}.colour`, 'must be [red, green, blue]');
+  const colour = list.map((v, i) => c.number(`${path}.colour[${i}]`, v, { min: 0, max: 255, integer: true }));
+  const tolerance = c.number(`${path}.tolerance`, r.tolerance, { min: 0, max: 255, integer: true });
+  if (colour.some((v) => v === undefined) || tolerance === undefined) return undefined;
+  return { kind, colour: [colour[0]!, colour[1]!, colour[2]!], tolerance };
+}
+
+/** A cutline ring in artwork px: it may run outside the image by the cut offset. */
+function readCutRing(c: Checker, path: string, raw: unknown): CutPoint[] | undefined {
+  const list = c.array(path, raw);
+  if (!list) return undefined;
+  if (list.length < 3 || list.length > MAX_CUTLINE_POINTS) return c.fail(path, `must have 3 to ${MAX_CUTLINE_POINTS} points`);
+  const points: CutPoint[] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const pair = c.array(`${path}[${i}]`, list[i]);
+    if (!pair) return undefined;
+    if (pair.length !== 2) return c.fail(`${path}[${i}]`, 'must be [x, y]');
+    const x = c.number(`${path}[${i}][0]`, pair[0], { min: -100_000, max: 100_000 });
+    const y = c.number(`${path}[${i}][1]`, pair[1], { min: -100_000, max: 100_000 });
+    if (x === undefined || y === undefined) return undefined;
+    points.push([x, y]);
+  }
+  return points;
+}
+
+const OPTIONAL_SETTINGS = ['simplifyMm', 'analysisMaxPx', 'minPieceAreaMm2', 'minBridgeMm', 'minInnerRadiusMm'] as const;
+
+function readCutlineSettings(c: Checker, path: string, raw: unknown): CutlineSettings | undefined {
+  const r = c.record(path, raw);
+  if (!r) return undefined;
+  const offsetMm = c.number(`${path}.offsetMm`, r.offsetMm, { min: 0, max: 100 });
+  const safeMarginMm = c.number(`${path}.safeMarginMm`, r.safeMarginMm, { min: 0, max: 100 });
+  if (offsetMm === undefined || safeMarginMm === undefined) return undefined;
+  const settings: Record<string, number> = { offsetMm, safeMarginMm };
+  for (const key of OPTIONAL_SETTINGS) {
+    if (r[key] === undefined) continue;
+    const value = c.number(`${path}.${key}`, r[key], { min: 0, max: 10_000 });
+    if (value === undefined) return undefined;
+    settings[key] = value;
+  }
+  const problem = settingsProblem(settings as unknown as CutlineSettings);
+  return problem ? c.fail(path, problem) : (settings as unknown as CutlineSettings);
+}
+
+function readCutline(c: Checker, path: string, raw: unknown): Cutline | undefined {
+  const r = c.record(path, raw);
+  if (!r) return undefined;
+  if (r.format !== 'aaraprint.cutline') return c.fail(`${path}.format`, 'must be "aaraprint.cutline"');
+  if (r.version !== 1) return c.fail(`${path}.version`, 'must be 1');
+  const points = readCutRing(c, `${path}.points`, r.points);
+  const origin = c.oneOf(`${path}.origin`, r.origin, CUTLINE_ORIGINS);
+  const revision = c.number(`${path}.revision`, r.revision, { min: 1, max: MAX_REVISION, integer: true });
+  const detectedRaw = c.record(`${path}.detected`, r.detected);
+  const detectedPoints = detectedRaw && readCutRing(c, `${path}.detected.points`, detectedRaw.points);
+  const settings = detectedRaw && readCutlineSettings(c, `${path}.detected.settings`, detectedRaw.settings);
+  let confirmedRevision: number | null | undefined = null;
+  if (r.confirmedRevision !== null) confirmedRevision = c.number(`${path}.confirmedRevision`, r.confirmedRevision, { min: 1, max: revision ?? MAX_REVISION, integer: true });
+  if (!points || !origin || revision === undefined || !detectedPoints || !settings || confirmedRevision === undefined) return undefined;
+  return { format: 'aaraprint.cutline', version: 1, points, origin, revision, detected: { points: detectedPoints, settings }, confirmedRevision };
 }
 
 function readPrint(c: Checker, path: string, raw: unknown): SurfacePrint | undefined {

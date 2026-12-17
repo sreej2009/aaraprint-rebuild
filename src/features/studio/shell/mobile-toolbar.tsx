@@ -1,8 +1,10 @@
 import { Ellipsis, Layers } from 'lucide-react';
+import { useContext } from 'react';
 import { Sheet, SheetContent } from '@/design-system';
 import { cn } from '@/lib/cn';
 import { SideMenu, SideSwitcher } from './side-controls';
-import { PHONE_MORE, PHONE_TOOLBAR, toolById } from './tools';
+import { StudioSessionContext } from './session-context';
+import { PHONE_TOOLBAR, phoneMoreTools, toolById } from './tools';
 import { useStudioUi } from './ui-context';
 
 /** Phones: side switcher under the top bar (Blueprint §13.2), with the side menu. */
@@ -56,8 +58,9 @@ export function MobileToolbar() {
 /** Phones: the rest of the tools, plus layers and properties. */
 export function MoreSheet() {
   const { moreOpen, setMoreOpen, openTool, setInspectorOpen } = useStudioUi();
+  const profile = useContext(StudioSessionContext)?.profile;
   const rows = [
-    ...PHONE_MORE.map((id) => {
+    ...phoneMoreTools(profile).map((id) => {
       const tool = toolById(id);
       return { key: id, label: tool.title, hint: tool.intro, Icon: tool.icon, onSelect: () => openTool(id) };
     }),

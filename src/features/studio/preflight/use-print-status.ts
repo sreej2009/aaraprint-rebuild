@@ -19,11 +19,12 @@ export interface PrintCheckState {
 
 /** The checks, what blocks approval and the status, worked out once for Review (M6). */
 export function usePrintStatus(report: PrintReport): PrintCheckState {
-  const { product, workspace } = useStudioSession();
+  const { product, workspace, profile } = useStudioSession();
+  const cutline = profile.cutline;
   const document = useStudio((s) => s.document);
   const workflow = workspace?.workflow ?? null;
   return useMemo(() => {
-    const blockers = approvalBlockers({ product, workflow, document, report });
+    const blockers = approvalBlockers({ product, workflow, document, report, cutline });
     return { report, blockers, readiness: printReadiness(report, blockers, document.product.configuration.sameDesignBothSides) };
-  }, [product, workflow, document, report]);
+  }, [product, workflow, document, report, cutline]);
 }

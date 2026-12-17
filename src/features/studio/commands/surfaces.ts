@@ -1,11 +1,26 @@
 import { samePrint } from '../schema/compat';
-import type { DesignDocument, DesignElement, SurfaceDesign, SurfacePrint } from '../schema/types';
+import type { DesignDocument, DesignElement, SurfaceCutline, SurfaceDesign, SurfacePrint } from '../schema/types';
 import { assertNewElementIds, DesignCommandError, getSurface, withSurface } from './shared';
 
 export function setBackground(document: DesignDocument, surfaceId: string, color: string | null): DesignDocument {
   if (color !== null && !/^#[0-9a-f]{6}$/i.test(color)) throw new DesignCommandError(`Invalid colour "${color}"`);
   const value = color?.toLowerCase() ?? null;
   return withSurface(document, surfaceId, (surface) => (surface.background.color === value ? surface : { ...surface, background: { color: value } }));
+}
+
+/**
+ * Set or remove a side's cutline (schema v6, M3). The cutline is geometry kept beside the
+ * artwork: setting it never touches an element, an asset or the background.
+ */
+export function setSurfaceCutline(document: DesignDocument, surfaceId: string, cutline: SurfaceCutline | null): DesignDocument {
+  return withSurface(document, surfaceId, (surface) => {
+    if ((surface.cutline ?? null) === cutline) return surface;
+    if (cutline === null) {
+      const { cutline: _removed, ...rest } = surface;
+      return rest;
+    }
+    return { ...surface, cutline };
+  });
 }
 
 /** Remove every element and the background colour from one surface. */

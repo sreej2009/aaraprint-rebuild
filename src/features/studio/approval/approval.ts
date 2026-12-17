@@ -2,10 +2,12 @@ import type { ProductWorkflow } from '@/features/product-workflow/registry';
 import { resolvePrice } from '@/features/product-workflow/pricing';
 import { nonEntryIssues } from '@/features/product-workflow/entry';
 import type { Product } from '@/lib/catalogue/types';
+import { cutlineBlocker } from '../cutline/model';
 import { finishOffers } from '../finishes/finish-rules';
 import { designFinishes, finishMissingBlocker } from '../finishes/finish-summary';
 import type { PrintIssue, PrintReport } from '../preflight/print-checks';
 import { validateDesign } from '../schema/validate';
+import type { StudioCutlineSpec } from '../profile/types';
 import type { DesignDocument } from '../schema/types';
 
 export { approvalStatus, type ApprovalStatus } from './approval-status';
@@ -17,7 +19,7 @@ export { approvalStatus, type ApprovalStatus } from './approval-status';
  */
 
 export interface ApprovalBlocker {
-  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'invalid' | 'finish-missing';
+  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'invalid' | 'finish-missing' | 'cutline';
   message: string;
 }
 
@@ -27,7 +29,20 @@ export interface ApprovalBlocker {
  * customer approve. An empty design, a missing image or graphic, unfinished product choices or a
  * combination we can't make do block.
  */
-export function approvalBlockers({ product, workflow, document, report }: { product: Product; workflow: ProductWorkflow | null; document: DesignDocument; report: PrintReport }): ApprovalBlocker[] {
+export function approvalBlockers({
+  product,
+  workflow,
+  document,
+  report,
+  cutline,
+}: {
+  product: Product;
+  workflow: ProductWorkflow | null;
+  document: DesignDocument;
+  report: PrintReport;
+  /** Products cut to their artwork's silhouette (M3) only: the cutline must be confirmed. */
+  cutline?: StudioCutlineSpec | undefined;
+}): ApprovalBlocker[] {
   const blockers: ApprovalBlocker[] = [];
   if (validateDesign(document).length > 0) blockers.push({ kind: 'invalid', message: 'This design couldn’t be checked. Undo your last change or start a new design.' });
   if (report.empty) blockers.push({ kind: 'empty', message: 'Your design is empty. Add your text, images or a background before approving it.' });
@@ -42,6 +57,9 @@ export function approvalBlockers({ product, workflow, document, report }: { prod
   // BC-3: the order includes foil, Spot UV "Logo only" or Spot Gloss but nothing is marked (D7, U2).
   const finishes = designFinishes(document, finishOffers(product, document.product.configuration));
   if (finishes.missing && finishes.offer) blockers.push({ kind: 'finish-missing', message: finishMissingBlocker(finishes.offer) });
+  // M3: a product cut around its artwork needs a confirmed cutline that still fits that artwork.
+  const cut = cutlineBlocker(document, cutline);
+  if (cut) blockers.push({ kind: 'cutline', message: cut });
   const price = resolvePrice(product, workflow, document.product.configuration);
   if (price.status !== 'priced') blockers.push({ kind: 'no-variant', message: 'These product choices don’t match a product we make. Change them in Product options.' });
   return blockers;

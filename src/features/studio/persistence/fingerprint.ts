@@ -25,10 +25,12 @@ export function designFingerprint(document: DesignDocument): string {
  */
 export function fingerprintVersion(document: DesignDocument): number {
   // A design keeps the fingerprint of the oldest format that could hold it, so a schema bump never
-  // invalidates an approval: v5 only for die-cut paths, v4 only for print finishes, else v3.
+  // invalidates an approval: v6 only for artwork cutlines, v5 only for die-cut paths, v4 only for
+  // print finishes, else v3.
+  const hasCutline = document.surfaces.some((surface) => surface.cutline !== undefined);
   const hasOutline = document.surfaces.some((surface) => surface.print.trim.shape === 'path');
   const hasFinish = document.surfaces.some((surface) => surface.elements.some((element) => element.finish !== undefined));
-  return Math.min(document.schemaVersion, hasOutline ? 5 : hasFinish ? 4 : 3);
+  return Math.min(document.schemaVersion, hasCutline ? 6 : hasOutline ? 5 : hasFinish ? 4 : 3);
 }
 
 /**

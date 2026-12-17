@@ -4,6 +4,7 @@ import { ProductOptions } from '@/features/product-options/product-options';
 import { validateConfiguration } from '@/features/product-workflow/validation';
 import { Button } from '@/design-system';
 import { formatINR } from '@/lib/format';
+import { CutlineTool } from '../cutline/cutline-tool';
 import { BackgroundTool } from '../tools/background-tool';
 import { GraphicsTool } from '../tools/graphics-tool';
 import { ShapesTool } from '../tools/shapes-tool';
@@ -24,6 +25,7 @@ export function ToolContent({ tool }: { tool: ToolDefinition }) {
   if (tool.id === 'background') return <BackgroundTool />;
   if (tool.id === 'uploads') return <UploadsTool />;
   if (tool.id === 'templates') return <TemplatesTool />;
+  if (tool.id === 'cutline') return <CutlineTool />;
   return <ComingSoonTool tool={tool} />;
 }
 

@@ -33,6 +33,8 @@ import { StudioUiContext } from './ui-context';
 import { useElementSize } from './use-element-size';
 
 // Konva is only downloaded with the canvas; the print-area preview shows while it loads.
+import { CutlineCanvasOverlay } from '../cutline/cutline-overlay';
+
 const CanvasStage = lazy(() => import('../canvas/canvas-stage'));
 
 export interface CanvasWorkspaceProps {
@@ -209,6 +211,8 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
             </div>
           </Suspense>
         )}
+        {/* M3: the cutline is its own layer over the canvas, never part of the artwork or an export. */}
+        {ready && <CutlineCanvasOverlay spec={profile?.cutline} surface={surface} viewport={viewport} />}
         {ready && showGuides && <MeasurementLabels print={surface.print} viewport={viewport} />}
         {ready && <SelectionOverlay />}
         {ready && !sheetEditing && <TextEditOverlay />}
@@ -260,7 +264,7 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
           </p>
         )}
         {finishOffers.length > 0 && <FinishViewControl offers={finishOffers} surfaceId={surface.id} />}
-        <GuideLegend hasBleed={surface.print.bleedPx > 0} dimmed={!showGuides} />
+        <GuideLegend hasBleed={surface.print.bleedPx > 0} dimmed={!showGuides} cutline={Boolean(profile?.cutline && profile.cutline.sideId === surface.id && surface.cutline)} />
       </footer>
     </section>
   );
@@ -269,11 +273,13 @@ export function CanvasWorkspace({ zoomPill = false, onStage }: CanvasWorkspacePr
 /** Shown when "On the product" is chosen but this side's photo can't be shown: the flat sheet stays. */
 export const CANVAS_PRODUCT_UNAVAILABLE = 'On-product view unavailable for this product.';
 
-function GuideLegend({ hasBleed, dimmed }: { hasBleed: boolean; dimmed: boolean }) {
+function GuideLegend({ hasBleed, dimmed, cutline = false }: { hasBleed: boolean; dimmed: boolean; cutline?: boolean }) {
   const items = [
     { label: 'Trim', className: 'border-guide-trim' },
     { label: 'Safe area', className: 'border-guide-safe border-dashed' },
     ...(hasBleed ? [{ label: 'Bleed', className: 'border-guide-bleed bg-guide-bleed/10' }] : []),
+    // M3: products cut around their artwork.
+    ...(cutline ? [{ label: 'Cutline', className: 'border-[#d6246e] border-dashed' }] : []),
   ];
   return (
     <ul aria-label={dimmed ? 'Guides (hidden)' : 'Guides'} className={cn('flex items-center gap-3', dimmed && 'opacity-60')}>

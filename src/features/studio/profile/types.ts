@@ -127,6 +127,23 @@ export interface StudioSizeCheck {
   matches: boolean;
 }
 
+/**
+ * A product cut to its artwork's own silhouette (M3: Custom Die-Cut Calendar, Acrylic Standee).
+ * No real profile has one yet: the products wait for their records, sizes and prices (M1,
+ * decisions D1–D3). All values are PROVISIONAL until the supplier confirms them (D4).
+ */
+export interface StudioCutlineSpec {
+  /** The side whose artwork the piece is cut around. */
+  sideId: SideId;
+  /** Starting cut offset outside the artwork, in mm; the customer can change it. */
+  offsetMm: number;
+  /** The least distance artwork must keep from the cut, in mm (a product rule, not the customer's). */
+  safeMarginMm: number;
+  /** The cutter's limits (D4). Absent = not confirmed by the supplier, and those checks are reported as pending. */
+  minBridgeMm?: number;
+  minInnerRadiusMm?: number;
+}
+
 export interface StudioProfile {
   schemaVersion: 1;
   slug: string;
@@ -138,6 +155,10 @@ export interface StudioProfile {
   productView?: ProductViewKind;
   /** Development only: the photos are generated stand-ins (product-view/dev-fixtures.ts). Never in real profiles. */
   devFixtures?: true;
+  /** Cut to the artwork's silhouette (M3). Absent on every product that isn't. */
+  cutline?: StudioCutlineSpec;
+  /** Development only: `cutline` is a stand-in (studio/cutline/dev-fixture.ts). Never in real profiles. */
+  devCutline?: true;
   /** Colours the product photo can be shown in (umbrellas and rainwear, Phase 4 M3). */
   productColours?: { options: StudioProductColour[]; defaultId: string };
   print: StudioPrintSpec;

@@ -142,9 +142,10 @@ describe('parseDesign', () => {
       [2, noop(2)],
       [3, noop(3)],
       [4, noop(4)],
+      [5, noop(5)],
     ]);
     const result = parseDesign(oldDoc, { migrations });
-    expect(steps).toEqual([0, 1, 2, 3, 4]);
+    expect(steps).toEqual([0, 1, 2, 3, 4, 5]);
     expect(result.ok && result.document).toEqual(current);
     expect(result.ok && result.migratedFrom).toBe(0);
 

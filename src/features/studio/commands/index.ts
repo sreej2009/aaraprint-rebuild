@@ -24,4 +24,4 @@ export {
 } from './product';
 export { arrangeElement, moveElementTo, type ArrangeAction } from './order';
 export { DesignCommandError, findElement, getSurface } from './shared';
-export { clearSurface, copySurface, resizeSurface, setBackground, transformElement, type CopyMode, type ResizeMode, type Transform } from './surfaces';
+export { clearSurface, copySurface, resizeSurface, setBackground, setSurfaceCutline, transformElement, type CopyMode, type ResizeMode, type Transform } from './surfaces';

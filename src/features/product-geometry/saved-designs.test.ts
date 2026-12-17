@@ -9,7 +9,7 @@ import { designFingerprint, fingerprintVersion } from '@/features/studio/persist
 import type { DesignApproval, DesignRecord } from '@/features/studio/persistence/records';
 import type { StudioProfile } from '@/features/studio/profile/types';
 import { createBlankDesign, createShapeElement } from '@/features/studio/schema/create';
-import type { DesignDocument } from '@/features/studio/schema/types';
+import { CURRENT_SCHEMA_VERSION, type DesignDocument } from '@/features/studio/schema/types';
 import { parseDesign } from '@/features/studio/schema/validate';
 import { createStudioStore } from '@/features/studio/store';
 import { readProduct, readProfile } from '@/features/studio/testing/catalogue-fixtures';
@@ -80,7 +80,7 @@ describe('v4 → v5: every saved design opens unchanged, with the same approval'
       for (const content of [false, true]) {
         const saved = savedBeforePhase1(profile.slug, { content });
         const restored = restore(saved);
-        expect(restored.schemaVersion, profile.slug).toBe(5);
+        expect(restored.schemaVersion, profile.slug).toBe(CURRENT_SCHEMA_VERSION);
         expect(asVersion(restored, 4), profile.slug).toEqual(saved);
         expect(designFingerprint(restored), profile.slug).toBe(designFingerprint(saved));
         expect(approvalStatus(approvalOf(saved), restored), profile.slug).toBe('approved');
@@ -110,7 +110,7 @@ describe('v4 → v5: every saved design opens unchanged, with the same approval'
     expect(record.schemaVersion).toBe(4);
     const restored = restore(record.document as DesignDocument);
     const approval = record.approval as DesignApproval;
-    expect(restored.schemaVersion).toBe(5);
+    expect(restored.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(asVersion(restored, 4)).toEqual(record.document);
     expect(designFingerprint(restored)).toBe(record.fingerprint);
     expect(approvalStatus(approval, restored)).toBe('approved');
@@ -240,7 +240,9 @@ describe('A5 flyers saved before their size was corrected (decision D2: 105 × 1
   it.each(records)('$productSlug opens as saved and stays approved; Apply is one undo step; Undo brings both back', (record) => {
     const approval = record.approval as DesignApproval;
     const restored = restore(record.document as DesignDocument);
-    expect(restored).toEqual(record.document);
+    // Saved as v5; opens as the current version (M3: v6) with exactly the same content.
+    expect(restored.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(asVersion(restored, 5)).toEqual(record.document);
     expect(prints(restored)).toEqual([OLD, OLD]);
     expect(designFingerprint(restored)).toBe(record.fingerprint);
     expect(approvalStatus(approval, restored)).toBe('approved');

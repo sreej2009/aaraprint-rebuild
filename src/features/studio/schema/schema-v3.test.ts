@@ -34,8 +34,8 @@ const errorsOf = (input: unknown) => {
 };
 
 describe('schema v3', () => {
-  it('is followed by v4 (BC-3, an optional element finish) and v5 (Phase 1, an optional die-cut trim path)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(5);
+  it('is followed by v4 (BC-3, an optional element finish), v5 (Phase 1, an optional die-cut trim path) and v6 (M3, an optional artwork cutline)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(6);
     expect(v3Design().schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   });
 
