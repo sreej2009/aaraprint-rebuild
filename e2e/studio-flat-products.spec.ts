@@ -48,9 +48,16 @@ function variantFor(slug: string, keys: string[] = []): string {
 
 const studioReady = (page: Page) => page.waitForFunction(() => Boolean(window.Konva?.stages.some((st) => st.container().closest('#studio-canvas'))));
 
+/**
+ * Storage is cleared from a same-origin file that runs none of the app. The homepage won't do: its
+ * hero loads its 3D scene and the mug model once the page is idle, and the request listener above
+ * would count that against the Studio ("nothing 3D before 3D is chosen").
+ */
+const STORAGE_PAGE = '/favicon.ico';
+
 /** A new design: forget this browser's saved designs (a restored design keeps its own variant, M4-C). */
 async function fresh(page: Page) {
-  await page.goto('/');
+  await page.goto(STORAGE_PAGE);
   await page.evaluate(async () => {
     for (const db of await indexedDB.databases()) if (db.name) await new Promise((done) => { const r = indexedDB.deleteDatabase(db.name!); r.onsuccess = r.onerror = r.onblocked = () => done(null); });
     localStorage.clear();
