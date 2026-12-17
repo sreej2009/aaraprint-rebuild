@@ -94,3 +94,132 @@ nothing in the existing app imports it yet. M3 will connect it to the Studio.
   decided.
 - **Who rasterises.** The engine takes pixels. M3 decides how a Studio side is rendered for it (the
   proof renderer already draws each side).
+
+## M5: Order snapshot and email outbox foundation
+
+Module: `src/features/orders/`. It doesn't depend on any backend and nothing in the app uses it
+yet. It sends no email, calls no mail provider and takes no payment. Its only adapters are
+in-memory ones for tests and development. Orders are **not** live.
+
+| File | Purpose |
+| --- | --- |
+| `types.ts` | Snapshot input and output, production file references, email message and attachment types |
+| `hash.ts` | SHA-256 (Web Crypto, so it runs in the browser and on a backend), content hashing over canonical JSON, deep-frozen copies |
+| `snapshot.ts` | `createOrderSnapshot`, `verifyOrderSnapshot`, `matchesOrderedDesign`, input validation, private storage key rules |
+| `artwork-store.ts` | The private artwork store contract (write once, expiring access tokens, no URLs) and an in-memory adapter |
+| `manifest.ts` | The production manifest (print and cut layers, file names, pending decisions) and the choice between attachment and link |
+| `email.ts` | The customer order confirmation and the production notice: text and HTML, escaped |
+| `outbox.ts` | The email outbox (states, retries, idempotency, leases), plus an in-memory store and transport with failure simulation |
+| `record.ts` | Save the order first, then queue its emails idempotently. Includes an in-memory order repository |
+| `index.ts` | Public API |
+| `orders.test.ts` | 34 unit tests |
+
+### Order snapshot
+
+- **Built on existing records.** It is built from what the app already has: the cart line
+  (`CartLine`), its approval (`DesignApproval`) and the stored approved version.
+- **Must match the approval.** The cart line has to match the approval: the version, the
+  fingerprint, the variant, the SKU and the quantity. The stored version has to be the approved
+  one. Otherwise the snapshot is refused, with every reason.
+- **Nothing is invented.**
+  - The order id comes from the order backend (M6). Only its characters are checked, so that it is
+    safe in storage keys, file names and subjects.
+  - The customer details, the delivery address (or null until checkout collects one) and the
+    selected options in words are all required input.
+  - Totals are only the sum of the line totals. Shipping and taxes belong to checkout.
+- **What is frozen.** The approved document is frozen as a SHA-256 of its canonical JSON, so key
+  order doesn't matter. Every production file is frozen as a private storage key, a SHA-256, a size,
+  a media type and a format, which stays null while D8 is pending.
+- **Production files.** Die-cut lines need a cutline file for every printed side. Other lines may
+  not have one. Storage keys that are URLs, absolute paths, contain `..` or use backslashes are
+  refused.
+- **Integrity.** The snapshot is a deep-frozen copy that shares nothing with its input. Its
+  `contentSha256` covers everything else, so `verifyOrderSnapshot` detects any later change.
+  `matchesOrderedDesign` tells the ordered version apart from later edits.
+
+### Private artwork storage
+
+- Write once: the same bytes again are accepted, and different bytes under the same key are refused
+  (`ArtworkConflictError`). Ordered artwork can't be replaced.
+- Reads return copies. Access goes only through tokens that expire within 24 hours. Turning a token
+  into a download link, behind authentication, is the backend's job (M6).
+
+### Manifest and emails
+
+- **Manifest.** It lists every file with its layer (`print` or `cut`), side, hash, size, format and
+  delivery file name, tied to the order id and the snapshot hash. While any format is unconfirmed,
+  it records "D8" as pending.
+- **Delivery.** Files are attached within a total size budget, and sent as secure links beyond it.
+  A linked file must have an https link that hasn't expired and doesn't contain its storage path.
+  Otherwise the email isn't built.
+- **Customer confirmation.** It contains:
+  - the order id and the time of the order (India time);
+  - each product with its options, including the size, its quantity and its price;
+  - the items subtotal;
+  - the customer's details and the delivery address;
+  - the approved print artwork.
+
+  It says nothing about payment, delivery dates or dispatch. Storage keys never appear in it.
+- **Production notice.** It is sent to a team address supplied by configuration (none is
+  configured yet). It lists print and cut files separately, marks cutlines "cut only, do not
+  print", and includes the design and version ids, the hashes and any pending decisions.
+
+### Outbox
+
+- **States.** `pending` → `processing` → `sent`, or back to `pending` with exponential backoff, or
+  `failed`. A failure is permanent after a permanent rejection or the last attempt. The defaults are
+  6 attempts, from 1 minute up to 1 hour, and a 5-minute lease. These are starting values, not
+  provider requirements.
+- **Idempotency.** The job id is `<order id>:<kind>`. Queuing it again returns the existing job, and
+  different content under the same key is refused. Every attempt passes the same idempotency key to
+  the provider.
+- **Sent means confirmed.** A job is marked sent only when the provider accepts it with a message
+  id. An acceptance without one is retried.
+- **No duplicate sends.**
+  - Workers claim jobs under a lease and a claim id, so only one worker sends a job at a time.
+  - A worker that stops answering loses the job when its lease expires.
+  - If its result arrives late, it is ignored, but a confirmed send is still recorded.
+- **Recovery.** `retryFailed` puts a failed job back in the queue and keeps its history.
+  `recordOrderAndQueueEmails` saves the order before queuing:
+  - if saving the order fails, nothing is queued;
+  - if queuing fails, the order stays saved and running it again queues only what is missing;
+  - a different order under an existing id is refused.
+
+### What M6 still has to provide
+
+- An order backend that issues order ids, stores snapshots and runs the outbox worker.
+- Private object storage, and an authenticated download endpoint for access tokens.
+- A real mail transport, chosen in D6, with an idempotency key on every send.
+- Checkout, and the payment method chosen in D7.
+- The production team's address.
+- The production file generator (M4 in the plan; its format is D8).
+
+## Test results
+
+Run in the worktree on 17 Dec 2026.
+
+| Check | Result |
+| --- | --- |
+| `npx vitest run src/features/cutline` | 27 passed |
+| `npx vitest run src/features/orders` | 34 passed |
+| `npx vitest run` (full suite) | 1424 passed, 1 failed: `text-inspector.test.tsx` timed out at 20 s under machine load, and passed alone (11/11). It is a known load-sensitive test, and the code under test is unchanged |
+| `npm run typecheck` | Clean |
+| `npm run lint` | Clean |
+| `npm run build` | Succeeded |
+| Playwright, desktop: business cards (preview, edge, 3D finish), mug (3D and 2D Studio), bottle, umbrella, flat products, approval, persistence, product options, shell | 129 passed, 3 skipped, 1 failed. The failure is `studio-flat-products.spec.ts:610`: a mug model was requested early. It passed 3 of 3 times when run alone, so it is load-related |
+
+Nothing in the app imports `src/features/cutline` or `src/features/orders`, so the build and every
+existing product experience run exactly the code they ran before. The mobile and tablet Playwright
+projects and the accessibility suite were not run for this change.
+
+## Decisions still open
+
+- **D1** (prices) and **D2/D3** (records and sizes): needed for M1. Nothing in M2 or M5 depends on
+  them.
+- **D4** (construction) and the supplier's cutter limits: until they are given, the narrow-neck
+  and tight-corner checks are reported as pending.
+- **D5** (Acrylic Award and the "Custom Trophies" line): not affected.
+- **D6** (backend platform, storage, mail provider) and **D7** (payment): needed for M6. M5 is
+  written against interfaces so that only the adapters change.
+- **D8** (production file format): file formats stay null and are reported as pending. No cutline
+  export format has been written.

@@ -4,7 +4,9 @@ Branch: `feat/calendars-awards-order-artwork` (worktree `aaraprint-calendars-ord
 `main` at `e39276a`. `main` already contains every verified product branch: Phase 1 flat
 products, product image coverage, BC-1 to BC-4 and the premium homepage.
 
-Status: **analysis only. Nothing has been implemented yet.** The decisions in §6 are needed first.
+Status: M2 (artwork cutline engine) and M5 (order snapshot and email outbox foundation) are
+implemented; see `CALENDARS_M2_M5_IMPLEMENTATION_REPORT.md`. Every other milestone waits for the
+decisions in §6.
 
 ## 1. Summary
 
