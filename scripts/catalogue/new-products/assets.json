@@ -1,0 +1,97 @@
+{
+  "note": "Blender deliverables BL-11 to BL-17 for the new calendar, award and standee products. Status is taken from each deliverable's handoff file in aaraprint-3d-lab (read-only). Only owner-approved deliverables are integrated. Every construction value is provisional and not supplier-verified. None of these products is in the catalogue yet, so their pictures are staged here and not shown on the site.",
+  "checkedOn": "2026-12-19",
+  "assets": [
+    {
+      "id": "BL-11",
+      "product": "Acrylic wall calendar",
+      "workingSlug": "calendar-acrylic-wall",
+      "folder": "BL-11-acrylic-calendar",
+      "status": "approved-provisional",
+      "statusSource": "BL-11-HANDOFF.md: approved provisionally by the owner on 2026-12-17",
+      "integrate": true,
+      "sizesIn": ["8x6", "12x8", "15x10", "18x12"],
+      "renders": [
+        { "role": "main", "source": "renders/calendar-acrylic-wall.png", "sha256": "bebb38f594ba5593d9516dff4076da90961778a474fe1677a43c42d9f21a9caf", "webp": "calendar-acrylic-wall.webp", "alt": "Clear acrylic wall calendar with a printed picture and a monthly date pad" },
+        { "role": "back", "source": "renders/calendar-acrylic-wall-back.png", "sha256": "1eaa4ff32ad3c545f833533ba5c80a4caf9a5a2b78991782784967d08591836d", "webp": "calendar-acrylic-wall-back.webp", "alt": "Rear of the acrylic wall calendar" },
+        { "role": "sizes", "source": "renders/calendar-acrylic-wall-sizes.png", "sha256": "98a12c9d903d2d80d555c42e767c83b51655a46772441f5729fb7e692b4be859", "webp": "calendar-acrylic-wall-sizes.webp", "alt": "Acrylic wall calendar in four sizes, shown to scale" }
+      ]
+    },
+    {
+      "id": "BL-12",
+      "product": "Wiro-bound wall calendar",
+      "workingSlug": "calendar-wall-wiro",
+      "folder": "BL-12-wall-calendar",
+      "status": "approved-provisional",
+      "statusSource": "BL-13-HANDOFF.md: BL-12 approved provisionally by the owner on 2026-12-17 (its own status line was left unchanged)",
+      "integrate": true,
+      "sizesIn": ["15x10", "18x12"],
+      "renders": [
+        { "role": "main", "source": "renders/calendar-wall-wiro.png", "sha256": "a9f3749b89b57c00c9f3318e2c4314822a6b43f7161894c4ff120c7b4d4571d6", "webp": "calendar-wall-wiro.webp", "alt": "Twelve-sheet wiro-bound wall calendar with a hanger" },
+        { "role": "back", "source": "renders/calendar-wall-wiro-back.png", "sha256": "67a5fa0bda2400491e04aafa812d1795c0b836dc418f9bf1de9d3624e17f6b6d", "webp": "calendar-wall-wiro-back.webp", "alt": "Rear of the wiro-bound wall calendar" },
+        { "role": "sizes", "source": "renders/calendar-wall-wiro-sizes.png", "sha256": "c9f110abd7e9a1b81c043ffaf7501300ad87f0645314fe5424bd2dac0f7fb60c", "webp": "calendar-wall-wiro-sizes.webp", "alt": "Wiro-bound wall calendar in two sizes, shown to scale" }
+      ]
+    },
+    {
+      "id": "BL-13",
+      "product": "Die-cut wall calendar",
+      "workingSlug": "calendar-die-cut",
+      "folder": "BL-13-die-cut-calendar",
+      "status": "approved-provisional",
+      "statusSource": "BL-13-HANDOFF.md: version 1 approved provisionally by the owner on 2026-12-19. Version 2 (BL-13-die-cut-calendar-v2) is waiting for review and is not used.",
+      "integrate": true,
+      "sizesIn": ["12x8", "15x10", "18x12"],
+      "renders": [
+        { "role": "main", "source": "renders/calendar-die-cut.png", "sha256": "93647ba537af00f0e531d2271e18c773007ba2a93f25d689a23eeb310162294c", "webp": "calendar-die-cut.webp", "alt": "Die-cut wall calendar shaped to its artwork, with a date pad" },
+        { "role": "back", "source": "renders/calendar-die-cut-back.png", "sha256": "4577f577386dd8a5fb03050f18dc5af9b6be88d06acfd06430240fc7f53229d2", "webp": "calendar-die-cut-back.webp", "alt": "Rear of the die-cut wall calendar" },
+        { "role": "shapes", "source": "renders/calendar-die-cut-shapes.png", "sha256": "91cb3d1b2aec5f9e0d8d30cfbc5e83794a47239cde69e20af4c441c178e4580a", "webp": "calendar-die-cut-shapes.webp", "alt": "Die-cut wall calendars in different shapes" },
+        { "role": "sizes", "source": "renders/calendar-die-cut-sizes.png", "sha256": "398e19f71b02fd93424fdfa7e92bf4cafcf40b48a4baf2934fd955a537aed9cd", "webp": "calendar-die-cut-sizes.webp", "alt": "Die-cut wall calendar in three sizes, shown to scale" }
+      ]
+    },
+    {
+      "id": "BL-14",
+      "product": "Acrylic table calendar",
+      "workingSlug": "calendar-table-acrylic",
+      "folder": "BL-14-table-calendar",
+      "status": "awaiting-owner-review",
+      "statusSource": "BL-14-HANDOFF.md: version 1 finished, waiting for the owner's review (2026-12-19)",
+      "integrate": false,
+      "renders": []
+    },
+    {
+      "id": "BL-15",
+      "product": "Acrylic award",
+      "workingSlug": "award-acrylic",
+      "folder": "BL-15-acrylic-award",
+      "status": "incomplete",
+      "statusSource": "No BL-15 handoff or NOTES.md; only award-acrylic.png and mask.png in renders",
+      "integrate": false,
+      "renders": []
+    },
+    {
+      "id": "BL-16",
+      "product": "Acrylic photo standee",
+      "workingSlug": "gift-standee-acrylic",
+      "folder": "BL-16-acrylic-standee",
+      "status": "approved-provisional",
+      "statusSource": "BL-16-HANDOFF.md: technical prototype approved provisionally by the owner on 2026-12-17",
+      "integrate": true,
+      "sizesIn": ["4", "6.5", "9"],
+      "renders": [
+        { "role": "main", "source": "renders/gift-standee-acrylic.png", "sha256": "c38607844e426fc7a70c4667c4c1998543aacf72161293a5f354575068f52324", "webp": "gift-standee-acrylic.webp", "alt": "Clear acrylic standees cut to the shape of their pictures, on slotted bases" },
+        { "role": "back", "source": "renders/gift-standee-acrylic-back.png", "sha256": "f9e7e59bccb985366038e2343c16a35407e0f2dd62944f8c9644eba1b739b28e", "webp": "gift-standee-acrylic-back.webp", "alt": "Rear of the acrylic standee showing the white ink layer" },
+        { "role": "sizes", "source": "renders/gift-standee-acrylic-sizes.png", "sha256": "5ee4cfc564e02b4179e169c664859d5796074a428548ae7bbdc5c7bd4124044e", "webp": "gift-standee-acrylic-sizes.webp", "alt": "Acrylic standee in three heights, shown to scale" }
+      ]
+    },
+    {
+      "id": "BL-17",
+      "product": "Tamil daily calendar",
+      "workingSlug": "calendar-daily-tamil",
+      "folder": "BL-17-tamil-daily-calendar",
+      "status": "awaiting-owner-review",
+      "statusSource": "BL-17-HANDOFF.md: version 1 finished, waiting for the owner's review (2026-12-19); calendar content must be checked by an almanac publisher",
+      "integrate": false,
+      "renders": []
+    }
+  ]
+}
