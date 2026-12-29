@@ -75,8 +75,7 @@ describe('the cart', () => {
     expect(within(lines[0]!).getByRole('link', { name: 'Edit design' })).toHaveAttribute('href', '/products/umbrella-golf/design?design=design_1');
     expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('₹3,596');
     expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeInTheDocument();
-    // Checkout isn't built: the page says so instead of pretending.
-    expect(screen.getByText(/Online checkout is being rebuilt/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('href', '/checkout');
     await user.click(within(lines[0]!).getByRole('button', { name: 'Remove Golf Umbrella from your cart' }));
     expect(within(screen.getByRole('list', { name: 'Items in your cart' })).getAllByTestId('cart-line')).toHaveLength(1);
     expect(JSON.parse(storage.get(CART_STORAGE_KEY)!).lines).toHaveLength(1);

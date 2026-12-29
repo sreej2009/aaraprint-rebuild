@@ -1,5 +1,5 @@
 {
-  "about": "Catalogue records of the products added after the recovered site: the BL-11 to BL-17 calendars, award and standee. new-products.mjs turns them into full products. Sizes are the Blender models' (PROVISIONAL, not supplier-verified). No price is confirmed, so every record is marked `priceConfirmed: false`, carries no amount, and stays Coming Soon (it is in no launch line). `area` is the printed area in mm, width × height.",
+  "about": "Catalogue records of the products added after the recovered site: the BL-11 to BL-17 calendars, award and standee. new-products.mjs turns them into full products. Sizes are the Blender models' (PROVISIONAL, not supplier-verified). Prices come from pricing.json: the calendars are on sale; the award and standee have no confirmed price, so they are marked `priceConfirmed: false`, carry no amount and stay Coming Soon (they are in no launch line). `area` is the printed area in mm, width × height.",
   "products": [
     {
       "id": "BL-11", "slug": "calendar-acrylic-wall", "name": "Acrylic Wall Calendar", "category": "mugs-albums-gifts",

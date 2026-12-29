@@ -1,5 +1,5 @@
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import { NavigationMenu, Tabs } from 'radix-ui';
+import { ArrowRight } from 'lucide-react';
+import { NavigationMenu } from 'radix-ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { catalogueApi } from '@/lib/api/catalogue';
@@ -8,6 +8,8 @@ import type { NavGroup } from '@/lib/catalogue/types';
 import { cn } from '@/lib/cn';
 import { formatINR, pluralize } from '@/lib/format';
 import { CategoryIcon } from './category-icon';
+import { CategoryMenu, MenuLink } from './menu-parts';
+import { useHoverMenu } from './use-hover-menu';
 
 const totalProducts = categories.reduce((sum, c) => sum + c.productCount, 0);
 
@@ -28,46 +30,42 @@ function loadNavGroups() {
 }
 
 /**
- * Desktop mega-menu. Categories are a vertical tab list (arrow keys or hover switch them);
- * each panel shows the category's product types and its curated product groups.
+ * Desktop mega-menu. “Products” and every category are links to their pages; hovering a category
+ * (or focusing it) shows its panel, with the category's product types and its curated product groups.
  */
 export function ProductsMenu() {
-  const [active, setActive] = useState(categories[0]?.slug ?? '');
   const [navGroups, setNavGroups] = useState<Map<string, NavGroup[]> | null>(null);
+  const menu = useHoverMenu(() => {
+    if (!navGroups) loadNavGroups().then(setNavGroups, () => {});
+  });
 
   return (
     <NavigationMenu.Root
       aria-label="Main"
       className="hidden lg:block"
-      onValueChange={(value) => {
-        if (value && !navGroups) loadNavGroups().then(setNavGroups, () => {});
-      }}
+      {...menu.root}
     >
       <NavigationMenu.List className="flex items-center gap-1">
         <NavigationMenu.Item value="products">
-          <NavigationMenu.Trigger className={`group ${navLinkClasses}`} onPointerEnter={() => loadNavGroups().then(setNavGroups, () => {})}>
-            Products
-            <ChevronDown aria-hidden="true" className="size-4 text-fg-muted transition-transform duration-200 group-data-[state=open]:rotate-180" />
-          </NavigationMenu.Trigger>
-          <NavigationMenu.Content className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
-            <Tabs.Root value={active} onValueChange={setActive} orientation="vertical" className="container-page grid grid-cols-[17rem_1fr] gap-8 py-6">
-              <Tabs.List aria-label="Categories" className="flex flex-col gap-0.5 border-r border-border pr-4">
-                {categories.map((category) => (
-                  <Tabs.Trigger
-                    key={category.slug}
-                    value={category.slug}
-                    onPointerEnter={() => setActive(category.slug)}
-                    className="flex items-center gap-3 rounded-md px-2.5 py-2 text-left text-body-sm font-medium text-fg transition-colors data-[state=active]:bg-accent-soft data-[state=active]:text-accent-strong hover:bg-surface-subtle"
-                  >
-                    <CategoryIcon slug={category.slug} className="size-4.5 shrink-0" />
-                    <span className="truncate">{category.name}</span>
-                  </Tabs.Trigger>
-                ))}
-              </Tabs.List>
-              {categories.map((category) => {
+          <MenuLink menu={menu} item="products" to="/categories/view-all" label="Products" className={navLinkClasses} chevronClassName="text-fg-muted" />
+          <NavigationMenu.Content {...menu.panel} className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
+            <CategoryMenu
+              menu={menu}
+              className="grid-cols-[17rem_1fr] gap-x-4 gap-y-0.5 py-6"
+              linkClassName="flex items-center gap-3 rounded-md px-2.5 py-2 text-body-sm font-medium text-fg transition-colors hover:bg-surface-subtle"
+              activeClassName="bg-accent-soft text-accent-strong hover:bg-accent-soft"
+              link={(category) => (
+                <>
+                  <CategoryIcon slug={category.slug} className="size-4.5 shrink-0" />
+                  <span className="truncate" title={category.name}>
+                    {category.name}
+                  </span>
+                </>
+              )}
+              panel={(category) => {
                 const groups = navGroups?.get(category.slug) ?? [];
                 return (
-                  <Tabs.Content key={category.slug} value={category.slug} className="flex min-w-0 flex-col gap-6 outline-none">
+                  <div className="flex min-w-0 flex-col gap-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <p className="font-display text-h3 font-semibold text-fg">{category.name}</p>
                       <NavigationMenu.Link asChild>
@@ -116,10 +114,10 @@ export function ProductsMenu() {
                         </div>
                       ))}
                     </div>
-                  </Tabs.Content>
+                  </div>
                 );
-              })}
-            </Tabs.Root>
+              }}
+            />
             <div className="border-t border-border">
               <div className="container-page flex items-center justify-between gap-4 py-3">
                 <NavigationMenu.Link asChild>
@@ -154,7 +152,7 @@ export function ProductsMenu() {
 
       {/* Full-width panel anchored to the sticky <header> (nearest positioned ancestor). */}
       <div className="absolute inset-x-0 top-full">
-        <NavigationMenu.Viewport className="h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-b border-border bg-surface shadow-2 transition-[height] duration-200 ease-standard data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <NavigationMenu.Viewport {...menu.panel} className="h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-b border-border bg-surface shadow-2 transition-[height] duration-200 ease-standard data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
       </div>
     </NavigationMenu.Root>
   );

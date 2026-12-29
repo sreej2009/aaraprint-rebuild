@@ -3,6 +3,7 @@ import type { Product } from '@/lib/catalogue/types';
 import { readProduct } from '@/features/studio/testing/catalogue-fixtures';
 import { clampQuantity, emptyConfiguration, initialConfiguration, selectionOfVariant, type ProductConfiguration } from './configuration';
 import { ORIGINAL_PRICING_BEHAVIOURS } from './families';
+import { isComingSoon } from '@/lib/catalogue/launch';
 import { NEW_PRODUCT_SLUGS } from './options';
 import { resolvePrice, studioAdjustments } from './pricing';
 import { productWorkflow } from './registry';
@@ -20,7 +21,9 @@ const cardConfig = (quantityLabel: string, ink: string, quantity = 1): ProductCo
 
 describe('resolvePrice', () => {
   it('never prices a product whose price is not confirmed, even with every option chosen', () => {
-    for (const slug of NEW_PRODUCT_SLUGS) {
+    const waiting = NEW_PRODUCT_SLUGS.filter((slug) => isComingSoon(slug));
+    expect(waiting).toEqual(['award-acrylic', 'gift-standee-acrylic']);
+    for (const slug of waiting) {
       const product = readProduct(slug);
       const price = resolvePrice(product, productWorkflow(slug), { ...emptyConfiguration(), options: selectionOfVariant(product, product.variants[0]!) });
       expect(price.status, slug).toBe('unpriced');

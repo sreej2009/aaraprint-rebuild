@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GEOMETRY_RULES } from '@/features/product-geometry';
+import { quantityTiers } from '@/lib/pricing';
 import { isComingSoon } from './launch';
 import { hasConfirmedPrice, lowestPriceCents } from './price-status';
 import type { Category, Product, ProductSummary } from './types';
@@ -32,6 +33,9 @@ const catalogue = read<ProductSummary[]>('public/api/v1/catalogue/products.json'
 const categories = read<Category[]>('public/api/v1/catalogue/categories.json');
 const { products: records } = read<{ products: { id: string; slug: string; category: string; sizes: { key: string; label: string; area: [number, number]; default?: boolean }[] }[] }>(`${DIR}/products.json`);
 const product = (slug: string) => read<Product>(`public/api/v1/catalogue/products/${slug}.json`);
+const launched = new Set(pricing.products.filter((p) => p.status === 'launch').map((p) => p.workingSlug));
+const onSale = records.filter((r) => launched.has(r.slug));
+const waiting = records.filter((r) => !launched.has(r.slug));
 
 describe('Blender asset mapping', () => {
   it('lists BL-11 to BL-17 once each', () => {
@@ -68,8 +72,9 @@ describe('Blender asset mapping', () => {
 });
 
 describe('new products in the catalogue', () => {
-  it('are Coming Soon and carry no price', () => {
-    for (const { slug } of records) {
+  it('without a launch price are Coming Soon and carry no amount', () => {
+    expect(waiting.map((r) => r.slug)).toEqual(['award-acrylic', 'gift-standee-acrylic']);
+    for (const { slug } of waiting) {
       const full = product(slug);
       expect(isComingSoon(slug), slug).toBe(true);
       expect(hasConfirmedPrice(full), slug).toBe(false);
@@ -77,24 +82,44 @@ describe('new products in the catalogue', () => {
       expect([full.basePriceCents, full.fromPriceCents, full.toPriceCents, ...full.variants.map((v) => v.priceCents)].every((c) => c === 0), slug).toBe(true);
     }
     // Every other product has a real price.
-    expect(catalogue.filter((p) => !hasConfirmedPrice(p))).toHaveLength(records.length);
+    expect(catalogue.filter((p) => !hasConfirmedPrice(p))).toHaveLength(waiting.length);
     expect(catalogue.filter((p) => hasConfirmedPrice(p) && p.fromPriceCents <= 0)).toEqual([]);
   });
 
-  it('never set a category’s "from" price', () => {
+  it('on sale are Available, with one variant per size and quantity tier at the price in the file', () => {
+    expect(onSale.map((r) => r.slug)).toEqual(['calendar-acrylic-wall', 'calendar-wall-wiro', 'calendar-die-cut', 'calendar-table-acrylic', 'calendar-daily-tamil']);
+    for (const { slug, sizes } of onSale) {
+      const full = product(slug);
+      const priced = pricing.products.find((p) => p.workingSlug === slug)!;
+      expect(isComingSoon(slug), slug).toBe(false);
+      expect(hasConfirmedPrice(full), slug).toBe(true);
+      expect(priced.sizes.map((s) => s.size), slug).toEqual(sizes.map((s) => s.key));
+      const [size, quantity] = full.optionGroups;
+      for (const [i, { tiers }] of priced.sizes.entries()) {
+        const shown = quantityTiers(full, { [size!.id]: size!.values[i]!.id, [quantity!.id]: quantity!.values[0]!.id });
+        expect(shown.map((t) => [t.quantity, t.totalCents, t.available]), slug).toEqual(tiers.map((t) => [t.minQty, t.minQty * t.unitPaise, true]));
+      }
+      const amounts = full.variants.map((v) => v.priceCents);
+      expect([full.fromPriceCents, full.toPriceCents], slug).toEqual([Math.min(...amounts), Math.max(...amounts)]);
+      expect(full.variants.filter((v) => v.isDefault), slug).toHaveLength(1);
+      expect(new Set(full.variants.map((v) => v.sku)).size, slug).toBe(full.variants.length);
+    }
+  });
+
+  it('without a launch price never set a category’s "from" price', () => {
     for (const category of categories) {
       const lowest = lowestPriceCents(catalogue.filter((p) => p.categorySlug === category.slug));
       expect(category.fromPriceCents, category.slug).toBe(lowest);
       expect(lowest, category.slug).toBeGreaterThan(0);
     }
-    expect(lowestPriceCents(records.map((r) => catalogue.find((p) => p.slug === r.slug)!))).toBeNull();
+    expect(lowestPriceCents(waiting.map((r) => catalogue.find((p) => p.slug === r.slug)!))).toBeNull();
   });
 
   it('take their print area from the chosen size, the same in the record, the canvas and the size rule', () => {
     for (const { slug, sizes } of records) {
       const full = product(slug);
       const rule = GEOMETRY_RULES.find((r) => r.slug === slug)!;
-      expect(full.optionGroups.map((g) => g.name), slug).toEqual(['Size']);
+      expect(full.optionGroups.map((g) => g.name), slug).toEqual(hasConfirmedPrice(full) ? ['Size', 'Quantity'] : ['Size']);
       expect(full.optionGroups[0]!.values.map((v) => [v.key, v.label]), slug).toEqual(sizes.map((s) => [`size-${s.key}`, s.label]));
       expect(Object.entries(rule.choice!.values).map(([key, v]) => [key, v.widthMm, v.heightMm]), slug).toEqual(sizes.map((s) => [`size-${s.key}`, ...s.area]));
       expect(Object.values(rule.choice!.values).every((v) => v.provisional), slug).toBe(true);
@@ -105,11 +130,11 @@ describe('new products in the catalogue', () => {
   });
 });
 
-describe('suggested prices', () => {
-  it('are suggestions for the six calendar, award and standee products', () => {
-    expect(pricing.status).toBe('suggested');
+describe('price file', () => {
+  it('covers the seven products; the award and standee prices are still suggestions', () => {
     expect(pricing.currency).toBe('INR');
-    expect(pricing.products.map((p) => p.id)).toEqual(['BL-11', 'BL-12', 'BL-13', 'BL-14', 'BL-15', 'BL-16']);
+    expect(pricing.products.map((p) => p.id)).toEqual(['BL-11', 'BL-12', 'BL-13', 'BL-14', 'BL-15', 'BL-16', 'BL-17']);
+    expect(pricing.products.filter((p) => p.status === 'suggested').map((p) => p.id)).toEqual(['BL-15', 'BL-16']);
     for (const product of pricing.products) expect(assets.find((a) => a.id === product.id)?.workingSlug).toBe(product.workingSlug);
   });
 
@@ -134,9 +159,9 @@ describe('suggested prices', () => {
   });
 
   it('price a size and quantity from its tier', () => {
-    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 1)).toBe(69900);
-    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 24)).toBe(59900);
-    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 500)).toBe(46900);
+    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 1)).toBe(55900);
+    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 24)).toBe(47900);
+    expect(unitPricePaise(pricing, 'calendar-acrylic-wall', '12x8', 500)).toBe(37900);
     expect(unitPricePaise(pricing, 'calendar-wall-wiro', '15x10', 9)).toBeNull(); // below the minimum order
     expect(unitPricePaise(pricing, 'calendar-wall-wiro', '20x14', 50)).toBeNull();
     expect(unitPricePaise(pricing, 'not-a-product', '12x8', 50)).toBeNull();

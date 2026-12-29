@@ -1,3 +1,4 @@
+import { editedSummary, productEdits } from '@/features/backoffice/product-edits';
 import { catalogueApi } from '@/lib/api/catalogue';
 import { categories } from '@/lib/catalogue/navigation';
 import type { ProductSummary } from '@/lib/catalogue/types';
@@ -9,6 +10,7 @@ let pending: Promise<{ products: ProductSummary[]; index: SearchIndex }> | null 
 export function loadSearchIndex() {
   pending ??= catalogueApi
     .listProducts()
+    .then((published) => published.map((p) => editedSummary(p, productEdits()[p.slug])))
     .then((products) => ({ products, index: buildSearchIndex(products, categories) }))
     .catch((error: unknown) => {
       pending = null; // allow a retry after a network error

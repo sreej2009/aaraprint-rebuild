@@ -27,9 +27,9 @@ export default [
     route('contact', 'routes/contact.tsx'),
     route('credits', 'routes/credits.tsx'),
 
-    // Commerce: the cart (Phase 4 M5); checkout, tracking and accounts — Phase 6
+    // Commerce: the cart (Phase 4 M5) and checkout without online payment; tracking and accounts — Phase 6
     route('cart', 'routes/cart.tsx'),
-    planned('checkout', 'checkout'),
+    route('checkout', 'routes/checkout.tsx'),
     planned('track-order', 'track-order'),
     planned('account', 'account'),
     ...prefix('account', [
@@ -47,6 +47,10 @@ export default [
 
     route('*', 'routes/not-found.tsx'),
   ]),
+
+  // The team's and the vendors' own pages (features/backoffice), without storefront chrome
+  route('admin', 'routes/admin.tsx', [index('routes/admin-orders.tsx'), route('vendors', 'routes/admin-vendors.tsx'), route('products', 'routes/admin-products.tsx')]),
+  route('vendor', 'routes/vendor.tsx'),
 
   // Design Studio is full-screen, without storefront chrome — Phases 3–5
   route('products/:productSlug/design', 'routes/studio.tsx'),

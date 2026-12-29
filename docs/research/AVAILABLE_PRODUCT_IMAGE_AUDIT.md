@@ -4,6 +4,11 @@ Written for the business owner and the developers. Dated 15 Dec 2026, branch
 `feat/product-image-coverage`. Prices, SKUs, names, variants and availability are unchanged, and no
 Coming Soon product was touched.
 
+## Update, 29 Dec 2026
+
+Five calendars became Available, each with accurate pictures from its own Blender model: 149 of the 163 Available products now have an
+accurate picture, and the 14 branded pens are still wrong.
+
 ## Update, 26 Dec 2026
 
 144 of the 158 Available products now have an accurate picture and 14 are still wrong (the branded pens). The 22 Blender pictures of

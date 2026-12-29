@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { data, isRouteErrorResponse, Link, useSearchParams, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { SearchX } from 'lucide-react';
 import { useStore } from 'zustand';
 import { Breadcrumbs, Button, EmptyState } from '@/design-system';
+import { availabilityOfProduct, editedProduct, useProductEdits } from '@/features/backoffice/product-edits';
 import { ProductCard } from '@/features/catalogue/product-card';
 import { ProductDetails } from '@/features/product/product-details';
 import { ProductGallery } from '@/features/product/product-gallery';
@@ -12,6 +13,7 @@ import { getStudioProfile } from '@/features/studio/profile/profile.server';
 import { getCategories, getProduct, getProductSummaries } from '@/lib/catalogue/catalogue.server';
 import { isComingSoon } from '@/lib/catalogue/launch';
 import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
+import type { Product } from '@/lib/catalogue/types';
 import { seo } from '@/lib/seo';
 import type { Route } from './+types/product';
 
@@ -85,12 +87,15 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
 };
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  const { product, profile, category, related } = loaderData;
-  // Remount per product so a design session never leaks between products.
-  return <ProductView key={product.slug} product={product} profile={profile} category={category} related={related} />;
+  const { profile, category, related } = loaderData;
+  // The team's changes to this product, once hydrated (features/backoffice/product-edits.ts).
+  const edit = useProductEdits()[loaderData.product.slug];
+  const product = useMemo(() => editedProduct(loaderData.product, edit), [loaderData.product, edit]);
+  // Remount per product and edit, so a design session never leaks between products or keeps old prices.
+  return <ProductView key={edit ? `${product.slug}:${JSON.stringify(edit)}` : product.slug} product={product} profile={profile} category={category} related={related} />;
 }
 
-function ProductView({ product, profile, category, related }: Route.ComponentProps['loaderData']) {
+function ProductView({ product, profile, category, related }: Omit<Route.ComponentProps['loaderData'], 'product'> & { product: Product }) {
   const [params, setParams] = useSearchParams();
   // The product's design session (Phase 4 M2): the options shown are its product configuration.
   // It starts from the default variant (the pre-rendered HTML), then restores the saved design and
@@ -122,7 +127,7 @@ function ProductView({ product, profile, category, related }: Route.ComponentPro
         <div className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
           <ProductGallery product={product} />
         </div>
-        <PurchasePanel product={product} categoryName={category?.name ?? null} session={session} />
+        <PurchasePanel product={product} availability={availabilityOfProduct(product)} categoryName={category?.name ?? null} session={session} />
       </div>
       <ProductDetails product={product} />
       {related.length > 0 && (

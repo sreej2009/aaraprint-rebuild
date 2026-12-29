@@ -1,4 +1,5 @@
-import { availabilityOf, type Availability } from '@/lib/catalogue/launch';
+import { availabilityOfProduct } from '@/features/backoffice/product-edits';
+import type { Availability } from '@/lib/catalogue/launch';
 import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
 import type { ProductSummary } from '@/lib/catalogue/types';
 
@@ -146,7 +147,7 @@ function matches(product: ProductSummary, query: ListingQuery, context: Context,
     if (query.minRupees !== null && rupees < query.minRupees) return false;
     if (query.maxRupees !== null && rupees > query.maxRupees) return false;
   }
-  if (skip !== '__availability' && query.availability !== 'all' && availabilityOf(product.slug) !== query.availability) return false;
+  if (skip !== '__availability' && query.availability !== 'all' && availabilityOfProduct(product) !== query.availability) return false;
   if (skip !== '__show') {
     if (query.show.includes('bestsellers') && !product.isFeatured) return false;
     if (query.show.includes('new') && !product.isNew) return false;
@@ -183,7 +184,7 @@ export function optionFacetGroups(products: ProductSummary[], maxGroups = 4): { 
 }
 
 /** Products that can be ordered now come first; Coming Soon products follow, never hidden. */
-const orderable = (p: ProductSummary) => Number(availabilityOf(p.slug) === 'available');
+const orderable = (p: ProductSummary) => Number(availabilityOfProduct(p) === 'available');
 
 /** Products without a confirmed price go after every priced one, whichever way prices are sorted. */
 const unpricedLast = (a: ProductSummary, b: ProductSummary) => Number(hasConfirmedPrice(b)) - Number(hasConfirmedPrice(a));
@@ -249,7 +250,7 @@ export function applyListing(products: ProductSummary[], query: ListingQuery, co
 
   const prices = products.filter(hasConfirmedPrice).map((p) => p.fromPriceCents / 100);
   const forAvailability = products.filter((p) => matches(p, query, context, facetKeyToName, '__availability'));
-  const available = forAvailability.filter((p) => availabilityOf(p.slug) === 'available').length;
+  const available = forAvailability.filter((p) => availabilityOfProduct(p) === 'available').length;
   const activeFilterCount =
     query.groups.length +
     query.show.length +

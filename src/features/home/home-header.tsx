@@ -1,10 +1,12 @@
-import { ArrowRight, ChevronDown, RefreshCcw, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react';
-import { NavigationMenu, Tabs } from 'radix-ui';
+import { ArrowRight, RefreshCcw, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react';
+import { NavigationMenu } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { HeaderSearch } from '@/components/shell';
 import { helpLinks } from '@/components/shell/links';
+import { CategoryMenu, MenuLink } from '@/components/shell/menu-parts';
 import { MobileNav } from '@/components/shell/mobile-nav';
+import { useHoverMenu } from '@/components/shell/use-hover-menu';
 import { BrandLogo } from '@/design-system';
 import { useCartLines } from '@/features/cart/cart';
 import { catalogueApi } from '@/lib/api/catalogue';
@@ -51,10 +53,6 @@ function loadNavGroups() {
       return new Map<string, NavGroup[]>();
     });
   return navGroupsRequest;
-}
-
-function Chevron() {
-  return <ChevronDown aria-hidden="true" className="size-4 text-home-ink-muted transition-transform duration-200 group-data-[state=open]:rotate-180" />;
 }
 
 /** Homepage header: a navy promise strip, then the sticky bar with logo, menus, search, account and cart. */
@@ -158,39 +156,35 @@ function useScrolled() {
 }
 
 function HomeNav() {
-  const [active, setActive] = useState(categories[0]?.slug ?? '');
   const [navGroups, setNavGroups] = useState<Map<string, NavGroup[]> | null>(null);
-  const warmNavGroups = () => {
-    if (!navGroups) loadNavGroups().then(setNavGroups, () => {});
-  };
+  const menu = useHoverMenu((item) => {
+    if (item === 'products' && !navGroups) loadNavGroups().then(setNavGroups, () => {});
+  });
 
   return (
-    <NavigationMenu.Root aria-label="Main" className="hidden lg:block" onValueChange={(value) => value === 'products' && warmNavGroups()}>
+    <NavigationMenu.Root aria-label="Main" className="hidden lg:block" {...menu.root}>
       <NavigationMenu.List className="flex items-center">
         <NavigationMenu.Item value="products">
-          <NavigationMenu.Trigger className={navTriggerClasses} onPointerEnter={warmNavGroups}>
-            Products <Chevron />
-          </NavigationMenu.Trigger>
-          <NavigationMenu.Content className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
-            <Tabs.Root value={active} onValueChange={setActive} orientation="vertical" className="container-page grid grid-cols-[16rem_1fr] gap-10 py-8">
-              <Tabs.List aria-label="Categories" className="flex flex-col gap-0.5 border-r border-home-line pr-5">
-                {categories.map((category) => (
-                  <Tabs.Trigger
-                    key={category.slug}
-                    value={category.slug}
-                    onPointerEnter={() => setActive(category.slug)}
-                    className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-body-sm font-medium text-home-ink transition-colors hover:bg-home-sand data-[state=active]:bg-home-mist data-[state=active]:text-home-accent"
-                  >
-                    <span className="truncate">{category.name}</span>
-                    <span className="text-caption text-home-ink-muted tabular-nums">{category.productCount}</span>
-                  </Tabs.Trigger>
-                ))}
-              </Tabs.List>
-              {categories.map((category) => {
+          <MenuLink menu={menu} item="products" to="/categories/view-all" label="Products" className={navTriggerClasses} chevronClassName="text-home-ink-muted" />
+          <NavigationMenu.Content {...menu.panel} className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
+            <CategoryMenu
+              menu={menu}
+              className="grid-cols-[16rem_1fr] gap-x-5 gap-y-0.5 py-8"
+              linkClassName="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-body-sm font-medium text-home-ink transition-colors hover:bg-home-sand"
+              activeClassName="bg-home-mist text-home-accent hover:bg-home-mist"
+              link={(category) => (
+                <>
+                  <span className="truncate" title={category.name}>
+                    {category.name}
+                  </span>
+                  <span className="text-caption text-home-ink-muted tabular-nums">{category.productCount}</span>
+                </>
+              )}
+              panel={(category) => {
                 const groups = navGroups?.get(category.slug) ?? [];
                 const picture = CATEGORY_PICTURES[category.slug];
                 return (
-                  <Tabs.Content key={category.slug} value={category.slug} className="grid min-w-0 content-start gap-10 outline-none xl:grid-cols-[1fr_15rem]">
+                  <div className="grid min-w-0 content-start gap-10 xl:grid-cols-[1fr_15rem]">
                     <div className="flex min-w-0 flex-col gap-7">
                       <div className="flex flex-wrap items-baseline justify-between gap-3">
                         <p className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-home-ink">{category.name}</p>
@@ -248,10 +242,10 @@ function HomeNav() {
                         </Link>
                       </NavigationMenu.Link>
                     )}
-                  </Tabs.Content>
+                  </div>
                 );
-              })}
-            </Tabs.Root>
+              }}
+            />
             <div className="border-t border-home-line">
               <div className="container-page flex items-center justify-between gap-4 py-3.5">
                 <NavigationMenu.Link asChild>
@@ -270,10 +264,8 @@ function HomeNav() {
         </NavigationMenu.Item>
 
         <NavigationMenu.Item value="categories">
-          <NavigationMenu.Trigger className={navTriggerClasses}>
-            Categories <Chevron />
-          </NavigationMenu.Trigger>
-          <NavigationMenu.Content className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
+          <MenuLink menu={menu} item="categories" to="/categories/view-all" label="Categories" className={navTriggerClasses} chevronClassName="text-home-ink-muted" />
+          <NavigationMenu.Content {...menu.panel} className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
             <div className="container-page grid grid-cols-[1fr_14rem] gap-10 py-8">
               <ul className="grid grid-cols-3 content-start gap-x-6 gap-y-6">
                 {DISCOVERY.map((tile) => (
@@ -317,10 +309,8 @@ function HomeNav() {
         </NavigationMenu.Item>
 
         <NavigationMenu.Item value="help">
-          <NavigationMenu.Trigger className={navTriggerClasses}>
-            Help <Chevron />
-          </NavigationMenu.Trigger>
-          <NavigationMenu.Content className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
+          <MenuLink menu={menu} item="help" to="/faq" label="Help" className={navTriggerClasses} chevronClassName="text-home-ink-muted" />
+          <NavigationMenu.Content {...menu.panel} className="data-[motion^=from-]:animate-fade-in data-[motion^=to-]:animate-fade-out">
             <div className="container-page grid grid-cols-[1fr_1fr_1.2fr] gap-10 py-8">
               <div className="flex flex-col gap-3">
                 <p className="text-caption font-semibold tracking-[0.08em] text-home-ink-muted uppercase">Help</p>
@@ -360,7 +350,7 @@ function HomeNav() {
 
       {/* Full-width panel anchored to the sticky <header> (nearest positioned ancestor). */}
       <div className="absolute inset-x-0 top-full">
-        <NavigationMenu.Viewport className="h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-b border-home-line bg-home-canvas transition-[height] duration-200 ease-standard data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <NavigationMenu.Viewport {...menu.panel} className="h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-b border-home-line bg-home-canvas transition-[height] duration-200 ease-standard data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
       </div>
     </NavigationMenu.Root>
   );

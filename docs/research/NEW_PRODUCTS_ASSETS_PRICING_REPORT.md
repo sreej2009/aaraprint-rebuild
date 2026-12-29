@@ -2,6 +2,8 @@
 
 **Date:** 19 December 2026. **Branch:** `feat/calendars-awards-order-artwork`. **Status:** staging only. No product page, listing or Studio screen changed.
 
+**Update, 29 December 2026:** the owner asked for the five calendars to be Available, at prices below the suggestions. They are about 20% lower and marked `launch` in `pricing.json`; BL-17, which had no suggestion, is priced like the die-cut calendar of the same size. The award and standee stay Coming Soon without a price.
+
 **Update, 26 December 2026** (branch `feat/remove-studio-download-proof`): the products are now in the catalogue as Coming Soon, seven in all because BL-17 is included, and none shows a price. BL-14, BL-15 and BL-17 were finished at the owner's request and their pictures still wait for the owner's review. All pictures moved to `public/product-images/`. The rest of this report describes 19 December.
 
 ## 1. What this step does

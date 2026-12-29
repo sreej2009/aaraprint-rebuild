@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { availabilityOfProduct, useEditedSummaries } from '@/features/backoffice/product-edits';
 import { productHref } from '@/features/catalogue/links';
 import { categories } from '@/lib/catalogue/navigation';
 import type { ProductSummary } from '@/lib/catalogue/types';
@@ -35,7 +36,8 @@ function ProductLink({ product, className }: { product: ProductSummary; classNam
 }
 
 /** An editorial showcase: one product large, the rest as a list beside it. Data and prices come straight from the catalogue. */
-export function FeaturedProducts({ products }: { products: ProductSummary[] }) {
+export function FeaturedProducts({ products: published }: { products: ProductSummary[] }) {
+  const products = useEditedSummaries(published).filter((p) => availabilityOfProduct(p) === 'available');
   const [lead, ...rest] = products;
   if (!lead) return null;
   const leadPicture = pictureOf(lead);

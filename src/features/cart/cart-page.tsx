@@ -1,6 +1,6 @@
 import { ImageOff, PenTool, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge, Breadcrumbs, Button, Callout, EmptyState, PageHeader, Spinner } from '@/design-system';
+import { Badge, Breadcrumbs, Button, EmptyState, PageHeader, Spinner } from '@/design-system';
 import { useHydrated } from '@/lib/use-hydrated';
 import { formatINR } from '@/lib/format';
 import { cartService, useCartLines, type CartLine } from './cart';
@@ -9,8 +9,8 @@ import { useApprovedThumbnail } from './line';
 /**
  * Your cart (Phase 4 M5): the approved designs added from product pages, from this browser's cart.
  * Each line shows the approved design (its thumbnail and name), what is ordered with it and its
- * price, and can be edited (back to the Studio) or removed. Checkout is Phase 6: this page says so
- * and points to the contact page instead of pretending to take an order.
+ * price, and can be edited (back to the Studio) or removed. Checkout takes the order without
+ * online payment (features/backoffice/checkout-page.tsx).
  */
 export function CartPage() {
   const hydrated = useHydrated();
@@ -55,14 +55,10 @@ export function CartPage() {
                 {formatINR(subtotal)}
               </dd>
             </dl>
-            <p className="text-caption text-fg-muted">Shipping and GST are shown at checkout.</p>
-            <Callout tone="info" className="py-3">
-              Online checkout is being rebuilt.{' '}
-              <Link to="/contact" className="font-semibold underline underline-offset-2">
-                Contact us
-              </Link>{' '}
-              to place this order.
-            </Callout>
+            <p className="text-caption text-fg-muted">We confirm shipping and GST when we call you about the order.</p>
+            <Button asChild size="lg" fullWidth>
+              <Link to="/checkout">Go to checkout</Link>
+            </Button>
           </section>
         </div>
       )}

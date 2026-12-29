@@ -1,8 +1,8 @@
 /**
  * Launch catalogue: the single source of truth for which products can be ordered now.
  *
- * The launch catalogue is 25 product lines. 20 of them map to existing catalogue records,
- * listed here by exact slug. The other 5 have no record yet (see `MISSING_LAUNCH_LINES`). Every
+ * The launch catalogue is 25 product lines, plus the calendars added on 29 December 2026 at the
+ * owner's request. 21 of the 26 map to existing catalogue records, listed here by exact slug. The other 5 have no record yet (see `MISSING_LAUNCH_LINES`). Every
  * product not listed here stays in the catalogue, keeps its URL and data, and is "Coming Soon":
  * browsable and searchable, but it can't be designed or ordered.
  *
@@ -99,6 +99,11 @@ export const LAUNCH_LINES: readonly LaunchLine[] = [
       'mug-large-latte-15oz',
       'mug-two-tone-colour',
     ],
+  },
+  {
+    name: 'Calendars',
+    group: 'Merchandise',
+    slugs: ['calendar-acrylic-wall', 'calendar-wall-wiro', 'calendar-die-cut', 'calendar-table-acrylic', 'calendar-daily-tamil'],
   },
   { name: 'Notebooks', group: 'Merchandise', slugs: ['stationery-notebook-a4', 'stationery-notebook-hardcover', 'stationery-notebooks-personalised'] },
   {

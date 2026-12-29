@@ -2361,6 +2361,66 @@
         "image": "products/labels-packaging-2d/pkg-box-tuck-top-front.png",
         "note": "Right construction, blank."
       }
+    },
+    {
+      "slug": "calendar-acrylic-wall",
+      "line": "Calendars",
+      "status": "accurate",
+      "source": "product-model",
+      "note": "BL-11: clear acrylic panel with picture and date pad. Made from its own Blender model; sizes provisional.",
+      "before": {
+        "status": "accurate",
+        "image": null,
+        "note": "New product: it has only had these renders (new-products/assets.json)."
+      }
+    },
+    {
+      "slug": "calendar-wall-wiro",
+      "line": "Calendars",
+      "status": "accurate",
+      "source": "product-model",
+      "note": "BL-12: twelve sheets, wiro binding and hanger. Made from its own Blender model; sizes provisional.",
+      "before": {
+        "status": "accurate",
+        "image": null,
+        "note": "New product: it has only had these renders (new-products/assets.json)."
+      }
+    },
+    {
+      "slug": "calendar-die-cut",
+      "line": "Calendars",
+      "status": "accurate",
+      "source": "product-model",
+      "note": "BL-13: panel cut to the design outline, with a date pad. Made from its own Blender model; sizes provisional.",
+      "before": {
+        "status": "accurate",
+        "image": null,
+        "note": "New product: it has only had these renders (new-products/assets.json)."
+      }
+    },
+    {
+      "slug": "calendar-table-acrylic",
+      "line": "Calendars",
+      "status": "accurate",
+      "source": "product-model",
+      "note": "BL-14: acrylic panel on a slotted base, with a month pad. Made from its own Blender model; sizes provisional.",
+      "before": {
+        "status": "accurate",
+        "image": null,
+        "note": "New product: it has only had these renders (new-products/assets.json)."
+      }
+    },
+    {
+      "slug": "calendar-daily-tamil",
+      "line": "Calendars",
+      "status": "accurate",
+      "source": "product-model",
+      "note": "BL-17: printed board, metal strip and daily tear-off pad. Made from its own Blender model; sizes provisional.",
+      "before": {
+        "status": "accurate",
+        "image": null,
+        "note": "New product: it has only had these renders (new-products/assets.json)."
+      }
     }
   ],
   "comingSoon": [

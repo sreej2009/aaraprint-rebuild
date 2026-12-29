@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 
 /**
- * Launch catalogue availability (Phase 4), in the production build: 158 products available,
- * 382 Coming Soon — every product still listed, searchable and reachable at its URL, Coming Soon
+ * Launch catalogue availability (Phase 4), in the production build: 163 products available,
+ * 377 Coming Soon — every product still listed, searchable and reachable at its URL, Coming Soon
  * clearly marked with no way to start a design or an order. Widths are set per test, so this runs
  * in the desktop project only.
  */
@@ -42,17 +42,17 @@ test('every product URL still works (all 540)', async ({ request }) => {
   expect(failed).toEqual([]);
 });
 
-test('View All lists every product; Availability filters to 158 Available or 382 Coming Soon', async ({ page }) => {
+test('View All lists every product; Availability filters to 163 Available or 377 Coming Soon', async ({ page }) => {
   await page.goto('/categories/view-all');
   await expect(showing(page)).toHaveText('Showing 1–24 of 540 products');
   const filters = page.getByRole('complementary', { name: 'Filters' });
   await expect(filters.getByRole('radio', { name: /^All/ })).toBeChecked();
   await filters.getByRole('radio', { name: /^Available/ }).click();
   await expect(page).toHaveURL(/availability=available/);
-  await expect(showing(page)).toHaveText('Showing 1–24 of 158 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 163 products');
   await expect(page.getByTestId('coming-soon-badge')).toHaveCount(0);
   await filters.getByRole('radio', { name: /^Coming Soon/ }).click();
-  await expect(showing(page)).toHaveText('Showing 1–24 of 382 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 377 products');
   await expect(page.getByTestId('coming-soon-badge')).toHaveCount(24);
   await page.getByRole('button', { name: 'Remove filter: Coming Soon' }).click();
   await expect(showing(page)).toHaveText('Showing 1–24 of 540 products');
@@ -87,7 +87,7 @@ test('a Coming Soon product page can be browsed but cannot start a design or an 
   expect(axe.violations.map((v) => `coming soon ${v.id}`)).toEqual([]);
   await panel.getByRole('link', { name: 'Browse products available now' }).click();
   await expect(page).toHaveURL(/\/categories\/view-all\?availability=available/);
-  await expect(showing(page)).toHaveText('Showing 1–24 of 158 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 163 products');
 
   await page.goto('/products/business-card-classic');
   await expect(page.getByTestId('coming-soon-panel')).toHaveCount(0);
@@ -113,7 +113,7 @@ for (const width of [1440, 1280, 820, 390, 360]) {
     } else {
       await page.getByRole('complementary', { name: 'Filters' }).getByRole('radio', { name: /^Coming Soon/ }).click();
     }
-    await expect(showing(page)).toHaveText('Showing 1–24 of 382 products');
+    await expect(showing(page)).toHaveText('Showing 1–24 of 377 products');
     await expect(page.getByTestId('coming-soon-badge').first()).toBeVisible();
     await noSidewaysScroll(page, `${width} listing`);
     await page.goto('/products/umbrella-golf');

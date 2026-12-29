@@ -58,7 +58,7 @@ test.describe('homepage', () => {
     const text = (await page.locator('body').innerText()).toLowerCase();
     // No payment option, rating, testimonial or certification the business doesn't have.
     expect(text).not.toMatch(/\b(pay on delivery|cash on delivery|cod|reviews|ratings?|stars?|testimonials?|certified|iso|happy customers|guaranteed?)\b/);
-    await expect(page.getByRole('main').getByText('Online checkout is being rebuilt', { exact: false })).toBeVisible();
+    await expect(page.getByRole('main').getByText('We call you to confirm the order and arrange payment', { exact: false })).toBeVisible();
   });
 
   test('the hero shows its still picture first, and only that with reduce motion', async ({ page, isMobile }) => {
@@ -147,7 +147,7 @@ test.describe('homepage', () => {
     test.skip(isMobile, 'desktop navigation');
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
-    const categories = nav.getByRole('button', { name: 'Categories' });
+    const categories = nav.getByRole('button', { name: 'Categories menu' });
     await categories.focus();
     await page.keyboard.press('Enter');
     await expect(nav.getByRole('link', { name: /^Umbrellas/ }).first()).toBeVisible();
@@ -155,7 +155,7 @@ test.describe('homepage', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Umbrellas & Rainwear' })).toBeVisible();
 
     await page.goto('/');
-    const help = nav.getByRole('button', { name: 'Help' });
+    const help = nav.getByRole('button', { name: 'Help menu' });
     await help.focus();
     await page.keyboard.press('Enter');
     await nav.getByRole('link', { name: 'Shipping & delivery' }).click();
@@ -178,7 +178,7 @@ test.describe('homepage', () => {
       await expect(banner.getByRole('link', { name: 'Aaraprint home' })).toBeVisible();
       await expect(banner.getByRole('link', { name: /^Cart/ })).toBeVisible();
       if (width >= 1024) {
-        await expect(banner.getByRole('button', { name: 'Products' })).toBeVisible();
+        await expect(banner.getByRole('link', { name: 'Products', exact: true })).toBeVisible();
         await expect(banner.getByRole('combobox', { name: 'Search products' })).toBeVisible();
       } else {
         const menu = banner.getByRole('button', { name: 'Open menu' });

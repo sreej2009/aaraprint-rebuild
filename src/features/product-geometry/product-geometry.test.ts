@@ -288,9 +288,9 @@ describe('designs follow their options', () => {
 });
 
 describe('product kinds (the nine families)', () => {
-  it('every launch record has one kind; all nine kinds are used across the 25 products', () => {
+  it('every launch record has one kind; all nine kinds are used across the 26 products', () => {
     for (const line of LAUNCH_LINES) for (const slug of line.slugs) expect(productKindOf(slug), slug).not.toBeNull();
-    expect(KIND_PRODUCTS).toHaveLength(25);
+    expect(KIND_PRODUCTS).toHaveLength(26);
     for (const line of [...LAUNCH_LINES, ...MISSING_LAUNCH_LINES]) expect(LINE_KIND[line.name], line.name).toBeDefined();
     expect(new Set(Object.values(LINE_KIND))).toEqual(new Set(PRODUCT_KINDS));
     expect(productKindOf('brochure-trifold-a4')).toBe('folded-sheet');

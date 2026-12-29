@@ -4,6 +4,10 @@
 
 The first launch is 25 product lines. Products in those lines are **Available**. Every other product stays in the catalogue, with its data, images and URL unchanged, but is **Coming Soon**: browsable and searchable, but it can't be designed or ordered. Nothing was deleted, renamed, re-priced or migrated.
 
+## Update, 29 December 2026
+
+At the owner's request the five calendars are a launch line of their own, **Calendars** (Merchandise): `calendar-acrylic-wall`, `calendar-wall-wiro`, `calendar-die-cut`, `calendar-table-acrylic` and `calendar-daily-tamil`. The catalogue now has 540 products: **163 Available** and **377 Coming Soon**. The acrylic award and acrylic standee stay Coming Soon. The team can also switch a product on the admin page (`/admin/products`), for now only in its own browser. The rest of this file describes the first launch list.
+
 ## Totals
 
 | | Products |

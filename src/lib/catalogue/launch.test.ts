@@ -13,8 +13,8 @@ const line = (name: string) => LAUNCH_LINES.find((l) => l.name === name)!;
 const launchSlugs = LAUNCH_LINES.flatMap((l) => l.slugs);
 
 describe('launch catalogue', () => {
-  it('has 25 lines: 20 mapped to existing products, 5 with no record yet', () => {
-    expect(LAUNCH_LINES).toHaveLength(20);
+  it('has 26 lines: 21 mapped to existing products, 5 with no record yet', () => {
+    expect(LAUNCH_LINES).toHaveLength(21);
     expect(MISSING_LAUNCH_LINES.map((l) => l.name)).toEqual(['Acrylic Nameplates', 'Machine Nameplates', 'Laser Engraved Tags', 'Custom Trophies', 'Medals']);
     for (const l of LAUNCH_LINES) expect(l.slugs.length, l.name).toBeGreaterThan(0);
   });
@@ -24,10 +24,10 @@ describe('launch catalogue', () => {
     expect(new Set(launchSlugs).size).toBe(launchSlugs.length);
   });
 
-  it('makes 158 products Available and the other 382 Coming Soon; no product is dropped', () => {
+  it('makes 163 products Available and the other 377 Coming Soon; no product is dropped', () => {
     expect(summaries).toHaveLength(540);
-    expect(summaries.filter((p) => availabilityOf(p.slug) === 'available')).toHaveLength(158);
-    expect(summaries.filter((p) => isComingSoon(p.slug))).toHaveLength(382);
+    expect(summaries.filter((p) => availabilityOf(p.slug) === 'available')).toHaveLength(163);
+    expect(summaries.filter((p) => isComingSoon(p.slug))).toHaveLength(377);
     expect(isComingSoon('not-a-product')).toBe(true);
   });
 

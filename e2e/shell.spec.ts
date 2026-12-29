@@ -51,15 +51,36 @@ test.describe('navigation', () => {
     await expect(page).toHaveURL(/#main-content$/);
   });
 
+  test('Products goes to all products; hovering opens the menu, where every category is a link', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop navigation');
+    for (const start of ['/', '/about']) {
+      await page.goto(start, { waitUntil: 'networkidle' });
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      const menu = nav.getByTestId('category-menu');
+      await nav.getByRole('link', { name: 'Products', exact: true }).hover();
+      await expect(menu).toBeVisible();
+      await menu.getByRole('link', { name: /^Drinkware/ }).hover();
+      await expect(menu.getByRole('region', { name: 'Drinkware' })).toBeVisible();
+      await menu.getByRole('link', { name: /^Drinkware/ }).first().click();
+      await expect(page).toHaveURL(/\/categories\/drinkware$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Drinkware' })).toBeVisible();
+      await expect(menu).toBeHidden();
+      await page.goto(start, { waitUntil: 'networkidle' });
+      await nav.getByRole('link', { name: 'Products', exact: true }).click();
+      await expect(page).toHaveURL(/\/categories\/view-all$/);
+      await expect(menu).toBeHidden();
+    }
+  });
+
   test('Products menu opens with the keyboard and lists every category', async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop navigation');
     await page.goto('/');
-    const trigger = page.getByRole('button', { name: 'Products' });
+    const trigger = page.getByRole('button', { name: 'Products menu' });
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     const menu = page.getByRole('navigation', { name: 'Main' });
-    await expect(menu.getByRole('tab')).toHaveCount(11);
+    await expect(menu.getByTestId('category-menu').locator(':scope > a')).toHaveCount(11);
     await page.keyboard.press('Escape');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
@@ -79,6 +100,7 @@ test.describe('navigation', () => {
     await page.getByRole('button', { name: 'Open menu' }).click();
     const sheet = page.getByRole('dialog', { name: 'Menu' });
     await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('link', { name: /^All products/ })).toHaveAttribute('href', /\/categories\/view-all$/);
     await sheet.getByRole('link', { name: /Umbrellas & Rainwear/ }).click();
     await expect(sheet).toBeHidden();
     await expect(page.getByRole('heading', { level: 1, name: 'Umbrellas & Rainwear' })).toBeVisible();

@@ -16,14 +16,14 @@ interface Step {
 }
 
 /**
- * Section H. The last step says what ordering is today: the cart works, but online checkout is being
- * rebuilt (cart-page.tsx), so the order is confirmed with us. Update it when checkout returns.
+ * Section H. The last step says what ordering is today: checkout takes the order without online
+ * payment (features/backoffice/checkout-page.tsx), and the team confirms it by phone.
  */
 const STEPS: readonly Step[] = [
   { title: 'Choose', text: 'Pick a product, then its size, paper or finish. Prices update as you choose.', icon: LayoutGrid, link: { label: `Browse ${totalProducts} products`, to: '/categories/view-all' } },
   { title: 'Customise', text: 'Design it in the Studio, starting from a template or a blank page.', icon: PenTool, link: { label: 'Start customising', to: productHref(CUSTOMISE_SLUG) } },
   { title: 'Review the preview', text: 'Check every side, fix what the print check flags, then approve your design.', icon: ScanEye, link: { label: 'See the 3D preview', to: '#studio-3d' } },
-  { title: 'Place your order', text: 'Add it to your cart. Online checkout is being rebuilt, so for now we confirm your order with you directly.', icon: PackageCheck, link: { label: 'Contact us to order', to: '/contact' } },
+  { title: 'Place your order', text: 'Add it to your cart and check out. We call you to confirm the order and arrange payment.', icon: PackageCheck, link: { label: 'Go to your cart', to: '/cart' } },
 ];
 
 export function HowItWorks() {

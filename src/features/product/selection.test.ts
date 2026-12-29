@@ -39,9 +39,9 @@ describe('every product page can be priced', () => {
     }
   });
 
-  it('gives no price to the 7 products whose price is not confirmed', () => {
+  it('gives no price to the 2 products whose price is not confirmed', () => {
     const waiting = all.filter((p) => !hasConfirmedPrice(p));
-    expect(waiting).toHaveLength(7);
+    expect(waiting).toHaveLength(2);
     for (const product of waiting) {
       for (const variant of product.variants) expect(priceOf(product, selectionForVariant(product, variant.id)!, 1).status, variant.sku).toBe('unpriced');
     }

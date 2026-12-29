@@ -1,12 +1,41 @@
 # Progress log: calendars, awards and order artwork
 
-**Branch:** `feat/calendars-awards-order-artwork`. Nothing on this branch is merged into `main` or deployed. Merging and deployment wait for the owner's explicit approval.
+**Branch:** `feat/calendars-awards-order-artwork`. Later work has its own branches, named in each entry. Merging and deployment wait for the owner's explicit approval.
 
 Each session adds an entry at the top. Work is listed as completed, provisional, pending or blocked.
 
+## 29 December 2026: calendars on sale, orders, vendors and the Products menu
+
+**Branch:** `feat/admin-vendor-orders`, started from `c9eb9d9`.
+
+**Completed**
+
+- Five calendars are Available with quantity prices, about 20% below the suggestions: 163 Available, 377 Coming Soon.
+- Checkout without online payment (`/checkout`): contact and address, then the order is frozen as a snapshot and its print files are made from the approved design (one PNG per designed side, with bleed, at print size; foil and spot UV also get a finish plate).
+- Admin (`/admin`): orders, assigning each item to a vendor (those who make the product come first), a needed-by date and instructions, vendors with their own login, and product edits (name, descriptions, prices, Available or Coming Soon).
+- Vendors (`/vendor`): sign in, see only their own work without the customer's details or prices, download the print files, and move the work from accepted to dispatched, or decline it.
+- “Products” and every category in the header menus are links now. Hovering still opens the menu; the arrow opens it by keyboard or touch. The phone menu starts with All products.
+
+**Checks**
+
+- Type check, lint and build passed. Unit tests: 1469 of 1469.
+- Full browser suite: 599 passed, 657 skipped (tests meant for another screen size), 2 failed. The phone print-check test missed 44 px by a rounding error and passed when run again. Umbrella preview test 13 (Escape closes the preview) fails when the computer is busy (4 of 6) and passed 3 of 3 on its own: a button tooltip that is still closing takes the first Escape, and a second Escape closes the preview. This change does not touch the preview or the tooltips; the test should wait for the tooltip.
+- After the last change (what a vendor reads about the chosen options), the order, menu and approval tests ran again and passed. The whole suite was not repeated.
+
+**Provisional**
+
+- Orders, vendors and product edits stay in one browser: a demo to show vendors, chosen by the owner until a server is bought. Checkout and every admin page say so. The admin page has no password yet, and the vendor login only separates the pages.
+- The calendar prices are the owner's launch prices, not supplier-verified.
+
+**Pending**
+
+- A server with real accounts, so orders reach the team and vendors on other devices (D6). `BackOffice` in `src/features/backoffice/office.ts` is the boundary it replaces.
+- The die-cut calendar has no cutline yet: its print file is a rectangle until a supplier's cutting details are known.
+- Calendars keep their portrait shape even when Horizontal is chosen before designing. The order tells the vendor the real artwork size.
+
 ## 26 to 29 December 2026
 
-**Branch:** `feat/remove-studio-download-proof`, started from `430fd6d`. **Commits:** one, the commit that adds this entry. Not pushed, merged or deployed.
+**Branch:** `feat/remove-studio-download-proof`, started from `430fd6d`. **Commits:** `c9eb9d9`. Merged into `main` and live on GitHub Pages since 29 December.
 
 **Completed**
 

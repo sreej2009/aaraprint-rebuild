@@ -21,7 +21,7 @@ describe('catalogue data', () => {
     expect(categories).toHaveLength(11);
     expect(summaries).toHaveLength(540);
     expect(categories.reduce((n, c) => n + c.productCount, 0)).toBe(540);
-    expect(products.reduce((n, p) => n + p.variants.length, 0)).toBe(5546 + 20); // the new products' sizes
+    expect(products.reduce((n, p) => n + p.variants.length, 0)).toBe(5546 + 63 + 6); // the calendars' sizes × quantity tiers; the award's and standee's sizes
   });
 
   it('keeps the bundled navigation in sync with the API', () => {
@@ -33,8 +33,8 @@ describe('catalogue data', () => {
     for (const product of products) expect(slugs.has(product.categorySlug ?? ''), product.slug).toBe(true);
   });
 
-  it('prices every variant as base price plus option deltas', () => {
-    for (const product of products) {
+  it('prices every variant as base price plus option deltas (the calendars have a price per size and tier instead)', () => {
+    for (const product of products.filter((p) => !(p.slug.startsWith('calendar-') && p.hasPriceBreaks))) {
       for (const variant of product.variants) {
         const selection = Object.fromEntries(
           product.optionGroups.map((group) => [group.id, group.values.find((v) => variant.optionValueIds.includes(v.id))?.id ?? '']),

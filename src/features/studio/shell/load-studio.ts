@@ -1,3 +1,4 @@
+import { editedProduct, productEdits } from '@/features/backoffice/product-edits';
 import { catalogueApi, type CatalogueApi } from '@/lib/api/catalogue';
 import type { Product } from '@/lib/catalogue/types';
 import { studioApi, type StudioApi } from '../profile/api';
@@ -30,8 +31,9 @@ export type StudioLoad =
  * Network and server errors propagate to the route's error boundary.
  */
 export async function loadStudio(slug: string, url: URL, apis: { catalogue: CatalogueApi; studio: StudioApi } = { catalogue: catalogueApi, studio: studioApi }, signal?: AbortSignal): Promise<StudioLoad> {
-  const [product, profile] = await Promise.all([apis.catalogue.getProduct(slug, signal), apis.studio.getProfile(slug, signal)]);
-  if (!product) return { status: 'not-found' };
+  const [published, profile] = await Promise.all([apis.catalogue.getProduct(slug, signal), apis.studio.getProfile(slug, signal)]);
+  if (!published) return { status: 'not-found' };
+  const product = editedProduct(published, productEdits()[slug]);
   if (!product.isCustomizable || !profile) {
     return { status: 'unsupported', productName: product.name, productHref: `/products/${product.slug}` };
   }

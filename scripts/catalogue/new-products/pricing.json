@@ -1,72 +1,88 @@
 {
-  "status": "suggested",
-  "note": "SUGGESTED selling prices only, for the owner to review. Estimated from typical Indian online print-shop retail prices in December 2026; no supplier quote, supplier cost or margin is confirmed. Prices are per piece in paise (100 paise = 1 INR), GST-inclusive as shown to customers (assumption, to be confirmed), shipping extra. A tier applies from its minimum quantity upwards. Not used by any page until the owner confirms the prices and the products enter the catalogue.",
+  "note": "Prices of the products added after the recovered site, per piece in paise (100 paise = 1 INR), GST-inclusive as shown to customers (assumption, to be confirmed), shipping extra. status \"launch\": on sale at these prices. On 29 December 2026 the owner asked for the five calendars to be Available at less than the suggested prices; they are set about 20% lower. status \"suggested\": an estimate from typical Indian online print-shop prices in December 2026, not used by any page. No supplier quote, cost or margin is confirmed for any of them. After a change run: npm run data:new-products",
   "currency": "INR",
   "products": [
     {
       "id": "BL-11",
       "workingSlug": "calendar-acrylic-wall",
       "name": "Acrylic wall calendar",
+      "status": "launch",
       "basis": "3 mm clear acrylic, UV print with white ink, 12-month pad (all provisional)",
       "sizes": [
-        { "size": "8x6", "tiers": [{ "minQty": 1, "unitPaise": 49900 }, { "minQty": 10, "unitPaise": 42900 }, { "minQty": 25, "unitPaise": 37900 }, { "minQty": 50, "unitPaise": 33900 }] },
-        { "size": "12x8", "tiers": [{ "minQty": 1, "unitPaise": 69900 }, { "minQty": 10, "unitPaise": 59900 }, { "minQty": 25, "unitPaise": 52900 }, { "minQty": 50, "unitPaise": 46900 }] },
-        { "size": "15x10", "tiers": [{ "minQty": 1, "unitPaise": 94900 }, { "minQty": 10, "unitPaise": 81900 }, { "minQty": 25, "unitPaise": 72900 }, { "minQty": 50, "unitPaise": 64900 }] },
-        { "size": "18x12", "tiers": [{ "minQty": 1, "unitPaise": 129900 }, { "minQty": 10, "unitPaise": 111900 }, { "minQty": 25, "unitPaise": 99900 }, { "minQty": 50, "unitPaise": 88900 }] }
+        { "size": "8x6", "tiers": [{ "minQty": 1, "unitPaise": 39900 }, { "minQty": 10, "unitPaise": 33900 }, { "minQty": 25, "unitPaise": 29900 }, { "minQty": 50, "unitPaise": 26900 }] },
+        { "size": "12x8", "tiers": [{ "minQty": 1, "unitPaise": 55900 }, { "minQty": 10, "unitPaise": 47900 }, { "minQty": 25, "unitPaise": 41900 }, { "minQty": 50, "unitPaise": 37900 }] },
+        { "size": "15x10", "tiers": [{ "minQty": 1, "unitPaise": 75900 }, { "minQty": 10, "unitPaise": 65900 }, { "minQty": 25, "unitPaise": 57900 }, { "minQty": 50, "unitPaise": 51900 }] },
+        { "size": "18x12", "tiers": [{ "minQty": 1, "unitPaise": 103900 }, { "minQty": 10, "unitPaise": 89900 }, { "minQty": 25, "unitPaise": 79900 }, { "minQty": 50, "unitPaise": 70900 }] }
       ]
     },
     {
       "id": "BL-12",
       "workingSlug": "calendar-wall-wiro",
       "name": "Wiro-bound wall calendar",
+      "status": "launch",
       "basis": "12 sheets plus cover, art paper, wiro binding with hanger (all provisional)",
       "sizes": [
-        { "size": "15x10", "tiers": [{ "minQty": 10, "unitPaise": 29900 }, { "minQty": 25, "unitPaise": 23900 }, { "minQty": 50, "unitPaise": 19900 }, { "minQty": 100, "unitPaise": 16900 }, { "minQty": 250, "unitPaise": 13900 }] },
-        { "size": "18x12", "tiers": [{ "minQty": 10, "unitPaise": 37900 }, { "minQty": 25, "unitPaise": 29900 }, { "minQty": 50, "unitPaise": 24900 }, { "minQty": 100, "unitPaise": 20900 }, { "minQty": 250, "unitPaise": 17900 }] }
+        { "size": "15x10", "tiers": [{ "minQty": 10, "unitPaise": 23900 }, { "minQty": 25, "unitPaise": 18900 }, { "minQty": 50, "unitPaise": 15900 }, { "minQty": 100, "unitPaise": 13900 }, { "minQty": 250, "unitPaise": 10900 }] },
+        { "size": "18x12", "tiers": [{ "minQty": 10, "unitPaise": 29900 }, { "minQty": 25, "unitPaise": 23900 }, { "minQty": 50, "unitPaise": 19900 }, { "minQty": 100, "unitPaise": 16900 }, { "minQty": 250, "unitPaise": 13900 }] }
       ]
     },
     {
       "id": "BL-13",
       "workingSlug": "calendar-die-cut",
       "name": "Die-cut wall calendar",
+      "status": "launch",
       "basis": "Printed board cut to the artwork outline, with a date pad (all provisional)",
       "sizes": [
-        { "size": "12x8", "tiers": [{ "minQty": 25, "unitPaise": 14900 }, { "minQty": 50, "unitPaise": 11900 }, { "minQty": 100, "unitPaise": 9900 }, { "minQty": 250, "unitPaise": 7900 }, { "minQty": 500, "unitPaise": 6500 }] },
-        { "size": "15x10", "tiers": [{ "minQty": 25, "unitPaise": 18900 }, { "minQty": 50, "unitPaise": 14900 }, { "minQty": 100, "unitPaise": 12400 }, { "minQty": 250, "unitPaise": 9900 }, { "minQty": 500, "unitPaise": 8200 }] },
-        { "size": "18x12", "tiers": [{ "minQty": 25, "unitPaise": 23900 }, { "minQty": 50, "unitPaise": 18900 }, { "minQty": 100, "unitPaise": 15900 }, { "minQty": 250, "unitPaise": 12900 }, { "minQty": 500, "unitPaise": 10500 }] }
+        { "size": "12x8", "tiers": [{ "minQty": 25, "unitPaise": 11900 }, { "minQty": 50, "unitPaise": 9900 }, { "minQty": 100, "unitPaise": 7900 }, { "minQty": 250, "unitPaise": 5900 }, { "minQty": 500, "unitPaise": 4900 }] },
+        { "size": "15x10", "tiers": [{ "minQty": 25, "unitPaise": 14900 }, { "minQty": 50, "unitPaise": 11900 }, { "minQty": 100, "unitPaise": 9900 }, { "minQty": 250, "unitPaise": 7900 }, { "minQty": 500, "unitPaise": 6900 }] },
+        { "size": "18x12", "tiers": [{ "minQty": 25, "unitPaise": 18900 }, { "minQty": 50, "unitPaise": 14900 }, { "minQty": 100, "unitPaise": 12900 }, { "minQty": 250, "unitPaise": 9900 }, { "minQty": 500, "unitPaise": 7900 }] }
       ]
     },
     {
       "id": "BL-14",
       "workingSlug": "calendar-table-acrylic",
       "name": "Acrylic table calendar",
+      "status": "launch",
       "basis": "Clear acrylic stand with printed panel and date pad (all provisional; Blender deliverable awaiting review)",
       "sizes": [
-        { "size": "6", "tiers": [{ "minQty": 1, "unitPaise": 39900 }, { "minQty": 10, "unitPaise": 33900 }, { "minQty": 25, "unitPaise": 29900 }, { "minQty": 50, "unitPaise": 25900 }] },
-        { "size": "8", "tiers": [{ "minQty": 1, "unitPaise": 49900 }, { "minQty": 10, "unitPaise": 42900 }, { "minQty": 25, "unitPaise": 37900 }, { "minQty": 50, "unitPaise": 32900 }] },
-        { "size": "10", "tiers": [{ "minQty": 1, "unitPaise": 64900 }, { "minQty": 10, "unitPaise": 55900 }, { "minQty": 25, "unitPaise": 48900 }, { "minQty": 50, "unitPaise": 42900 }] }
+        { "size": "6in", "tiers": [{ "minQty": 1, "unitPaise": 31900 }, { "minQty": 10, "unitPaise": 26900 }, { "minQty": 25, "unitPaise": 23900 }, { "minQty": 50, "unitPaise": 20900 }] },
+        { "size": "8in", "tiers": [{ "minQty": 1, "unitPaise": 39900 }, { "minQty": 10, "unitPaise": 33900 }, { "minQty": 25, "unitPaise": 29900 }, { "minQty": 50, "unitPaise": 25900 }] },
+        { "size": "10in", "tiers": [{ "minQty": 1, "unitPaise": 51900 }, { "minQty": 10, "unitPaise": 44900 }, { "minQty": 25, "unitPaise": 38900 }, { "minQty": 50, "unitPaise": 33900 }] }
       ]
     },
     {
       "id": "BL-15",
       "workingSlug": "award-acrylic",
       "name": "Acrylic award",
+      "status": "suggested",
       "basis": "Thick clear acrylic, UV print, on a base (all provisional; Blender deliverable incomplete)",
       "sizes": [
-        { "size": "8", "tiers": [{ "minQty": 1, "unitPaise": 89900 }, { "minQty": 5, "unitPaise": 79900 }, { "minQty": 10, "unitPaise": 72900 }, { "minQty": 25, "unitPaise": 64900 }] },
-        { "size": "11", "tiers": [{ "minQty": 1, "unitPaise": 129900 }, { "minQty": 5, "unitPaise": 114900 }, { "minQty": 10, "unitPaise": 104900 }, { "minQty": 25, "unitPaise": 92900 }] },
-        { "size": "14", "tiers": [{ "minQty": 1, "unitPaise": 179900 }, { "minQty": 5, "unitPaise": 159900 }, { "minQty": 10, "unitPaise": 144900 }, { "minQty": 25, "unitPaise": 129900 }] }
+        { "size": "8in", "tiers": [{ "minQty": 1, "unitPaise": 89900 }, { "minQty": 5, "unitPaise": 79900 }, { "minQty": 10, "unitPaise": 72900 }, { "minQty": 25, "unitPaise": 64900 }] },
+        { "size": "11in", "tiers": [{ "minQty": 1, "unitPaise": 129900 }, { "minQty": 5, "unitPaise": 114900 }, { "minQty": 10, "unitPaise": 104900 }, { "minQty": 25, "unitPaise": 92900 }] },
+        { "size": "14in", "tiers": [{ "minQty": 1, "unitPaise": 179900 }, { "minQty": 5, "unitPaise": 159900 }, { "minQty": 10, "unitPaise": 144900 }, { "minQty": 25, "unitPaise": 129900 }] }
       ]
     },
     {
       "id": "BL-16",
       "workingSlug": "gift-standee-acrylic",
       "name": "Acrylic photo standee",
+      "status": "suggested",
       "basis": "3 mm clear acrylic cut to the picture, white ink, slotted 5 mm base (all provisional)",
       "sizes": [
-        { "size": "4", "tiers": [{ "minQty": 1, "unitPaise": 39900 }, { "minQty": 10, "unitPaise": 32900 }, { "minQty": 25, "unitPaise": 27900 }, { "minQty": 50, "unitPaise": 23900 }] },
-        { "size": "6.5", "tiers": [{ "minQty": 1, "unitPaise": 59900 }, { "minQty": 10, "unitPaise": 49900 }, { "minQty": 25, "unitPaise": 42900 }, { "minQty": 50, "unitPaise": 36900 }] },
-        { "size": "9", "tiers": [{ "minQty": 1, "unitPaise": 84900 }, { "minQty": 10, "unitPaise": 71900 }, { "minQty": 25, "unitPaise": 61900 }, { "minQty": 50, "unitPaise": 53900 }] }
+        { "size": "4in", "tiers": [{ "minQty": 1, "unitPaise": 39900 }, { "minQty": 10, "unitPaise": 32900 }, { "minQty": 25, "unitPaise": 27900 }, { "minQty": 50, "unitPaise": 23900 }] },
+        { "size": "6-5in", "tiers": [{ "minQty": 1, "unitPaise": 59900 }, { "minQty": 10, "unitPaise": 49900 }, { "minQty": 25, "unitPaise": 42900 }, { "minQty": 50, "unitPaise": 36900 }] },
+        { "size": "9in", "tiers": [{ "minQty": 1, "unitPaise": 84900 }, { "minQty": 10, "unitPaise": 71900 }, { "minQty": 25, "unitPaise": 61900 }, { "minQty": 50, "unitPaise": 53900 }] }
+      ]
+    },
+    {
+      "id": "BL-17",
+      "workingSlug": "calendar-daily-tamil",
+      "name": "Tamil daily calendar",
+      "status": "launch",
+      "basis": "Printed board with metal strip and daily tear-off pad (all provisional); priced like the die-cut calendar of the same size",
+      "sizes": [
+        { "size": "15x10", "tiers": [{ "minQty": 25, "unitPaise": 14900 }, { "minQty": 50, "unitPaise": 11900 }, { "minQty": 100, "unitPaise": 9900 }, { "minQty": 250, "unitPaise": 7900 }, { "minQty": 500, "unitPaise": 6900 }] },
+        { "size": "18x12", "tiers": [{ "minQty": 25, "unitPaise": 18900 }, { "minQty": 50, "unitPaise": 14900 }, { "minQty": 100, "unitPaise": 12900 }, { "minQty": 250, "unitPaise": 9900 }, { "minQty": 500, "unitPaise": 7900 }] }
       ]
     }
   ]

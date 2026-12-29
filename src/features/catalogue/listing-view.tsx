@@ -2,6 +2,7 @@ import { PackageSearch, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Breadcrumbs, Button, EmptyState, NativeSelect, Sheet, SheetContent, SheetTrigger, type Crumb } from '@/design-system';
+import { useEditedSummaries } from '@/features/backoffice/product-edits';
 import { AVAILABILITY_LABELS } from '@/lib/catalogue/launch';
 import type { ProductSummary } from '@/lib/catalogue/types';
 import { cn } from '@/lib/cn';
@@ -29,7 +30,8 @@ export interface ListingViewProps {
 }
 
 /** Category, all-products and search results: chips, filters, sort, grid and pagination. */
-export function ListingView({ title, description, breadcrumbs, products, groupParam, groupOptions, headerSlot, idleSlot, ranked = false }: ListingViewProps) {
+export function ListingView({ title, description, breadcrumbs, products: catalogue, groupParam, groupOptions, headerSlot, idleSlot, ranked = false }: ListingViewProps) {
+  const products = useEditedSummaries(catalogue);
   const [urlParams, setParams] = useSearchParams();
   // Pre-rendered HTML is the unfiltered page; apply the URL's filters right after hydration.
   const hydrated = useHydrated();

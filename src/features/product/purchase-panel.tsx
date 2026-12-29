@@ -226,8 +226,8 @@ export function PurchasePanel({ product, categoryName, session, availability = a
         </div>
         <Callout tone="info" className="py-3">
           {product.isCustomizable
-            ? 'Design it, review and approve it, then add it to your cart. Online checkout is being rebuilt — contact us to place your order meanwhile.'
-            : 'This product is ordered without a design. Online cart and checkout are being rebuilt — contact us to order now.'}
+            ? 'Design it, review and approve it, then add it to your cart and check out. We call you to confirm the order.'
+            : 'This product is ordered without a design. Contact us to order it.'}
         </Callout>
       </div>
 

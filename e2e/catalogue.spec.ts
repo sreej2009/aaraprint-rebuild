@@ -213,10 +213,10 @@ test.describe('mega-menu', () => {
   test('switches categories and links to product types', async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop navigation');
     await page.goto('/');
-    await page.getByRole('button', { name: 'Products' }).click();
-    await page.getByRole('tab', { name: 'Pens' }).hover();
-    await expect(page.getByRole('tab', { name: 'Pens' })).toHaveAttribute('aria-selected', 'true');
-    await page.getByRole('tabpanel').getByRole('link', { name: /Premium & gift pens/ }).click();
+    await page.getByRole('button', { name: 'Products menu' }).click();
+    const menu = page.getByTestId('category-menu');
+    await menu.getByRole('link', { name: /^Pens/ }).hover();
+    await menu.getByRole('region', { name: 'Pens' }).getByRole('link', { name: /Premium & gift pens/ }).click();
     await expect(page).toHaveURL(/\/categories\/pens\?type=premium-pens/);
     await expect(page.getByText(/of 23 products/)).toBeVisible();
   });

@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { LayoutGrid, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { IconButton, Separator, Sheet, SheetContent, SheetTrigger } from '@/design-system';
@@ -7,6 +7,8 @@ import { formatCount } from '@/lib/format';
 import { CategoryIcon } from './category-icon';
 import { HeaderSearch } from './header-search';
 import { helpLinks } from './links';
+
+const totalProducts = categories.reduce((sum, c) => sum + c.productCount, 0);
 
 /** Phone and tablet navigation: a left sheet with search, categories and help links. */
 export function MobileNav() {
@@ -24,6 +26,13 @@ export function MobileNav() {
           <nav aria-label="Shop" className="flex flex-col gap-2">
             <h2 className="text-caption font-semibold tracking-wide text-fg-muted uppercase">Shop</h2>
             <ul className="-mx-2 flex flex-col">
+              <li>
+                <Link to="/categories/view-all" onClick={close} className="flex min-h-12 items-center gap-3 rounded-sm px-2 text-body font-semibold text-accent-strong hover:bg-surface-subtle">
+                  <LayoutGrid aria-hidden="true" className="size-5" />
+                  <span className="flex-1">All products</span>
+                  <span className="text-caption font-medium text-fg-muted tabular-nums">{formatCount(totalProducts)}</span>
+                </Link>
+              </li>
               {categories.map((category) => (
                 <li key={category.slug}>
                   <Link

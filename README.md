@@ -47,11 +47,13 @@ src/
   root.tsx                 document, fonts, providers, error boundary, loading fallback
   routes.ts                route map — mirrors the original site's URLs
   routes/                  route modules: home, category, product, search, content-page, faq, contact, credits,
-                           design-system, planned (Phase 6 placeholders), 404, studio (Design Studio)
+                           design-system, checkout, admin, vendor, planned (Phase 6 placeholders), 404, studio (Design Studio)
   features/catalogue/      listing logic (filters, facets, sort, pages), search, product card/image, filter panel, listing view
   features/product/        option selection & price display, gallery, purchase panel, details, print specs,
                            the attached design card and Add to cart (Phase 4 M5)
   features/cart/           the cart in this browser behind a CartService boundary, cart lines and /cart (Phase 4 M5)
+  features/backoffice/     checkout without online payment, print files, and the team's (/admin) and vendors' (/vendor) pages:
+                           orders, vendors, assigning, product edits. Kept in this browser until there is a server (office.ts)
   features/account/        the account boundary (no sign-in backend yet: Phase 6)
   features/product-workflow/ product families (26), their options and capabilities, the product configuration
                            saved in designs, and variant/price resolution (data and pure functions; plan §21)
@@ -76,7 +78,7 @@ public/api/v1/catalogue/   mock catalogue API: categories, collections, 540 prod
 public/api/v1/studio/      mock Studio API: 539 product profiles (generated)
 scripts/
   catalogue/import-catalogue.mjs        builds the catalogue data from ../recovered (+ print configs)
-  catalogue/product-images.json         pictures of the 158 Available products: verdict, source and file
+  catalogue/product-images.json         pictures of the 163 Available products: verdict, source and file
   catalogue/product-types.mjs           product-type rules used for the "Type" filter
   content/import-content.mjs            converts the original content/policy pages into structured blocks
   studio/build-studio-profiles.mjs      builds a Design Studio profile per product (print area, trim, sides, mockups, rights, product-view placements)

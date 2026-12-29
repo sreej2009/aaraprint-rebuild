@@ -119,6 +119,8 @@ export interface ProductSummary {
   toPriceCents: number;
   /** `false`: no confirmed price yet, so the amounts are placeholders (see price-status.ts). */
   priceConfirmed?: false;
+  /** Set by the team on the admin page; otherwise the launch list decides (launch.ts). */
+  availability?: 'available' | 'coming-soon';
   isCustomizable: boolean;
   isFeatured: boolean;
   isNew: boolean;

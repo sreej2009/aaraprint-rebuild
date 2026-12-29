@@ -29,6 +29,7 @@ export const LINE_KIND: Readonly<Record<string, ProductKind>> = {
   'Custom Trophies': 'award',
   Medals: 'award',
   Keychains: 'flat-slab',
+  Calendars: 'flat-slab',
   Mugs: 'wrap',
   Notebooks: 'bound',
   Pens: 'wrap',
@@ -46,14 +47,15 @@ const RECORD_KIND: Readonly<Record<string, ProductKind>> = {
   'brochure-zfold-a4': 'folded-sheet',
   'flyer-brochure': 'folded-sheet',
   'flyer-booklet': 'bound',
+  'calendar-wall-wiro': 'bound',
 };
 
 const BY_SLUG = new Map<string, ProductKind>(LAUNCH_LINES.flatMap((line) => line.slugs.map((slug) => [slug, RECORD_KIND[slug] ?? LINE_KIND[line.name]!] as const)));
 
-/** The kind of a catalogue record, or null when it isn't one of the 25 launch products. */
+/** The kind of a catalogue record, or null when it isn't one of the 26 launch products. */
 export function productKindOf(slug: string): ProductKind | null {
   return BY_SLUG.get(slug) ?? null;
 }
 
-/** The 25 products' names (the 5 without records included), for checks. */
+/** The 26 products' names (the 5 without records included), for checks. */
 export const KIND_PRODUCTS: readonly string[] = [...LAUNCH_LINES.map((l) => l.name), ...MISSING_LAUNCH_LINES.map((l) => l.name)];

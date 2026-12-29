@@ -15,6 +15,7 @@ export const companyLinks: SiteLink[] = [
   { label: 'About Aaraprint', href: '/about' },
   { label: 'Bulk & business orders', href: '/contact' },
   { label: 'Grievance redressal', href: '/contact#grievance' },
+  { label: 'Vendor sign in', href: '/vendor' },
   { label: 'Photo credits', href: '/credits' },
 ];
 

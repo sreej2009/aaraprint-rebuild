@@ -1,8 +1,7 @@
 /**
- * Suggested prices for the new calendar, award and standee products
- * (scripts/catalogue/new-products/pricing.json). The prices live in that file, not in code, so the
- * owner can change them in one place. They are suggestions: no page uses them until the owner
- * confirms them and the products enter the catalogue.
+ * Prices of the products added after the recovered site (scripts/catalogue/new-products/pricing.json).
+ * They live in that file, not in code, so the owner can change them in one place. `launch`: on sale,
+ * and written into the catalogue by add-new-products.mjs. `suggested`: an estimate no page uses.
  */
 
 export interface PriceTier {
@@ -14,12 +13,12 @@ export interface SuggestedProductPricing {
   id: string;
   workingSlug: string;
   name: string;
+  status: 'launch' | 'suggested';
   basis: string;
   sizes: { size: string; tiers: PriceTier[] }[];
 }
 
 export interface SuggestedPricing {
-  status: 'suggested' | 'confirmed';
   currency: 'INR';
   products: SuggestedProductPricing[];
 }

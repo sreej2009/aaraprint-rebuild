@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Badge } from '@/design-system';
-import { isComingSoon } from '@/lib/catalogue/launch';
+import { availabilityOfProduct, editedSummary, useProductEdits } from '@/features/backoffice/product-edits';
 import type { ProductSummary } from '@/lib/catalogue/types';
 import { cn } from '@/lib/cn';
 import { formatINR } from '@/lib/format';
@@ -14,9 +14,10 @@ export interface ProductCardProps {
 }
 
 /** Whole card is one link; badges and price follow the name for a clean reading order. */
-export function ProductCard({ product, priority, className }: ProductCardProps) {
+export function ProductCard({ product: published, priority, className }: ProductCardProps) {
+  const product = editedSummary(published, useProductEdits()[published.slug]);
   // Launch catalogue: Coming Soon products stay browsable, clearly marked and never shown as a bestseller.
-  const comingSoon = isComingSoon(product.slug);
+  const comingSoon = availabilityOfProduct(product) === 'coming-soon';
   return (
     <article className={cn('group relative flex h-full flex-col', className)}>
       <ProductImage

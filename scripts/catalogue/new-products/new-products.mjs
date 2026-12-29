@@ -1,7 +1,9 @@
 /**
- * Products added after the recovered site (products.json), as full catalogue products. They have no
- * confirmed price: `priceConfirmed: false` and amounts of 0, which no page may show, sort or filter
- * by (src/lib/catalogue/price-status.ts). Ids are derived from the slug, so every run gives the same.
+ * Products added after the recovered site (products.json), as full catalogue products. Those with
+ * status "launch" in pricing.json are sold in its quantity tiers, one variant per size and tier. The
+ * others have no confirmed price: `priceConfirmed: false` and amounts of 0, which no page may show,
+ * sort or filter by (src/lib/catalogue/price-status.ts). Ids are derived from the slug, so every run
+ * gives the same.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -19,9 +21,48 @@ function idFor(name) {
 
 export async function readNewProducts() {
   const read = async (file) => JSON.parse(await fs.readFile(new URL(file, import.meta.url), 'utf8'));
-  const [{ products }, { assets }] = await Promise.all([read('./products.json'), read('./assets.json')]);
+  const [{ products }, { assets }, pricing] = await Promise.all([read('./products.json'), read('./assets.json'), read('./pricing.json')]);
+  const priceOf = new Map(pricing.products.filter((p) => p.status === 'launch').map((p) => [p.workingSlug, p.sizes]));
   const assetOf = new Map(assets.map((asset) => [asset.workingSlug, asset]));
-  return products.map((record) => ({ ...record, asset: assetOf.get(record.slug) })).filter((record) => record.asset?.integrate);
+  return products.map((record) => ({ ...record, asset: assetOf.get(record.slug), prices: priceOf.get(record.slug) ?? null })).filter((record) => record.asset?.integrate);
+}
+
+const pieces = (n) => (n === 1 ? '1 pc' : `${n} pcs`);
+
+/**
+ * One variant per size and quantity tier; a tier's price is for the whole tier, as for the recovered
+ * products. The option values carry no price difference: how much a size adds depends on the tier.
+ */
+function pricedParts({ slug, sizes, prices }, sizeGroup) {
+  const tiers = sizes.map((size) => {
+    const found = prices.find((p) => p.size === size.key)?.tiers;
+    if (!found) throw new Error(`${slug}: no price for size ${size.key}`);
+    return found;
+  });
+  const quantities = tiers[0].map((t) => t.minQty);
+  if (tiers.some((t) => t.map((x) => x.minQty).join() !== quantities.join())) throw new Error(`${slug}: sizes have different quantity tiers`);
+  const values = quantities.map((n) => ({ id: idFor(`${slug}/quantity/${n}`), key: `qty-${n}`, label: pieces(n), priceDeltaCents: 0, quantity: n }));
+  const variants = sizes.flatMap((size, i) =>
+    tiers[i].map((tier, q) => ({
+      id: idFor(`${slug}/variant/${size.key}/${tier.minQty}`),
+      sku: `${slug}-${size.key}-qty-${tier.minQty}`.toUpperCase(),
+      priceCents: tier.unitPaise * tier.minQty,
+      compareAtPriceCents: null,
+      stockStatus: 'made_to_order',
+      isDefault: Boolean(size.default) && q === 0,
+      optionValueIds: [sizeGroup.values[i].id, values[q].id].sort(),
+    })),
+  );
+  const amounts = variants.map((v) => v.priceCents);
+  return {
+    basePriceCents: variants.find((v) => v.isDefault).priceCents,
+    fromPriceCents: Math.min(...amounts),
+    toPriceCents: Math.max(...amounts),
+    quantityStepper: 'sets',
+    hasPriceBreaks: true,
+    optionGroups: [sizeGroup, { id: idFor(`${slug}/quantity`), name: 'Quantity', values }],
+    variants,
+  };
 }
 
 /** The full catalogue product of one record. */
@@ -72,6 +113,7 @@ export function buildNewProduct(record) {
       model3d: null,
       printAreaSizeMultiplier: 1,
     },
+    ...(record.prices ? { priceConfirmed: undefined, ...pricedParts(record, { id: groupId, name: 'Size', values }) } : {}),
   };
 }
 
