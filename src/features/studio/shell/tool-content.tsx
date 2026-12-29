@@ -10,9 +10,12 @@ import { GraphicsTool } from '../tools/graphics-tool';
 import { ShapesTool } from '../tools/shapes-tool';
 import { TemplatesTool } from '../tools/templates-tool';
 import { TextTool } from '../tools/text-tool';
+import { printShapeLabel } from '../preflight/print-status';
+import { sidesLabel } from '../profile/describe';
 import { UploadsTool } from '../tools/uploads-tool';
 import { useStudio, useStudioStoreApi } from '../store';
 import { unitPriceCents, useStudioSession } from './session-context';
+import { isSurfaceEmpty } from './side-rules';
 import type { ToolDefinition } from './tools';
 
 /** The body of a tool panel, shared by the docked panel, the tablet overlay and phone sheets. */
@@ -66,6 +69,11 @@ function ProductDetails() {
   const { product, variant, variantLabel, print, productHref, workspace, price } = useStudioSession();
   const store = useStudioStoreApi();
   const configuration = useStudio((s) => s.document.product.configuration);
+  // The design's own sides carry the cut shape (an award's peak) and which sides are printed.
+  const surfaces = useStudio((s) => s.document.surfaces);
+  const surfacePrint = surfaces[0]?.print;
+  // Same rule as the side switcher: a product printed on one side doesn't list its unused ones.
+  const printed = workspace?.singleSurface ? surfaces.filter((s, i) => i === 0 || !isSurfaceEmpty(s)) : surfaces;
   const workflow = workspace?.workflow ?? null;
   const issues = useMemo(() => (workflow ? validateConfiguration(product, workflow, configuration) : []), [product, workflow, configuration]);
   const unit = unitPriceCents(price, variant?.priceCents ?? null);
@@ -99,8 +107,8 @@ function ProductDetails() {
             ['Bleed', print.bleed && `${print.bleed} each side`],
             ['Safe area', print.safeZone && `${print.safeZone} from the edge`],
             ['Resolution', print.dpi],
-            ['Shape', print.shape],
-            ['Sides', print.sides],
+            ['Shape', surfacePrint ? printShapeLabel(surfacePrint) : print.shape],
+            ['Sides', sidesLabel(printed.map((s) => s.label))],
           ]}
         />
       </section>

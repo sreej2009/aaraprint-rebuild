@@ -32,7 +32,7 @@ test.describe('category pages', () => {
     test.setTimeout(120_000);
     const categories = await getJson<CategoryJson[]>(request, '/api/v1/catalogue/categories.json');
     expect(categories).toHaveLength(11);
-    for (const category of [...categories, { slug: 'view-all', name: 'All products', productCount: 533 }]) {
+    for (const category of [...categories, { slug: 'view-all', name: 'All products', productCount: 540 }]) {
       await page.goto(`/categories/${category.slug}`);
       await expect(page.getByRole('heading', { level: 1, name: category.name })).toBeVisible();
       await expect(page.getByText(new RegExp(`of ${category.productCount} products?$`))).toBeVisible();

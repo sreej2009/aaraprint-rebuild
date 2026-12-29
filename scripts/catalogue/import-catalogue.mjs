@@ -9,6 +9,7 @@
  *   ../recovered-additional/data/print-configs.json per-product print configuration
  *   scripts/catalogue/product-images.json          pictures chosen for Available products (image audit)
  *   scripts/catalogue/print-sizes.json             print sizes the owner corrected (decision D2)
+ *   scripts/catalogue/new-products/                products added after the recovered site
  *
  * Writes:
  *   public/api/v1/catalogue/categories.json        category list (+ nav groups, sub-types)
@@ -21,8 +22,9 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { buildNewProduct, lowestPrice, readNewProducts, summaryOf } from './new-products/new-products.mjs';
 import { applyPrintSizes, readPrintSizes } from './print-sizes.mjs';
-import { applyProductImages, readProductImages } from './product-images.mjs';
+import { applyProductImages, fillFromStudioMockups, readProductImages } from './product-images.mjs';
 import { PRODUCT_TYPES, productTypeFor } from './product-types.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -125,7 +127,11 @@ async function main() {
     });
   }
 
+  // Products added after the recovered site, always last.
+  products.push(...(await readNewProducts()).map(buildNewProduct));
+
   applyProductImages(products, await readProductImages());
+  fillFromStudioMockups(products);
   applyPrintSizes(products, await readPrintSizes());
 
   const productsByCategory = groupBy(products, (p) => p.categorySlug);
@@ -171,7 +177,7 @@ async function main() {
         sortOrder: record.sort_order,
         isFeatured: Boolean(record.is_featured),
         productCount: items.length,
-        fromPriceCents: items.length ? Math.min(...items.map((p) => p.fromPriceCents)) : null,
+        fromPriceCents: lowestPrice(items),
         heroImage: record.hero_image_url ? toImage(record.hero_image_url, record.name) : null,
         types,
         /** Sub-type links found on the original site (most never filtered anything). */
@@ -184,24 +190,7 @@ async function main() {
       };
     });
 
-  const summaries = products.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    categorySlug: p.categorySlug,
-    typeSlug: p.typeSlug,
-    shortDescription: p.shortDescription,
-    fromPriceCents: p.fromPriceCents,
-    toPriceCents: p.toPriceCents,
-    isCustomizable: p.isCustomizable,
-    isFeatured: p.isFeatured,
-    isNew: p.isNew,
-    image: p.images[0] ?? null,
-    printCategory: p.print?.category ?? null,
-    /** Option values by group name, for listing filters. */
-    options: Object.fromEntries(p.optionGroups.map((g) => [g.name, g.values.map((v) => v.label)])),
-  }));
-
+  const summaries = products.map(summaryOf);
   await fs.rm(path.join(OUT_PUBLIC, 'products'), { recursive: true, force: true });
   await fs.mkdir(path.join(OUT_PUBLIC, 'products'), { recursive: true });
   await fs.mkdir(OUT_SRC, { recursive: true });

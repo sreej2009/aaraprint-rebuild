@@ -137,6 +137,13 @@ export function catalogueOption(id: string, label: string, role: OptionRole, gro
   };
 }
 
+/** Products added on the owner's request (scripts/catalogue/new-products). */
+export const NEW_PRODUCT_SLUGS = ['calendar-acrylic-wall', 'calendar-wall-wiro', 'calendar-die-cut', 'calendar-table-acrylic', 'award-acrylic', 'gift-standee-acrylic', 'calendar-daily-tamil'] as const;
+
+/** Their size sets the variant and the print area, and can be changed in the Studio. */
+export const newProductSize = (...slugs: (typeof NEW_PRODUCT_SLUGS)[number][]) =>
+  catalogueOption('catalogue-size', 'Size', 'catalogue-other', ['Size'], true, { level: 'inferred', note: 'New product, not in the original: size chosen in the Studio like signs and posters' }, slugs);
+
 // ── Palettes (name and hex exactly as the original's source) ─────────────────────────────────
 
 const palette = (pairs: readonly (readonly [string, string])[]): StudioChoiceValue[] =>

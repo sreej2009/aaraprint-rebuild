@@ -8,11 +8,11 @@
   "counts": {
     "categories": 11,
     "collections": 6,
-    "products": 533,
-    "variants": 5546,
-    "customisable": 532,
-    "withPrintConfig": 532,
-    "withImage": 450
+    "products": 540,
+    "variants": 5566,
+    "customisable": 539,
+    "withPrintConfig": 539,
+    "withImage": 540
   },
   "problems": []
 }

@@ -19,6 +19,7 @@ export function ProductGallery({ product }: { product: Pick<Product, 'name' | 'i
         priority
         className="aspect-square w-full rounded-lg border border-border"
       />
+      {current?.caption && <p className="text-body-sm text-fg-muted">{current.caption}</p>}
       {images.length > 1 && (
         <ul aria-label="Product images" className="flex gap-2 overflow-x-auto pb-1">
           {images.map((image, index) => (

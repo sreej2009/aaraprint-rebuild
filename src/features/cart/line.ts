@@ -26,6 +26,7 @@ export function cartLineFor({
   optionsLabel: string;
   now: number;
 }): { ok: true; line: CartLine } | { ok: false; reason: string } {
+  if (price.status === 'unpriced') return { ok: false, reason: 'This product doesn’t have a price yet.' };
   if (price.status !== 'priced') return { ok: false, reason: 'These choices don’t match a product we make.' };
   if (!approval.sku || !approval.variantId || approval.sku !== price.sku || approval.variantId !== price.variantId || approval.quantity !== price.quantity) {
     return { ok: false, reason: 'Your choices changed since you approved the design. Review and approve it again.' };

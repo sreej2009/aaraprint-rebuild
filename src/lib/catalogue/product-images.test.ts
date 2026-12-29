@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_IMAGES, hasMedia, mediaUrl } from '@/lib/media';
-import { LAUNCH_LINES } from './launch';
+import { BUNDLED_IMAGES, hasMedia, isPublicMedia, mediaUrl } from '@/lib/media';
+import { isComingSoon, LAUNCH_LINES } from './launch';
 import type { Product, ProductImage, ProductSummary } from './types';
 
 /** The picture audit (scripts/catalogue/product-images.json) against the catalogue and the files it names. */
@@ -28,7 +28,12 @@ interface ImageTask {
   needs: 'blender-model' | 'supplier-photo' | 'brand-permission';
   state: 'open' | 'blocked';
 }
-const { products: records, tasks } = read<{ products: ImageRecord[]; tasks: ImageTask[] }>('scripts/catalogue/product-images.json');
+const {
+  products: records,
+  comingSoon,
+  tasks,
+} = read<{ products: ImageRecord[]; comingSoon: { slug: string; note: string; image: ProductImage }[]; tasks: ImageTask[] }>('scripts/catalogue/product-images.json');
+const newProducts = read<{ assets: { workingSlug: string; integrate: boolean; renders: { webp: string; alt: string }[] }[] }>('scripts/catalogue/new-products/assets.json').assets.filter((a) => a.integrate);
 const needs = (record: ImageRecord) => tasks.find((t) => t.id === record.task)?.needs;
 const summaries = new Map(read<ProductSummary[]>('public/api/v1/catalogue/products.json').map((p) => [p.slug, p]));
 const product = (slug: string) => read<Product>(`public/api/v1/catalogue/products/${slug}.json`);
@@ -66,14 +71,42 @@ describe('Available product pictures', () => {
     }
   });
 
+  it('gives every product in the catalogue a picture: its own Studio mockup when it has no other', () => {
+    expect([...summaries.values()].filter((p) => !p.image).map((p) => p.slug)).toEqual([]);
+    for (const { slug, image } of [...summaries.values()].filter((p) => /^products\/(drinkware|umbrellas-rainwear)-2d\//.test(p.image!.src))) {
+      expect(product(slug).images, slug).toEqual([image]);
+      expect(product(slug).print?.mockups.front, slug).toBe(image!.src);
+      expect(isPublicMedia(image!.src), slug).toBe(true);
+    }
+  });
+
   it('gives every Available product a picture with a description', () => {
     for (const { slug } of records) expect(summaries.get(slug)?.image?.alt?.trim(), slug).toBeTruthy();
   });
 
   it('keeps one file per picture made for a product, and no others', () => {
-    const named = chosen.filter((r) => r.image!.kind === 'render').map((r) => r.image!.src);
-    expect([...files].sort()).toEqual([...named].sort());
+    const named = [...chosen.filter((r) => r.image!.kind === 'render'), ...comingSoon].map((r) => r.image!.src);
+    const added = newProducts.flatMap((a) => a.renders.map((r) => BUNDLED_IMAGES + r.webp));
+    expect([...files].sort()).toEqual([...named, ...added].sort());
     for (const record of chosen) expect(record.image!.kind === 'render', record.slug).toBe(record.image!.src === `${BUNDLED_IMAGES}${record.slug}.webp`);
+  });
+
+  it('gives Coming Soon products whose picture was blank their own render', () => {
+    expect(new Set(comingSoon.map((r) => r.slug)).size).toBe(comingSoon.length);
+    for (const { slug, image, note } of comingSoon) {
+      expect(isComingSoon(slug), slug).toBe(true);
+      expect(image, slug).toMatchObject({ kind: 'render', src: `${BUNDLED_IMAGES}${slug}.webp` });
+      expect(image.alt.trim() && note.trim(), slug).toBeTruthy();
+      expect(summaries.get(slug)?.image, slug).toEqual(image);
+      expect(product(slug).images, slug).toEqual([image]);
+    }
+  });
+
+  it('shows every render of a new product, the main one first', () => {
+    for (const { workingSlug, renders } of newProducts) {
+      expect(product(workingSlug).images, workingSlug).toEqual(renders.map((r) => ({ kind: 'render', src: BUNDLED_IMAGES + r.webp, alt: r.alt })));
+      expect(summaries.get(workingSlug)?.image, workingSlug).toEqual(product(workingSlug).images[0]);
+    }
   });
 
   it('keeps those files light enough for a listing page', () => {

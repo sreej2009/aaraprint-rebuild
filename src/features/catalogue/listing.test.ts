@@ -105,13 +105,13 @@ describe('launch catalogue availability (Phase 4)', () => {
   it('All lists every product, Coming Soon included; the counts add up to the catalogue', () => {
     const result = list('');
     expect(all.availability).toBe('all');
-    expect(result.total).toBe(533);
-    expect(result.availabilityCounts).toEqual({ available: 158, 'coming-soon': 375 });
+    expect(result.total).toBe(540);
+    expect(result.availabilityCounts).toEqual({ available: 158, 'coming-soon': 382 });
   });
 
   it('Available and Coming Soon filter, count as an active filter and keep the other filters', () => {
     expect(list('availability=available')).toMatchObject({ total: 158, activeFilterCount: 1 });
-    expect(list('availability=coming-soon')).toMatchObject({ total: 375, activeFilterCount: 1 });
+    expect(list('availability=coming-soon')).toMatchObject({ total: 382, activeFilterCount: 1 });
     const mugs = applyListing(
       summaries.filter((p) => p.categorySlug === 'mugs-albums-gifts'),
       parseListingQuery(new URLSearchParams('type=mugs&availability=available'), 'type'),
@@ -124,7 +124,7 @@ describe('launch catalogue availability (Phase 4)', () => {
     const order = sortProducts(summaries, 'recommended').map((p) => isComingSoon(p.slug));
     expect(order.indexOf(true)).toBe(158);
     expect(order.slice(158).every(Boolean)).toBe(true);
-    expect(order).toHaveLength(533);
+    expect(order).toHaveLength(540);
   });
 });
 

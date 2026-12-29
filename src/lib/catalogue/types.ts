@@ -16,6 +16,8 @@ export interface ProductImage {
   /** Media ref (see lib/media.ts) or an absolute URL for external stock images. */
   src: string;
   alt: string;
+  /** Shown under the picture on the product page, when the picture needs explaining. */
+  caption?: string;
 }
 
 export interface ProductType {
@@ -115,6 +117,8 @@ export interface ProductSummary {
   shortDescription: string;
   fromPriceCents: number;
   toPriceCents: number;
+  /** `false`: no confirmed price yet, so the amounts are placeholders (see price-status.ts). */
+  priceConfirmed?: false;
   isCustomizable: boolean;
   isFeatured: boolean;
   isNew: boolean;

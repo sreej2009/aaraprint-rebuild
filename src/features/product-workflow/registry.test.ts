@@ -6,6 +6,7 @@ import type { ProductSummary } from '@/lib/catalogue/types';
 import { readProduct } from '@/features/studio/testing/catalogue-fixtures';
 import { PRODUCT_FAMILIES } from './families';
 import { applicableOptions, bindCatalogueOptions, catalogueGroupForRole, familyIdForSlug, listFamilies, partsSetByCatalogue, productWorkflow, registeredSlugs } from './registry';
+import { NEW_PRODUCT_SLUGS } from './options';
 import type { StudioOptionDefinition } from './types';
 import { PRODUCT_FAMILY_IDS, type ProductFamilyId } from './types';
 
@@ -15,6 +16,8 @@ const survey = JSON.parse(fs.readFileSync(path.resolve('scripts/studio/data/orig
 };
 
 const customisable = catalogue.filter((p) => p.isCustomizable);
+/** Products the original site had (the ones added since were never surveyed). */
+const surveyed = customisable.filter((p) => survey.products[p.slug]);
 
 describe('product-family registry: coverage', () => {
   it('assigns every catalogue product (by slug, the catalogue key) to exactly one family', () => {
@@ -60,7 +63,7 @@ describe('product-family registry: agrees with the live original (audit §7)', (
   const workspaceOf = (observed: string | undefined) => (observed === 'perspective-seal' ? 'perspective' : observed);
 
   it('opens every product on the workspace and tool the original did', () => {
-    for (const product of customisable) {
+    for (const product of surveyed) {
       const observed = survey.products[product.slug]!;
       const workflow = productWorkflow(product.slug)!;
       expect(workflow.initialStudio.workspace, product.slug).toBe(workspaceOf(observed.workspace));
@@ -69,7 +72,7 @@ describe('product-family registry: agrees with the live original (audit §7)', (
   });
 
   it('opens 455 of 532 customisable products on Product options', () => {
-    const tools = customisable.map((p) => productWorkflow(p.slug)!.initialStudio.tool);
+    const tools = surveyed.map((p) => productWorkflow(p.slug)!.initialStudio.tool);
     expect(tools.length).toBe(532);
     expect(tools.filter((t) => t === 'product-options').length).toBe(455);
     expect(tools.filter((t) => t === 'text').length).toBe(73);
@@ -77,14 +80,14 @@ describe('product-family registry: agrees with the live original (audit §7)', (
   });
 
   it('has the same-design switch exactly where the original had it, on by default', () => {
-    const withSwitch = customisable.filter((p) => productWorkflow(p.slug)!.sameDesignBothSides.available);
+    const withSwitch = surveyed.filter((p) => productWorkflow(p.slug)!.sameDesignBothSides.available);
     expect(withSwitch.length).toBe(187);
     for (const product of withSwitch) expect(productWorkflow(product.slug)!.sameDesignBothSides.defaultOn).toBe(true);
     expect(new Set(withSwitch.map((p) => familyIdForSlug(p.slug)))).toEqual(new Set(['sign', 'poster', 'marketing-print', 'label', 'packaging', 'apparel', 'cap', 'bag']));
   });
 
   it('records 3D preview and quantity tiers per product as observed', () => {
-    for (const product of customisable) {
+    for (const product of surveyed) {
       const observed = survey.products[product.slug]!;
       const workflow = productWorkflow(product.slug)!;
       expect(workflow.preview3d, product.slug).toBe(observed.preview3d);
@@ -108,6 +111,17 @@ describe('product-family registry: agrees with the live original (audit §7)', (
     expect(productWorkflow('stamp-date')!.surfaces.map((s) => s.id)).toEqual(['front', 'back']);
   });
 
+  it('gives the products added since one printed side, and never says they were seen on the original', () => {
+    const added = customisable.filter((p) => !survey.products[p.slug]);
+    expect(added.map((p) => p.slug)).toHaveLength(7);
+    for (const { slug } of added) {
+      const workflow = productWorkflow(slug)!;
+      expect(workflow.observed, slug).toBe(false);
+      expect(workflow.customizable, slug).toBe(true);
+      expect(workflow.surfaces.map((s) => s.id), slug).toEqual(['front']);
+    }
+  });
+
   it('keeps curved text to stamps', () => {
     for (const family of listFamilies()) expect(family.capabilities.curvedText, family.id).toBe(family.id === 'stamp');
   });
@@ -128,6 +142,14 @@ describe('product-family registry: option definitions', () => {
       for (const option of family.options) {
         for (const slug of option.products ?? []) expect(familyIdForSlug(slug), `${family.id}/${option.id}: ${slug}`).toBe(family.id);
       }
+    }
+  });
+
+  it('lets the size of every product added since be chosen in the Studio', () => {
+    for (const slug of NEW_PRODUCT_SLUGS) {
+      const option = productWorkflow(slug)!.options.find((o) => o.id === 'catalogue-size');
+      expect(option?.behaviour.editableInStudio, slug).toBe(true);
+      expect(productWorkflow(slug)!.options.filter((o) => o.type === 'dimensions'), slug).toEqual([]);
     }
   });
 

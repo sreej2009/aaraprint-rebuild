@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { expect, settleAnimations, test } from './fixtures';
+import { expect, printArtwork, settleAnimations, test } from './fixtures';
 import { BOXES, clearedStandIn, INDIGO, MARK_RGB, near, PHOTO, PHOTO_RGB, placed, unconfirmedRights } from './product-fixtures';
 
 /**
@@ -339,33 +338,19 @@ test.describe('desktop: editing on the product', () => {
     await expect(region(page)).toHaveAttribute('data-view', 'product');
   });
 
-  test('F · the proof made on the product is the flat print file, byte for byte', async ({ page }) => {
-    const proof = async () => {
-      await page.getByTestId('print-check-button').click();
-      const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-      const frontOnly = dialog.getByRole('radio', { name: 'Front only' });
-      if (await frontOnly.count()) await frontOnly.click();
-      const planned = /Proof image(\d+) × (\d+) px/.exec((await dialog.getByTestId('proof-facts').textContent()) ?? '')!;
-      const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-      const file = readFileSync((await (download as Download).path())!);
-      await page.keyboard.press('Escape');
-      await expect(dialog).toHaveCount(0);
-      expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([Number(planned[1]), Number(planned[2])]);
-      return file;
-    };
+  test('F · the print artwork on the product is the flat print area’s, pixel for pixel', async ({ page }) => {
     // The same sample where the photo can't be shown (its rights unconfirmed) is flat...
     await unconfirmedRights(page, 'umbrella-golf');
     await open(page);
     await expect(region(page)).toHaveAttribute('data-view', 'flat');
-    const flat = await proof();
-    // ...and on the product with a cleared stand-in: the proof is identical.
+    const flat = await printArtwork(page);
+    // ...and on the product with a cleared stand-in: the print artwork is identical.
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await clearedStandIn(page);
     await open(page);
     await onTheProduct(page);
-    const onProduct = await proof();
-    expect(onProduct.subarray(1, 4).toString()).toBe('PNG');
-    expect(onProduct.equals(flat)).toBe(true);
+    const onProduct = await printArtwork(page);
+    expect(onProduct === flat).toBe(true);
   });
 
   test('G · front and back: each side gets its own photo and placement; editing the back leaves the front alone', async ({ page }) => {

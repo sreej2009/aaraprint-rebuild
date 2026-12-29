@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { expect, test } from './fixtures';
+import { expect, printArtwork, test } from './fixtures';
 import { BOXES, clearedStandIn, INDIGO, MARK_RGB, near, PHOTO_RGB, placed, unconfirmedRights } from './product-fixtures';
 
 /**
@@ -251,32 +250,17 @@ test.describe('desktop: on the product', () => {
     await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 
-  test('5 · the proof is the flat print file, identical before and after viewing on the product', async ({ page }) => {
+  test('5 · the print artwork is identical before and after viewing on the product', async ({ page }) => {
     await clearedStandIn(page);
     await open(page, `${UMBRELLA}?sample=1`);
-    const proof = async () => {
-      await page.getByTestId('print-check-button').click();
-      const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-      const frontOnly = dialog.getByRole('radio', { name: 'Front only' });
-      if (await frontOnly.count()) await frontOnly.click();
-      const planned = /Proof image(\d+) × (\d+) px/.exec((await dialog.getByTestId('proof-facts').textContent()) ?? '')!;
-      const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-      const file = readFileSync((await (download as Download).path())!);
-      await page.keyboard.press('Escape');
-      await expect(dialog).toHaveCount(0);
-      // The proof is the size the print check plans for the print area.
-      expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([Number(planned[1]), Number(planned[2])]);
-      return file;
-    };
-    const first = await proof();
+    const first = await printArtwork(page);
     await openPreview(page);
     await onTheProduct(page);
     await sideRadio(page, 'Back').click();
     await page.keyboard.press('Escape');
-    const second = await proof();
-    expect(first.subarray(1, 4).toString()).toBe('PNG');
-    // Byte for byte the same file: the photo never reaches the proof.
-    expect(second.equals(first)).toBe(true);
+    const second = await printArtwork(page);
+    // The same picture: the photo never reaches the print artwork.
+    expect(second === first).toBe(true);
   });
 
   test('axe: the Preview on the product', async ({ page }) => {

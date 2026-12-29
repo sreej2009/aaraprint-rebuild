@@ -2,6 +2,8 @@
 
 **Date:** 19 December 2026. **Branch:** `feat/calendars-awards-order-artwork`. **Status:** staging only. No product page, listing or Studio screen changed.
 
+**Update, 26 December 2026** (branch `feat/remove-studio-download-proof`): the products are now in the catalogue as Coming Soon, seven in all because BL-17 is included, and none shows a price. BL-14, BL-15 and BL-17 were finished at the owner's request and their pictures still wait for the owner's review. All pictures moved to `public/product-images/`. The rest of this report describes 19 December.
+
 ## 1. What this step does
 
 - It maps the Blender deliverables BL-11 to BL-17 to the planned products, and records each one's approval status as its handoff file gives it.

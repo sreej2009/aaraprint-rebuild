@@ -1,6 +1,6 @@
 {
-  "note": "Blender deliverables BL-11 to BL-17 for the new calendar, award and standee products. Status is taken from each deliverable's handoff file in aaraprint-3d-lab (read-only). Only owner-approved deliverables are integrated. Every construction value is provisional and not supplier-verified. None of these products is in the catalogue yet, so their pictures are staged here and not shown on the site.",
-  "checkedOn": "2026-12-19",
+  "note": "Blender deliverables BL-11 to BL-17 for the new calendar, award and standee products. BL-11, 12, 13 and 16 were approved provisionally by the owner; BL-14, 15 and 17 were made at the owner's request of 2026-12-26 (make what is missing in Blender and put it on the site) and still wait for the owner's look at the pictures. Every construction value is provisional and not supplier-verified. The pictures are in public/product-images; the products are Coming Soon, without a price.",
+  "checkedOn": "2026-12-26",
   "assets": [
     {
       "id": "BL-11",
@@ -53,20 +53,31 @@
       "product": "Acrylic table calendar",
       "workingSlug": "calendar-table-acrylic",
       "folder": "BL-14-table-calendar",
-      "status": "awaiting-owner-review",
-      "statusSource": "BL-14-HANDOFF.md: version 1 finished, waiting for the owner's review (2026-12-19)",
-      "integrate": false,
-      "renders": []
+      "status": "made-on-owner-request",
+      "statusSource": "Owner's request in chat, 2026-12-26. Pictures not yet reviewed by the owner.",
+      "integrate": true,
+      "sizesIn": ["6", "8", "10"],
+      "renders": [
+        { "role": "main", "source": "renders/calendar-table-acrylic.png", "sha256": "a1fae309c4e8662b4aa1dc80dcf84e0de15ce290db8093e0f89b9c025c1dd121", "webp": "calendar-table-acrylic.webp", "alt": "Clear acrylic table calendar cut to its picture, with a month pad, on a slotted base" },
+        { "role": "shapes", "source": "renders/calendar-table-acrylic-shapes.png", "sha256": "c76cc4013f7b868d7ff43c9dfb24c070f17446d916470c29cf712ead051968ac", "webp": "calendar-table-acrylic-shapes.webp", "alt": "Acrylic table calendars in two shapes" },
+        { "role": "back", "source": "renders/calendar-table-acrylic-back.png", "sha256": "86d438b28f4211853b7d5891bdf45bcc4bb8884607106cfdf4c2b7e97be86886", "webp": "calendar-table-acrylic-back.webp", "alt": "Rear of the acrylic table calendar" },
+        { "role": "sizes", "source": "renders/calendar-table-acrylic-sizes.png", "sha256": "5c419aaa455fe04c1af772c7fea6b0d54f673ecc12468dd61a41f3dc01b3ace8", "webp": "calendar-table-acrylic-sizes.webp", "alt": "Acrylic table calendar in three heights, shown to scale" }
+      ]
     },
     {
       "id": "BL-15",
       "product": "Acrylic award",
       "workingSlug": "award-acrylic",
       "folder": "BL-15-acrylic-award",
-      "status": "incomplete",
-      "statusSource": "No BL-15 handoff or NOTES.md; only award-acrylic.png and mask.png in renders",
-      "integrate": false,
-      "renders": []
+      "status": "made-on-owner-request",
+      "statusSource": "Owner's request in chat, 2026-12-26. Pictures not yet reviewed by the owner.",
+      "integrate": true,
+      "sizesIn": ["8", "11", "14"],
+      "renders": [
+        { "role": "main", "source": "renders/award-acrylic.png", "sha256": "e9c5023fa45f3262d4cc5c4e62647ef0ceacc1b5d882b9e99ee0cddd13b8e048", "webp": "award-acrylic.webp", "alt": "Two clear acrylic awards on clear bases, printed with a title, a recipient name and a company name" },
+        { "role": "shapes", "source": "renders/award-acrylic-shapes.png", "sha256": "c95428fde03351343940975ff2bccbe539107c482fff6e857b1caef2848c48a8", "webp": "award-acrylic-shapes.webp", "alt": "Acrylic awards in peak, round and flame shapes" },
+        { "role": "sizes", "source": "renders/award-acrylic-sizes.png", "sha256": "baaf96e0292b477a23efb578e6ee603c3f99089dbd6b64ce3738abb78266408d", "webp": "award-acrylic-sizes.webp", "alt": "Acrylic award in three heights, shown to scale" }
+      ]
     },
     {
       "id": "BL-16",
@@ -88,10 +99,14 @@
       "product": "Tamil daily calendar",
       "workingSlug": "calendar-daily-tamil",
       "folder": "BL-17-tamil-daily-calendar",
-      "status": "awaiting-owner-review",
-      "statusSource": "BL-17-HANDOFF.md: version 1 finished, waiting for the owner's review (2026-12-19); calendar content must be checked by an almanac publisher",
-      "integrate": false,
-      "renders": []
+      "status": "made-on-owner-request",
+      "statusSource": "Owner's request in chat, 2026-12-26. Pictures not yet reviewed by the owner. Calendar content must be checked by an almanac publisher before printing.",
+      "integrate": true,
+      "sizesIn": ["15x10", "18x12"],
+      "renders": [
+        { "role": "main", "source": "renders/calendar-daily-tamil.png", "sha256": "91d0db1ea0e6bc4c361100795efa533e3d6bdcd59c86230c69c663c79680bfa5", "webp": "calendar-daily-tamil.webp", "alt": "Tamil daily calendar: a printed board with a Pongal picture and a daily tear-off pad" },
+        { "role": "sizes", "source": "renders/calendar-daily-tamil-sizes.png", "sha256": "7f3d856807f923ac5ee5008dc83910ae42ee1db7fe23dc0b60040857b8198975", "webp": "calendar-daily-tamil-sizes.webp", "alt": "Tamil daily calendar in two sizes, shown to scale" }
+      ]
     }
   ]
 }

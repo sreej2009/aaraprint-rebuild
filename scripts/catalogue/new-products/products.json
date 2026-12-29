@@ -1,0 +1,82 @@
+{
+  "about": "Catalogue records of the products added after the recovered site: the BL-11 to BL-17 calendars, award and standee. new-products.mjs turns them into full products. Sizes are the Blender models' (PROVISIONAL, not supplier-verified). No price is confirmed, so every record is marked `priceConfirmed: false`, carries no amount, and stays Coming Soon (it is in no launch line). `area` is the printed area in mm, width × height.",
+  "products": [
+    {
+      "id": "BL-11", "slug": "calendar-acrylic-wall", "name": "Acrylic Wall Calendar", "category": "mugs-albums-gifts",
+      "short": "Clear acrylic wall calendar with your picture and a date pad.",
+      "description": "Your picture printed on a clear acrylic panel, with a date pad fixed in the lower part and a hole at the top to hang it. Keep important details away from the date pad area.",
+      "dpi": 200,
+      "sizes": [
+        { "key": "8x6", "label": "8 × 6 in", "area": [152.4, 203.2] },
+        { "key": "12x8", "label": "12 × 8 in", "area": [203.2, 304.8], "default": true },
+        { "key": "15x10", "label": "15 × 10 in", "area": [254, 381] },
+        { "key": "18x12", "label": "18 × 12 in", "area": [304.8, 457.2] }
+      ]
+    },
+    {
+      "id": "BL-12", "slug": "calendar-wall-wiro", "name": "Wiro-Bound Wall Calendar", "category": "mugs-albums-gifts",
+      "short": "Twelve-month wall calendar with wiro binding and a hanger.",
+      "description": "Twelve printed month sheets, wiro-bound along the top with a hanger, so each month turns over easily.",
+      "dpi": 200,
+      "sizes": [
+        { "key": "15x10", "label": "15 × 10 in", "area": [254, 381], "default": true },
+        { "key": "18x12", "label": "18 × 12 in", "area": [304.8, 457.2] }
+      ]
+    },
+    {
+      "id": "BL-13", "slug": "calendar-die-cut", "name": "Die-Cut Wall Calendar", "category": "mugs-albums-gifts",
+      "short": "Wall calendar cut to the shape of your design, with a date pad.",
+      "description": "A printed panel cut around the outline of your own design, with a date pad fixed in the lower part. The design is cut to its own shape inside the size you choose.",
+      "dpi": 200,
+      "sizes": [
+        { "key": "12x8", "label": "12 × 8 in", "area": [203.2, 304.8], "default": true },
+        { "key": "15x10", "label": "15 × 10 in", "area": [254, 381] },
+        { "key": "18x12", "label": "18 × 12 in", "area": [304.8, 457.2] }
+      ]
+    },
+    {
+      "id": "BL-14", "slug": "calendar-table-acrylic", "name": "Acrylic Table Calendar", "category": "mugs-albums-gifts",
+      "short": "Desk calendar in clear acrylic on its own stand.",
+      "description": "A printed clear acrylic panel cut to shape, with a month pad on the front and a slotted base, for a desk or counter.",
+      "dpi": 300,
+      "sizes": [
+        { "key": "6in", "label": "6 in high", "area": [136.5, 152.4] },
+        { "key": "8in", "label": "8 in high", "area": [181.8, 203.2], "default": true },
+        { "key": "10in", "label": "10 in high", "area": [227, 254] }
+      ]
+    },
+    {
+      "id": "BL-15", "slug": "award-acrylic", "name": "Acrylic Award", "category": "stationery-letterheads-notebooks",
+      "short": "Thick clear acrylic award on a base, printed with your text and logo.",
+      "description": "A clear acrylic award panel on a matching base, printed with the winner's name, the occasion and your logo.",
+      "dpi": 300,
+      "outline": "award-peak",
+      "sizes": [
+        { "key": "8in", "label": "8 in high", "area": [98.93, 183.2] },
+        { "key": "11in", "label": "11 in high", "area": [140.08, 259.4], "default": true },
+        { "key": "14in", "label": "14 in high", "area": [181.22, 335.6] }
+      ]
+    },
+    {
+      "id": "BL-16", "slug": "gift-standee-acrylic", "name": "Acrylic Photo Standee", "category": "mugs-albums-gifts",
+      "short": "Your photo cut to its shape in clear acrylic, on a slotted base.",
+      "description": "A photo or drawing printed on clear acrylic, cut around its outline and set in a slotted clear base. The picture is cut to its own shape inside the size you choose.",
+      "dpi": 300,
+      "sizes": [
+        { "key": "4in", "label": "4 in high", "area": [101.6, 101.6] },
+        { "key": "6-5in", "label": "6.5 in high", "area": [165.1, 165.1], "default": true },
+        { "key": "9in", "label": "9 in high", "area": [228.6, 228.6] }
+      ]
+    },
+    {
+      "id": "BL-17", "slug": "calendar-daily-tamil", "name": "Tamil Daily Calendar", "category": "mugs-albums-gifts",
+      "short": "Tamil daily tear-off calendar on a printed board with your name.",
+      "description": "A printed board with your business name and picture, a metal strip to hang it by, and a daily tear-off pad in Tamil. Keep important details away from the pad area.",
+      "dpi": 200,
+      "sizes": [
+        { "key": "15x10", "label": "15 × 10 in", "area": [254, 381], "default": true },
+        { "key": "18x12", "label": "18 × 12 in", "area": [304.8, 457.2] }
+      ]
+    }
+  ]
+}

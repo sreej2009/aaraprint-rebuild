@@ -62,7 +62,7 @@ src/
                            store & undo history, shell (layouts, panels, sheets), Konva canvas, zoom/pan, guides,
                            selection, move/resize/rotate, editing shortcuts, inspector and layers panel; workspace/ resolves the
                            product-first workspace and first tool from the design's product family (plan §21 M4);
-                           preflight/ the print check (status, placement, resolution, print facts) and PNG/PDF proofs (plan §21 M6)
+                           preflight/ the print check (status, placement, resolution, print facts; plan §21 M6). The proof download was removed on 26 Dec 2026
   components/content/      prose renderer for imported content blocks
   config/business.ts       business details (support email, hours, shipping rules)
   design-system/           tokens.ts + ~30 components (Button, Field, OptionChips, QuantityTiers, Dialog, Sheet, Toast …)
@@ -72,8 +72,8 @@ src/
                            *.server.ts = build-time data access (never bundled for the browser)
   data/generated/          slim navigation data bundled into the shell (generated)
   styles/                  app.css → Tailwind + fonts + theme.css (tokens) + base.css
-public/api/v1/catalogue/   mock catalogue API: categories, collections, 533 products (generated)
-public/api/v1/studio/      mock Studio API: 532 product profiles (generated)
+public/api/v1/catalogue/   mock catalogue API: categories, collections, 540 products (generated)
+public/api/v1/studio/      mock Studio API: 539 product profiles (generated)
 scripts/
   catalogue/import-catalogue.mjs        builds the catalogue data from ../recovered (+ print configs)
   catalogue/product-images.json         pictures of the 158 Available products: verdict, source and file

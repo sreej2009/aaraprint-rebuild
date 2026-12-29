@@ -3,11 +3,12 @@
 Written for Claude Desktop (Blender, BL tasks) and for the person who contacts suppliers (PH tasks).
 Dated 15 Dec 2026. The reasons are in `AVAILABLE_PRODUCT_IMAGE_AUDIT.md`.
 
-**Picture coverage is not complete.** 36 of the 158 Available products don't have an accurate picture yet.
+**Update 26 Dec 2026:** all 22 BL-01 to BL-10 pictures are on the site. 14 of the 158 Available products still don't have an accurate
+picture: the branded pens, which need photos from the supplier. The rest of this file is the original brief.
 
 | | Products | Status | Waiting for |
 |---|---:|---|---|
-| BL-01 to BL-10 | 22 | **Open** | Blender models and renders from Claude Desktop |
+| BL-01 to BL-10 | 22 | **Done** (26 Dec 2026) | – |
 | PH-01 to PH-03 | 14 | **Blocked** | Photos of the real Parker, Submarine and SwissBrand pens |
 | PH-04 | 4 | **Blocked** | Permission from four clothing brands. These pictures show the right product, so they are not among the 36. |
 

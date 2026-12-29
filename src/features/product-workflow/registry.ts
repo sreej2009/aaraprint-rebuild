@@ -35,6 +35,8 @@ interface ObservedFacts {
 interface MembershipEntry {
   family: string;
   observed: ObservedFacts | null;
+  /** Added after the recovered site: the facts are our own choice, not seen on the original. */
+  added?: boolean;
 }
 
 const MEMBERS = membership.products as Record<string, MembershipEntry>;
@@ -125,14 +127,15 @@ export function productWorkflow(slug: string): ProductWorkflow | null {
       : { available: false, defaultOn: false, evidence: observed ? { level: 'live', note: 'No switch on this product' } : family.sameDesignBothSides.evidence },
     preview3d,
     entry: { orientation: family.entry.orientation, quantityTiers: observed?.entryQuantityTiers ?? 0 },
-    options: family.options.filter((option) => !option.products || option.products.includes(slug)),
+    // Products added since come in named sizes only, so the original gifts' custom size doesn't apply.
+    options: family.options.filter((option) => (!option.products || option.products.includes(slug)) && !(entry.added && option.type === 'dimensions')),
     capabilities: {
       ...family.capabilities,
       preview3d,
       frontBack: surfaces.length > 1,
       sameDesignBothSides: sameDesignAvailable,
     },
-    observed: observed !== null,
+    observed: observed !== null && !entry.added,
   };
 }
 

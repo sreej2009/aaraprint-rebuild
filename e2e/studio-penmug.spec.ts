@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { expect, settleAnimations, test, openTool } from './fixtures';
+import { expect, printArtwork, settleAnimations, test, openTool } from './fixtures';
 import { clearedStandIn, INDIGO, MARK_RGB, MUG_RGB, near, PEN_RGB, placed, unconfirmedRights } from './product-fixtures';
 
 /**
@@ -103,18 +102,6 @@ async function addHeading(page: Page, text: string) {
   await page.getByRole('button', { name: 'Add heading' }).click();
   await page.keyboard.type(text);
   await page.keyboard.press('Control+Enter');
-}
-
-async function proof(page: Page) {
-  await page.getByTestId('print-check-button').click();
-  const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-  const frontOnly = dialog.getByRole('radio', { name: 'Front only' });
-  if (await frontOnly.count()) await frontOnly.click();
-  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-  const file = readFileSync((await (download as Download).path())!);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  return file;
 }
 
 test.describe('desktop: pens', () => {
@@ -293,7 +280,7 @@ test.describe('desktop: mugs', () => {
   });
 });
 
-test.describe('desktop: rights, saving and proofs', () => {
+test.describe('desktop: rights, saving and print artwork', () => {
   test.skip(({ hasTouch }) => hasTouch, 'mouse and keyboard');
 
   test('F · real pen and mug photos (owner-cleared) are shown; unrecovered or unconfirmed ones stay flat and are never requested', async ({ page }) => {
@@ -353,7 +340,7 @@ test.describe('desktop: rights, saving and proofs', () => {
     await expect(region(page)).toHaveAttribute('data-view', 'product');
   });
 
-  test('H · proofs are byte-for-byte the same flat and on the product, for a pen and a mug', async ({ page }) => {
+  test('H · the print artwork is the same flat and on the product, for a pen and a mug', async ({ page }) => {
     test.setTimeout(60_000);
     for (const [slug, url] of [
       ['pen-ballpoint-classic', PEN],
@@ -363,14 +350,13 @@ test.describe('desktop: rights, saving and proofs', () => {
       await unconfirmedRights(page, slug); // the same sample shown flat
       await open(page, `${url}?sample=1`);
       await expect(region(page), slug).toHaveAttribute('data-view', 'flat');
-      const flat = await proof(page);
+      const flat = await printArtwork(page);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
       await clearedStandIn(page, slug, { photo: slug.startsWith('pen') ? 'pen' : 'mug' });
       await open(page, `${url}?sample=1`);
       await onTheProduct(page);
-      const onProduct = await proof(page);
-      expect(flat.subarray(1, 4).toString(), slug).toBe('PNG');
-      expect(onProduct.equals(flat), slug).toBe(true);
+      const onProduct = await printArtwork(page);
+      expect(onProduct === flat, slug).toBe(true);
     }
   });
 

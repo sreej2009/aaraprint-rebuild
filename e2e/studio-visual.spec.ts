@@ -350,12 +350,12 @@ test('screenshot preview', async ({ page, hasTouch, isMobile }, info) => {
   }
 });
 
-/** M15: Print check and proof — warnings (sample), the proof section, a design that passes, and an empty one. */
+/** M15: Print check — warnings (sample), the print details, a design that passes, and an empty one. */
 test('screenshot print check', async ({ page, hasTouch, isMobile }, info) => {
   const shot = (name: string) => page.screenshot({ path: `review-screens/${info.project.name}-studio-${name}.png` });
   const openChecks = async () => {
     await page.getByTestId('print-check-button').click();
-    await page.getByRole('dialog', { name: 'Print check and proof' }).waitFor();
+    await page.getByRole('dialog', { name: 'Print check' }).waitFor();
     await page.waitForTimeout(400);
   };
   const studio = async (path: string) => {
@@ -367,9 +367,9 @@ test('screenshot print check', async ({ page, hasTouch, isMobile }, info) => {
   await studio('/products/business-card-classic/design?sample=1');
   await openChecks();
   await shot('print-check');
-  await page.getByTestId('download-proof').scrollIntoViewIfNeeded();
+  await page.getByTestId('print-details').scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
-  await shot('print-check-proof');
+  await shot('print-check-details');
   if (!hasTouch && !isMobile) {
     await studio('/products/business-card-classic/design');
     await openChecks();

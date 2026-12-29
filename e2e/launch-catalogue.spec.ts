@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 
 /**
  * Launch catalogue availability (Phase 4), in the production build: 158 products available,
- * 375 Coming Soon — every product still listed, searchable and reachable at its URL, Coming Soon
+ * 382 Coming Soon — every product still listed, searchable and reachable at its URL, Coming Soon
  * clearly marked with no way to start a design or an order. Widths are set per test, so this runs
  * in the desktop project only.
  */
@@ -30,9 +30,9 @@ const showing = (page: Page) => page.getByText(/^Showing \d+–\d+ of [\d,]+ pro
 const noSidewaysScroll = async (page: Page, label: string) =>
   expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: label }).toBeLessThanOrEqual(0);
 
-test('every product URL still works (all 533)', async ({ request }) => {
+test('every product URL still works (all 540)', async ({ request }) => {
   test.setTimeout(180_000);
-  expect(slugs).toHaveLength(533);
+  expect(slugs).toHaveLength(540);
   const failed: string[] = [];
   for (let i = 0; i < slugs.length; i += 25) {
     const batch = slugs.slice(i, i + 25);
@@ -42,9 +42,9 @@ test('every product URL still works (all 533)', async ({ request }) => {
   expect(failed).toEqual([]);
 });
 
-test('View All lists every product; Availability filters to 158 Available or 375 Coming Soon', async ({ page }) => {
+test('View All lists every product; Availability filters to 158 Available or 382 Coming Soon', async ({ page }) => {
   await page.goto('/categories/view-all');
-  await expect(showing(page)).toHaveText('Showing 1–24 of 533 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 540 products');
   const filters = page.getByRole('complementary', { name: 'Filters' });
   await expect(filters.getByRole('radio', { name: /^All/ })).toBeChecked();
   await filters.getByRole('radio', { name: /^Available/ }).click();
@@ -52,10 +52,10 @@ test('View All lists every product; Availability filters to 158 Available or 375
   await expect(showing(page)).toHaveText('Showing 1–24 of 158 products');
   await expect(page.getByTestId('coming-soon-badge')).toHaveCount(0);
   await filters.getByRole('radio', { name: /^Coming Soon/ }).click();
-  await expect(showing(page)).toHaveText('Showing 1–24 of 375 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 382 products');
   await expect(page.getByTestId('coming-soon-badge')).toHaveCount(24);
   await page.getByRole('button', { name: 'Remove filter: Coming Soon' }).click();
-  await expect(showing(page)).toHaveText('Showing 1–24 of 533 products');
+  await expect(showing(page)).toHaveText('Showing 1–24 of 540 products');
 });
 
 test('categories keep all their products; Coming Soon ones are marked, never hidden', async ({ page }) => {
@@ -113,7 +113,7 @@ for (const width of [1440, 1280, 820, 390, 360]) {
     } else {
       await page.getByRole('complementary', { name: 'Filters' }).getByRole('radio', { name: /^Coming Soon/ }).click();
     }
-    await expect(showing(page)).toHaveText('Showing 1–24 of 375 products');
+    await expect(showing(page)).toHaveText('Showing 1–24 of 382 products');
     await expect(page.getByTestId('coming-soon-badge').first()).toBeVisible();
     await noSidewaysScroll(page, `${width} listing`);
     await page.goto('/products/umbrella-golf');

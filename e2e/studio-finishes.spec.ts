@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
-import type { Download, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
 import { expect, openTool, settleAnimations, test } from './fixtures';
 
@@ -8,7 +8,7 @@ import { expect, openTool, settleAnimations, test } from './fixtures';
  * Print finishes (BC-3) in the production build: foil, Spot UV and spot gloss marked on editable
  * elements, drawn as their approximate look, as the finish plate (black = finish, knock-outs by
  * artwork above it, U10) and as the ink plate (ink left out under foil, D6 — provisional), read
- * back from the real Konva canvas and from the proof PNG. Front only for foil, Spot UV logo-only
+ * back from the real Konva canvas. Front only for foil, Spot UV logo-only
  * and spot gloss (D5, U1); a finish copied to the back prints in normal ink with a warning (U8);
  * approval waits until something is marked (D7, U2). Widths are set per test (desktop project).
  */
@@ -156,34 +156,9 @@ async function axe(page: Page) {
 const noSidewaysScroll = async (page: Page, label: string) =>
   expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: label }).toBeLessThanOrEqual(0);
 
-async function downloadProof(page: Page) {
-  const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-  const file = readFileSync((await (download as Download).path())!);
-  expect(file.subarray(1, 4).toString()).toBe('PNG');
-  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20), file };
-}
-
-async function pngPixels(page: Page, file: Buffer, points: [number, number][]): Promise<Rgba[]> {
-  return page.evaluate(
-    async ({ data, at }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const c = document.createElement('canvas');
-      c.width = image.width;
-      c.height = image.height;
-      const g = c.getContext('2d')!;
-      g.drawImage(image, 0, 0);
-      return at.map(([x, y]) => [...g.getImageData(x, y, 1, 1).data] as Rgba);
-    },
-    { data: file.toString('base64'), at: points },
-  );
-}
-
 // ------------------------------------------------------------------ foil
 
-test('foil: mark, plate with knock-out, registration, ink knock-out, undo/redo, approval, reload, back side and proof', async ({ page }) => {
+test('foil: mark, plate with knock-out, registration, ink knock-out, undo/redo, approval, reload and back side', async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openStudio(page, 'business-card-foil', 'foil-gold');
@@ -249,27 +224,9 @@ test('foil: mark, plate with knock-out, registration, ink knock-out, undo/redo, 
 
   // Print check: the provisional advice, no reminder; Review now approves.
   await page.getByTestId('print-check-button').click();
-  const checks = page.getByRole('dialog', { name: 'Print check and proof' });
+  const checks = page.getByRole('dialog', { name: 'Print check' });
   await expect(checks).toContainText('Finish advice (provisional)');
   await expect(checks).not.toContainText('Nothing marked for gold foil');
-
-  // Proof: the front, then its gold foil plate, on the print grid (1:1 here).
-  const proof = await downloadProof(page);
-  const margin = Math.round(1086 * 0.06);
-  const top = margin + Math.round(1086 * 0.08);
-  const plateX = margin + 1086 + margin;
-  expect([proof.width, proof.height]).toEqual([2 * margin + 2 * 1086 + margin, 2 * margin + Math.round(1086 * 0.08) + 636 + Math.round(1086 * 0.12)]);
-  // The rectangles are centred: the card's centre is (18 + 525, 18 + 300) in each panel.
-  const cx = 18 + 525;
-  const cy = 18 + 300;
-  const [artFoil, plateFoil, plateIcon, plateOut] = await pngPixels(page, proof.file, [
-    [margin + cx + 250, top + cy],
-    [plateX + cx + 250, top + cy],
-    [plateX + cx, top + cy],
-    [plateX + cx, top + cy - 250],
-  ]);
-  expect(isGold(artFoil!), `proof art ${artFoil}`).toBe(true);
-  expect([isBlack(plateFoil!), isWhite(plateIcon!), isWhite(plateOut!)], JSON.stringify([plateFoil, plateIcon, plateOut])).toEqual([true, true, true]);
   await page.keyboard.press('Escape');
   await expect(checks).toHaveCount(0);
 

@@ -1,4 +1,5 @@
 import { availabilityOf, type Availability } from '@/lib/catalogue/launch';
+import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
 import type { ProductSummary } from '@/lib/catalogue/types';
 
 /**
@@ -140,6 +141,8 @@ function matches(product: ProductSummary, query: ListingQuery, context: Context,
   if (skip !== '__group' && query.groups.length && !query.groups.includes(product[context.groupField] ?? '')) return false;
   if (skip !== '__price') {
     const rupees = product.fromPriceCents / 100;
+    // Without a confirmed price it can't be in any price range.
+    if ((query.minRupees !== null || query.maxRupees !== null) && !hasConfirmedPrice(product)) return false;
     if (query.minRupees !== null && rupees < query.minRupees) return false;
     if (query.maxRupees !== null && rupees > query.maxRupees) return false;
   }
@@ -182,6 +185,9 @@ export function optionFacetGroups(products: ProductSummary[], maxGroups = 4): { 
 /** Products that can be ordered now come first; Coming Soon products follow, never hidden. */
 const orderable = (p: ProductSummary) => Number(availabilityOf(p.slug) === 'available');
 
+/** Products without a confirmed price go after every priced one, whichever way prices are sorted. */
+const unpricedLast = (a: ProductSummary, b: ProductSummary) => Number(hasConfirmedPrice(b)) - Number(hasConfirmedPrice(a));
+
 function rank(a: ProductSummary, b: ProductSummary, order: Map<string, number>) {
   return orderable(b) - orderable(a) || Number(b.isFeatured) - Number(a.isFeatured) || Number(b.isNew) - Number(a.isNew) || (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0);
 }
@@ -192,9 +198,9 @@ export function sortProducts(products: ProductSummary[], sort: SortKey, preserve
   if (sort === 'recommended' && preserveOrder) return sorted;
   switch (sort) {
     case 'price-asc':
-      return sorted.sort((a, b) => a.fromPriceCents - b.fromPriceCents || rank(a, b, order));
+      return sorted.sort((a, b) => unpricedLast(a, b) || a.fromPriceCents - b.fromPriceCents || rank(a, b, order));
     case 'price-desc':
-      return sorted.sort((a, b) => b.fromPriceCents - a.fromPriceCents || rank(a, b, order));
+      return sorted.sort((a, b) => unpricedLast(a, b) || b.fromPriceCents - a.fromPriceCents || rank(a, b, order));
     case 'newest':
       return sorted.sort((a, b) => Number(b.isNew) - Number(a.isNew) || rank(a, b, order));
     case 'name-asc':
@@ -241,7 +247,7 @@ export function applyListing(products: ProductSummary[], query: ListingQuery, co
     return { key, name, values };
   });
 
-  const prices = products.map((p) => p.fromPriceCents / 100);
+  const prices = products.filter(hasConfirmedPrice).map((p) => p.fromPriceCents / 100);
   const forAvailability = products.filter((p) => matches(p, query, context, facetKeyToName, '__availability'));
   const available = forAvailability.filter((p) => availabilityOf(p.slug) === 'available').length;
   const activeFilterCount =

@@ -8,7 +8,7 @@ import { expect, openTool, settleAnimations, test } from './fixtures';
  * Phase 1 flat products in the production build: business cards' shapes (circle, oval, leaf,
  * custom cut shapes), letterheads, product stickers, roll labels and industrial safety labels.
  * For each: the option sets the design's print area and cut shape (the shared sizing function);
- * the 2D editor, Print check and proof show that size; the 3D preview draws the same size and
+ * the 2D editor and Print check show that size; the 3D preview draws the same size and
  * outline with the design's artwork. Widths are set per test, so this runs in the desktop project.
  */
 declare global {
@@ -136,22 +136,19 @@ async function chooseStudioOption(page: Page, group: string, value: string) {
 
 const footer = (page: Page) => page.getByText(/^Front · .* · \d+ DPI$/).first();
 
-/** Print check: the trim size and shape it states, and the proof's pixel size. */
-async function printCheck(page: Page): Promise<{ size: string; shape: string; proof: [number, number] }> {
+/** Print check: the trim size and shape it states. */
+async function printCheck(page: Page): Promise<{ size: string; shape: string }> {
   await page.getByTestId('print-check-button').click();
-  const checks = page.getByRole('dialog', { name: 'Print check and proof' });
+  const checks = page.getByRole('dialog', { name: 'Print check' });
   await expect(checks).toBeVisible();
   const text = await checks.innerText();
   // Sizes use no-break spaces: compare as plain text.
   const plain = (t: string | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
   const size = plain(/Print size \(trim\)\s*([^\n]+)/.exec(text)?.[1]);
   const shape = plain(/Shape\s*\n?\s*([^\n]+)/.exec(text)?.[1]);
-  const [download] = await Promise.all([page.waitForEvent('download'), checks.getByTestId('download-proof').click()]);
-  const file = readFileSync((await download.path())!);
-  expect(file.subarray(1, 4).toString(), 'a PNG proof').toBe('PNG');
   await page.keyboard.press('Escape');
   await expect(checks).toHaveCount(0);
-  return { size, shape, proof: [file.readUInt32BE(16), file.readUInt32BE(20)] };
+  return { size, shape };
 }
 
 const preview = (page: Page) => page.getByRole('dialog', { name: /^(Preview|Review your design)$/ });
@@ -386,7 +383,6 @@ test('business card journey: Vertical from the product page, heading and uploade
   await uploadArtwork(page);
   const check = await printCheck(page);
   expect(check.size).toBe('50.8 × 88.9 mm');
-  expect(check.proof[1]).toBeGreaterThan(check.proof[0]);
   const view = await open3d(page, 'card');
   expect(await sizeOf(view)).toEqual([50.8, 88.9]);
   const face = await seen(page, preview(page), 'card');

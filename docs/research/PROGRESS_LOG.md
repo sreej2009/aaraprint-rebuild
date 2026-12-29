@@ -4,6 +4,46 @@
 
 Each session adds an entry at the top. Work is listed as completed, provisional, pending or blocked.
 
+## 26 to 29 December 2026
+
+**Branch:** `feat/remove-studio-download-proof`, started from `430fd6d`. **Commits:** one, the commit that adds this entry. Not pushed, merged or deployed.
+
+**Completed**
+
+- Removed the Studio "Download proof" option from Review and Print check, as the owner asked on 19 December. The earlier work was lost with the old computer, so it was done again. Unit and browser tests are updated.
+- Front pictures, at the owner's request:
+  - The 22 Blender pictures of BL-01 to BL-10 are on the site.
+  - 115 more were made with our own Blender scenes and sample designs: 11 Available products and 104 Coming Soon. Most replaced blank or unclear pictures. The scenes are in `aaraprint-3d-lab/product-images/front-pictures`.
+- Seven new products are in the catalogue as Coming Soon, without a price: acrylic wall calendar, wiro wall calendar, die-cut calendar, acrylic table calendar, acrylic award, acrylic standee and Tamil daily calendar. The catalogue has 540 products. BL-14, BL-15 and BL-17 were finished for this.
+- A product without a confirmed price shows no price anywhere, and its design can't be approved or put in the cart.
+- The Studio's print area now matches the product for the booklet, two standees, QR stand, two lock-bottom boxes and full-print paper bag. Saved designs keep their size; the Studio offers the new one.
+
+**Checks**
+
+- Type check, lint and build passed. Unit tests: 1453 of 1453.
+- Full browser suite: 591 passed, 656 skipped (tests meant for another screen size), 5 failed. The 5 passed when run again on their own; 4 had run out of time and 1 had checked pictures before they loaded.
+- After the last 16 pictures and one label change, the 12 affected browser files ran again: 233 passed, 2 ran out of time and passed when run again on their own. The whole browser suite was not repeated.
+- The BL-13 folder that came from the old computer is not the approved version: 3 of its 4 renders are missing and the fourth differs. The site has all four approved pictures.
+
+**Provisional**
+
+- Every Blender construction value, every new print size, and the suggested prices. None is supplier-verified.
+- The new pictures, including BL-14, BL-15 and BL-17, wait for the owner's review.
+
+**Pending**
+
+- Prices for the seven new products.
+- Polos (39 share one white shirt picture), hoodies and the sweatshirt still have weak pictures.
+- The new products have no 3D preview, and the Studio doesn't mark the date-pad area of the calendars. The gusset of the paper bag and the bend of the QR stand have no design area.
+
+**Blocked**
+
+- The 14 Parker, Submarine and SwissBrand pens need the supplier's photos.
+- The Tamil daily calendar's contents need an almanac publisher.
+- Supplier specifications (D4), production files (D8), backend and payment (D6, D7).
+
+**Next recommended task:** the owner looks through the pictures and confirms prices for the seven new products.
+
 ## 19 December 2026
 
 **Commits:** `4465ac5` (test fix), `bf9fdfe` (new-product assets and pricing).

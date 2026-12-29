@@ -52,8 +52,8 @@ describe('createBlankDesign', () => {
     expect(front?.print).toEqual({ widthPx: 1050, heightPx: 600, dpi: 300, bleedPx: 18, safeZonePx: 24, trim: { shape: 'rectangle', cornerRadiusPx: 0 } });
   });
 
-  it('produces a valid design for every one of the 532 Studio profiles, sized exactly as the profile', () => {
-    expect(profiles).toHaveLength(532);
+  it('produces a valid design for every one of the 539 Studio profiles, sized exactly as the profile', () => {
+    expect(profiles).toHaveLength(539);
     for (const profile of profiles) {
       const doc = createBlankDesign(profile, { variantId: null });
       expect(validateDesign(doc), profile.slug).toEqual([]);

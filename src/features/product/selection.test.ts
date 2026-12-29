@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Product, ProductSummary } from '@/lib/catalogue/types';
+import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
 import { defaultSelection, resolveVariant } from '@/lib/pricing';
 import { galleryImages } from './gallery';
 import { emptyConfiguration } from '@/features/product-workflow/configuration';
@@ -17,8 +18,8 @@ const load = (slug: string) => JSON.parse(fs.readFileSync(path.join(root, 'produ
 const all = (JSON.parse(fs.readFileSync(path.join(root, 'products.json'), 'utf8')) as ProductSummary[]).map((s) => load(s.slug));
 
 describe('every product page can be priced', () => {
-  it('has a default selection that resolves to a SKU for all 533 products', () => {
-    expect(all).toHaveLength(533);
+  it('has a default selection that resolves to a SKU for all 540 products', () => {
+    expect(all).toHaveLength(540);
     for (const product of all) {
       const variant = resolveVariant(product, defaultSelection(product));
       expect(variant, product.slug).toBeDefined();
@@ -26,7 +27,7 @@ describe('every product page can be priced', () => {
   });
 
   it('prices every SKU exactly: total = SKU price × sets', () => {
-    for (const product of all) {
+    for (const product of all.filter(hasConfirmedPrice)) {
       for (const variant of product.variants) {
         const selection = selectionForVariant(product, variant.id)!;
         const one = priceOf(product, selection, 1);
@@ -35,6 +36,14 @@ describe('every product page can be priced', () => {
         expect(one.status === 'priced' && one.totalPriceCents, variant.sku).toBe(variant.priceCents);
         expect(three.status === 'priced' && three.totalPriceCents, variant.sku).toBe(variant.priceCents * 3);
       }
+    }
+  });
+
+  it('gives no price to the 7 products whose price is not confirmed', () => {
+    const waiting = all.filter((p) => !hasConfirmedPrice(p));
+    expect(waiting).toHaveLength(7);
+    for (const product of waiting) {
+      for (const variant of product.variants) expect(priceOf(product, selectionForVariant(product, variant.id)!, 1).status, variant.sku).toBe('unpriced');
     }
   });
 });

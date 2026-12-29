@@ -1,6 +1,5 @@
 import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/design-system';
@@ -9,18 +8,17 @@ import { setImageLoaderForTests } from '../assets/image-cache';
 import { readApproval } from '../persistence/records';
 import { createMemoryRepository, type MemoryRepository } from '../persistence/repository';
 import { createSaveController } from '../persistence/save-controller';
-import { setProofPipelineForTests, type ProofDelivery, type ProofRenderProps, type ProofTexts } from '../preflight/proof-export';
 import { setPreviewRendererForTests, type PrintCanvasProps } from '../preview/renderer';
 import { createBlankDesign, createShapeElement, createTextElement } from '../schema/create';
-import type { DesignDocument, SurfaceDesign } from '../schema/types';
+import type { DesignDocument } from '../schema/types';
 import { StudioApp } from '../shell/studio-app';
 import { createStudioStore } from '../store';
 import { readProduct, readProfile } from '../testing/catalogue-fixtures';
 
 /**
  * Print check inside Review (Phase 4 M6), in the full Studio, saving to an in-memory repository.
- * jsdom can't draw, so the drawings and the proof's rendering and delivery are stand-ins that
- * record what they were given; the browser tests check the real pixels and files.
+ * jsdom can't draw, so the drawings are stand-ins that record what they were given; the browser
+ * tests check the real pixels.
  */
 
 vi.setConfig({ testTimeout: 20_000 });
@@ -30,26 +28,7 @@ const card = readProduct('business-card-classic');
 const cardProfile = readProfile('business-card-classic');
 const realMatchMedia = window.matchMedia;
 
-interface Delivered {
-  surfaces: readonly SurfaceDesign[];
-  texts: ProofTexts;
-  fileName: string;
-  delivery: ProofDelivery;
-}
-let delivered: Delivered[] = [];
-let rendered: readonly SurfaceDesign[] = [];
-
-function StandInRender({ surfaces, onDone }: ProofRenderProps) {
-  useEffect(() => {
-    rendered = surfaces;
-    onDone(surfaces.map(() => document.createElement('canvas')));
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return null;
-}
-
 beforeEach(() => {
-  delivered = [];
   setGraphicsLibraryForTests({ status: 'ready', library: { graphics: [], withheld: 0 } });
   setImageLoaderForTests(async () => new Image());
   setPreviewRendererForTests({
@@ -59,19 +38,12 @@ beforeEach(() => {
     Thumbnail: () => <div />,
     size: { width: 800, height: 600 },
   });
-  setProofPipelineForTests({
-    Render: StandInRender,
-    deliver: async (_layout, _canvases, texts, fileName, delivery) => {
-      delivered.push({ surfaces: rendered, texts, fileName, delivery });
-    },
-  });
 });
 afterEach(() => {
   window.matchMedia = realMatchMedia;
   setImageLoaderForTests(null);
   setGraphicsLibraryForTests(null);
   setPreviewRendererForTests(null);
-  setProofPipelineForTests(null);
 });
 
 /** A saved card design (as the Studio would have left it), opened by id. */
@@ -199,7 +171,7 @@ describe('Review → Print check', () => {
     expect(approval.fingerprint).toBe(repository.designs.get(designId)!.fingerprint);
   });
 
-  it('checking and downloading proofs never invalidate an approval; an artwork change does', async () => {
+  it('checking never invalidates an approval; an artwork change does', async () => {
     const repository = createMemoryRepository();
     const designId = await seed(repository, withBand);
     const user = renderStudio({ repository, designId });
@@ -212,8 +184,7 @@ describe('Review → Print check', () => {
     await openReview(user);
     expect(within(review()).getByTestId('review-panel')).toHaveAttribute('data-approval', 'approved');
     await user.click(within(review()).getByTestId('review-show-print-check'));
-    await user.click(within(review()).getByTestId('download-proof'));
-    await waitFor(() => expect(delivered).toHaveLength(1));
+    expect(area()).toHaveAttribute('data-view', 'print');
     expect(within(review()).getByTestId('review-panel')).toHaveAttribute('data-approval', 'approved');
     await user.click(within(review()).getByRole('button', { name: 'Back to design' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -228,8 +199,8 @@ describe('Review → Print check', () => {
   });
 });
 
-describe('Download proof in Review', () => {
-  it('makes the proof from the current design (unsaved changes included), as PNG or real-size PDF, with a deterministic name', async () => {
+describe('no proof to download (owner’s decision, 19 Dec 2026)', () => {
+  it('Review checks the current design, unsaved changes included, and offers no file', async () => {
     const repository = createMemoryRepository();
     const designId = await seed(repository, withBand);
     const user = renderStudio({ repository, designId });
@@ -238,26 +209,12 @@ describe('Download proof in Review', () => {
     await user.click(screen.getByRole('button', { name: /^Riya Sharma, text/ }));
     await user.click(within(screen.getByTestId('selected-properties')).getByRole('button', { name: 'Delete' }));
     await openReview(user);
-
-    const proof = within(review()).getByTestId('proof-section');
-    // The back is blank, so the proof is of the front only: no choice of sides.
-    expect(within(proof).queryByRole('radiogroup', { name: 'Sides in the proof' })).toBeNull();
-    await user.click(within(proof).getByRole('radio', { name: 'PDF, at real size' }));
-    await user.click(within(proof).getByRole('button', { name: 'Download proof (PDF)' }));
-    await waitFor(() => expect(within(proof).getByTestId('proof-status')).toHaveTextContent('Proof downloaded: aaraprint-business-card-classic-front-proof.pdf'));
-    expect(delivered).toHaveLength(1);
-    expect(delivered[0]!.delivery).toEqual({ format: 'pdf', dpi: 300 });
-    expect(delivered[0]!.surfaces.map((s) => s.id)).toEqual(['front']);
-    expect(delivered[0]!.surfaces[0]!.elements.map((e) => e.id)).toEqual(['el_band']); // the unsaved deletion is in it
-    expect(delivered[0]!.texts.title).toBe('Classic Visiting Cards design — Classic Visiting Cards');
-    expect(delivered[0]!.texts.lines[1]).toMatch(/SKU .+ · Quantity \d+$/);
-    expect(delivered[0]!.texts.sides[0]!.note.replaceAll(NBSP, ' ')).toBe('88.9 × 50.8 mm · 1.5 mm bleed · 2 mm safe zone');
-
-    await user.click(within(proof).getByRole('radio', { name: 'PNG image' }));
-    await user.click(within(proof).getByRole('button', { name: 'Download proof (PNG)' }));
-    await waitFor(() => expect(delivered).toHaveLength(2));
-    expect(delivered[1]).toMatchObject({ fileName: 'aaraprint-business-card-classic-front-proof.png', delivery: { format: 'png' } });
-    // Making proofs is no edit: the deletion is still the only undo step.
+    await user.click(within(review()).getByTestId('review-show-print-check'));
+    const artwork = within(review()).getByRole('list', { name: 'Front artwork' });
+    expect([...artwork.querySelectorAll('li')].map((li) => li.dataset.element)).toEqual(['el_band']); // the unsaved deletion is in it
+    expect(within(review()).queryByRole('button', { name: /proof|download/i })).toBeNull();
+    expect(review()).not.toHaveTextContent(/proof/i);
+    // Reviewing is no edit: the deletion is still the only undo step.
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(screen.getByRole('button', { name: 'Undo' }));
@@ -266,7 +223,7 @@ describe('Download proof in Review', () => {
 });
 
 describe('phones', () => {
-  it('Preview / Print check sits in the bottom bar; the print view, statuses and proof work at 390 px', async () => {
+  it('Preview / Print check sits in the bottom bar; the print view and statuses work at 390 px', async () => {
     const repository = createMemoryRepository();
     const designId = await seed(repository, withBand);
     const user = renderStudio({ repository, designId, width: 390 });
@@ -277,7 +234,5 @@ describe('phones', () => {
     expect(area()).toHaveAttribute('data-view', 'print');
     expect(within(review()).getByTestId('print-legend')).toBeInTheDocument();
     expect(within(review()).getByRole('radiogroup', { name: 'Side to preview' })).toHaveTextContent('Front WarningBack Blank');
-    await user.click(within(review()).getByTestId('download-proof'));
-    await waitFor(() => expect(delivered).toHaveLength(1));
   });
 });

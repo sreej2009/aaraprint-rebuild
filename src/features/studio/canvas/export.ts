@@ -27,7 +27,7 @@ interface ExportableStage {
 
 /**
  * The printable artwork of the visible side (bleed included), without guides, at `resolution` ×
- * print px. Proof downloads (M15) build on this; print-ready files are rendered server-side later.
+ * print px. Print-ready files are rendered server-side later.
  */
 export function exportArtwork(stage: ExportableStage, viewport: Viewport, print: SurfacePrint, resolution = 1): HTMLCanvasElement {
   const layer = stage.findOne(`.${ARTWORK_LAYER}`);

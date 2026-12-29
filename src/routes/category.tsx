@@ -3,6 +3,7 @@ import { SearchX } from 'lucide-react';
 import { Button, EmptyState } from '@/design-system';
 import { ListingView } from '@/features/catalogue/listing-view';
 import { getCategories, getProductSummaries } from '@/lib/catalogue/catalogue.server';
+import { lowestPriceCents } from '@/lib/catalogue/price-status';
 import { formatINR, pluralize } from '@/lib/format';
 import { seo } from '@/lib/seo';
 import type { Route } from './+types/category';
@@ -20,7 +21,7 @@ export async function loader({ params }: Route.LoaderArgs) {
       products: summaries,
       groupParam: 'category' as const,
       groupOptions: categories.map((c) => ({ slug: c.slug, name: c.name })),
-      fromPriceCents: Math.min(...summaries.map((p) => p.fromPriceCents)),
+      fromPriceCents: lowestPriceCents(summaries),
     };
   }
   const category = categories.find((c) => c.slug === params.categorySlug);

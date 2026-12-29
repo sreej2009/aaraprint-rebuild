@@ -24,10 +24,10 @@ describe('launch catalogue', () => {
     expect(new Set(launchSlugs).size).toBe(launchSlugs.length);
   });
 
-  it('makes 158 products Available and the other 375 Coming Soon; no product is dropped', () => {
-    expect(summaries).toHaveLength(533);
+  it('makes 158 products Available and the other 382 Coming Soon; no product is dropped', () => {
+    expect(summaries).toHaveLength(540);
     expect(summaries.filter((p) => availabilityOf(p.slug) === 'available')).toHaveLength(158);
-    expect(summaries.filter((p) => isComingSoon(p.slug))).toHaveLength(375);
+    expect(summaries.filter((p) => isComingSoon(p.slug))).toHaveLength(382);
     expect(isComingSoon('not-a-product')).toBe(true);
   });
 

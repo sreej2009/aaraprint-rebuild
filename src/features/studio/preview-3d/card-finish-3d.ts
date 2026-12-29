@@ -7,7 +7,7 @@ import { CARD_MODEL } from './card-model';
  * BC-3's print finishes on the 3D card (BC-4): what each side of the card shows. Pure, no
  * three.js, so every rule is unit-tested. It never decides a finish itself: it reads BC-3's own
  * plate rule (`sideFinishDraw` in plate view), so the 3D card shows exactly what the editor's
- * Plate view, the proof and Print Check show — U8 (a finish on a side that doesn't offer it prints
+ * Plate view and Print Check show — U8 (a finish on a side that doesn't offer it prints
  * as ink), U10 knock-outs and the 50 % opacity rule included.
  *
  * - `none`: no finish on this side (nothing offered, nothing marked, or marks that print as ink).

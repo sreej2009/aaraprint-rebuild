@@ -88,7 +88,7 @@ describe('outlines', () => {
 });
 
 describe('the shared sizing function', () => {
-  it('without a rule, every one of the 532 profiles keeps its own print area exactly (any orientation)', () => {
+  it('without a rule, every one of the 539 profiles keeps its own print area exactly (any orientation)', () => {
     const ruled = new Set(GEOMETRY_RULES.map((r) => r.slug));
     let checked = 0;
     for (const profile of profiles) {
@@ -101,13 +101,15 @@ describe('the shared sizing function', () => {
       }
       checked += 1;
     }
-    expect(checked).toBe(532 - GEOMETRY_RULES.length);
+    expect(checked).toBe(539 - GEOMETRY_RULES.length);
   });
 
-  it('rules apply only to the five Phase 1 product lines', () => {
+  it('rules apply only to the five Phase 1 product lines, the products matched to their pictures and those added since', () => {
+    const matched = new Set(['flyer-booklet', 'sign-standee-fabric-elegant', 'sign-standee-tabletop', 'sign-qr-code-stand', 'pkg-box-auto-lock-bottom', 'pkg-box-lock-bottom', 'sign-paper-bag-full-print']);
+    const added = new Set((JSON.parse(fs.readFileSync(path.resolve('scripts/catalogue/new-products/products.json'), 'utf8')) as { products: { slug: string }[] }).products.map((p) => p.slug));
     const phase1 = new Set(LAUNCH_LINES.filter((l) => ['Business Cards', 'Letterheads', 'Product Stickers', 'Roll Labels', 'Industrial Safety Labels'].includes(l.name)).flatMap((l) => l.slugs));
     // business-card-raised-foil is the Coming Soon duplicate of the foil card: same rules as a card.
-    for (const rule of GEOMETRY_RULES) expect(phase1.has(rule.slug) || rule.slug === 'business-card-raised-foil', rule.slug).toBe(true);
+    for (const rule of GEOMETRY_RULES) expect(phase1.has(rule.slug) || matched.has(rule.slug) || added.has(rule.slug) || rule.slug === 'business-card-raised-foil', rule.slug).toBe(true);
   });
 
   it('business cards: Vertical turns the card upright; Horizontal keeps it as the profile', () => {
@@ -195,6 +197,46 @@ describe('the shared sizing function', () => {
     expect(sized(100, 50, '100x50').surfaces[0]!.print).toMatchObject({ widthPx: 1181, heightPx: 591, trim: { shape: 'rectangle' } });
     expect(sized(250, 120, null).surfaces[0]!.print).toMatchObject({ widthPx: 2953, heightPx: 1417 });
     expect(sized(250, 120, null).provisional).toBe(true);
+  });
+
+  it('products matched to their pictures: every size they are sold in has its own area, and every value is covered', () => {
+    const mm = (slug: string, key: string) => {
+      const { widthPx, heightPx, dpi } = printOf(slug, [key]);
+      return [widthPx, heightPx].map((px) => Math.round((px / dpi) * 25.4 * 10) / 10);
+    };
+    expect(mm('flyer-booklet', 'pages-16')).toEqual([210, 297]);
+    expect(mm('sign-standee-tabletop', 'size-5x7')).toEqual([127, 177.8]);
+    expect(mm('sign-standee-tabletop', 'size-11x14')).toEqual([279.4, 355.6]);
+    expect(mm('sign-qr-code-stand', 'size-4x6')).toEqual([101.6, 152.4]);
+    expect(mm('sign-qr-code-stand', 'size-tent-5x7')).toEqual([127, 177.8]);
+    expect(mm('pkg-box-auto-lock-bottom', 'size-medium')).toEqual(mm('pkg-box-lock-bottom', 'size-medium'));
+    expect(mm('pkg-box-lock-bottom', 'size-small')).toEqual([152.4, 76.2]);
+    expect(mm('sign-paper-bag-full-print', 'size-medium')).toEqual([254, 330.2]);
+    // The large stand is printed at 100 DPI; its 3.4 mm bleed and 6.8 mm safe zone keep their size.
+    expect(printOf('sign-standee-fabric-elegant', ['width-120cm'])).toMatchObject({ widthPx: 4724, heightPx: 7402, dpi: 100, bleedPx: 13, safeZonePx: 27 });
+    for (const slug of ['sign-standee-fabric-elegant', 'sign-standee-tabletop', 'sign-qr-code-stand', 'pkg-box-auto-lock-bottom', 'pkg-box-lock-bottom', 'sign-paper-bag-full-print', 'flyer-booklet']) {
+      const { from, values } = GEOMETRY_RULES.find((r) => r.slug === slug)!.choice!;
+      const group = readProduct(slug).optionGroups.find((g) => 'catalogueGroup' in from && g.name === from.catalogueGroup)!;
+      expect(Object.keys(values).sort(), slug).toEqual(group.values.map((v) => v.key).sort());
+      expect(resolve(slug).provisional, slug).toBe(true);
+      expect(resolve(slug).unresolved, slug).toEqual([]);
+    }
+  });
+
+  it('new products: each size has its own area; the award is cut to its peak', () => {
+    expect(printOf('calendar-acrylic-wall')).toMatchObject({ widthPx: 1600, heightPx: 2400, trim: { shape: 'rectangle' } });
+    expect(printOf('calendar-acrylic-wall', ['size-18x12'])).toMatchObject({ widthPx: 2400, heightPx: 3600 });
+    for (const key of ['size-8in', 'size-11in', 'size-14in']) {
+      const { trim, widthPx, heightPx } = printOf('award-acrylic', [key]);
+      const shape = trimShapeFromPrint(printOf('award-acrylic', [key]));
+      const box = { x: 0, y: 0, width: widthPx, height: heightPx };
+      expect(trim.outline?.id).toBe('award-peak');
+      // The peak is left of the middle; both top corners are cut away, the foot is square.
+      expect(shapeContains(shape, box, { x: widthPx * 0.426, y: heightPx * 0.02 }, 0)).toBe(true);
+      expect(shapeContains(shape, box, { x: widthPx * 0.05, y: heightPx * 0.05 }, 0)).toBe(false);
+      expect(shapeContains(shape, box, { x: widthPx * 0.95, y: heightPx * 0.05 }, 0)).toBe(false);
+      expect(shapeContains(shape, box, { x: widthPx * 0.02, y: heightPx * 0.98 }, 0)).toBe(true);
+    }
   });
 
   it('every resolved design is a valid v5 design', () => {

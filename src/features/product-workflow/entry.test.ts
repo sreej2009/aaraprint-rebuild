@@ -24,7 +24,7 @@ function fresh(slug: string): ProductConfiguration {
 describe('entry requirements match the original’s "Design it" dialog (audit §3.2, live)', () => {
   it('every customisable product asks orientation; quantity exactly where the original’s dialog had tiers', () => {
     const families = new Set<string>();
-    const designable = catalogue.filter(({ slug }) => survey.products[slug]!.designIt);
+    const designable = catalogue.filter(({ slug }) => survey.products[slug]?.designIt);
     expect(designable).toHaveLength(532);
     for (const { slug } of designable) {
       const product = readProduct(slug);

@@ -188,11 +188,11 @@ describe('nothing about the view reaches the design', () => {
     expect(canvas()).toHaveAttribute('data-view', 'product'); // undo never changes the view
   });
 
-  it('the proof made on the product is the same print file as the flat print area of the same design', async () => {
+  it('the print check on the product is the same as on the flat print area of the same design', async () => {
     const facts = async (user: ReturnType<typeof userEvent.setup>) => {
       await user.click(screen.getByTestId('print-check-button'));
-      const dialog = await screen.findByRole('dialog', { name: 'Print check and proof' });
-      const text = within(dialog).getByTestId('proof-facts').textContent;
+      const dialog = await screen.findByRole('dialog', { name: 'Print check' });
+      const text = within(dialog).getByTestId('print-details').textContent;
       await user.keyboard('{Escape}');
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       return text;
@@ -208,7 +208,8 @@ describe('nothing about the view reaches the design', () => {
     expect(canvas()).toHaveAttribute('data-view', 'flat');
     const flat = await facts(user);
     expect(onProduct).toBe(flat);
-    expect(flat).toMatch(/Proof image\d+ × \d+ px/);
+    expect(flat).toContain('Print size');
+    expect(flat).toContain('Artwork and resolution'.toLowerCase());
   });
 
   it('stays on the product with no switch on tablets and phones too', async () => {

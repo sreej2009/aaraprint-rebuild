@@ -1,16 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
 import { isComingSoon } from '../src/lib/catalogue/launch';
 import { confirmEntry, expect, openComingSoonStudio, openTool, settleAnimations, test } from './fixtures';
 
 /**
- * Print check and proof inside Review (Phase 4 M6), in the production build, from the product page:
+ * Print check inside Review (Phase 4 M6), in the production build, from the product page:
  * the status (Ready, Warning, Needs attention), the Print check view of the whole print area drawn
  * with the trim, bleed, safe zone and flagged elements (read back from the Konva stage), print
- * facts, front and back, the real PNG and PDF proofs from Review, approval from the print check
- * view, and the M5 flow on to the cart. Widths are set per test, so this runs in the desktop
+ * facts, front and back, approval from the print check view, and the M5 flow on to the cart. Widths are set per test, so this runs in the desktop
  * project only.
  */
 declare global {
@@ -86,18 +84,7 @@ const printStage = (page: Page) =>
     return { trim: count('print-trim'), safe: count('print-safe'), bleed: count('print-bleed-band'), flags: count('print-flag'), texts: stage.find('Text').map((t) => (t as KonvaNamespace.Text).text()) };
   });
 
-async function download(page: Page, format: 'PNG' | 'PDF') {
-  const section = review(page).getByTestId('proof-section');
-  await section.getByRole('radio', { name: format === 'PNG' ? 'PNG image' : 'PDF, at real size' }).check();
-  const button = section.getByRole('button', { name: `Download proof (${format})` });
-  await button.scrollIntoViewIfNeeded();
-  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
-  const bytes = readFileSync((await (file as Download).path())!);
-  await expect(section.getByTestId('proof-status')).toHaveText(`Proof downloaded: ${file.suggestedFilename()}`);
-  return { name: file.suggestedFilename(), bytes };
-}
-
-test('a visiting card: Warning in Review, the print area drawn with trim, bleed, safe zone and the flagged layer; PNG and PDF proofs; approve from the print check; on to the cart', async ({ page }) => {
+test('a visiting card: Warning in Review, the print area drawn with trim, bleed, safe zone and the flagged layer; approve from the print check; on to the cart', async ({ page }) => {
   test.setTimeout(120_000);
   await startDesigning(page, CARD);
   await addHeading(page, 'Riya Sharma');
@@ -129,19 +116,8 @@ test('a visiting card: Warning in Review, the print area drawn with trim, bleed,
   const axe = await new AxeBuilder({ page }).include('[data-testid="studio-review"]').withTags(TAGS).analyze();
   expect(axe.violations.map((v) => `print check ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 
-  // Proofs from Review: the front only (the back is blank), deterministic names.
-  const png = await download(page, 'PNG');
-  expect(png.name).toBe('aaraprint-business-card-classic-front-proof.png');
-  expect(png.bytes.subarray(1, 4).toString()).toBe('PNG');
-  expect([png.bytes.readUInt32BE(16), png.bytes.readUInt32BE(20)]).toEqual([1216, 983]);
-  const pdf = await download(page, 'PDF');
-  expect(pdf.name).toBe('aaraprint-business-card-classic-front-proof.pdf');
-  const text = pdf.bytes.toString('latin1');
-  expect(text.startsWith('%PDF-1.4')).toBe(true);
-  // Real size: 1216 × 983 px at 300 DPI = 291.84 × 235.92 pt.
-  expect(text).toContain('/MediaBox [0 0 291.84 235.92]');
-  expect(text).toContain('/Width 1216 /Height 983');
-  expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
+  // There is no proof to download (owner's decision, 19 Dec 2026).
+  await expect(review(page).getByRole('button', { name: /proof|download/i })).toHaveCount(0);
 
   // Approve from the print check view: the thumbnail is the preview, the approval is M5's.
   await review(page).getByRole('button', { name: 'Approve and continue' }).click();
@@ -162,7 +138,6 @@ test('Needs attention blocks approval exactly as M5 does; Ready once the problem
   await expect(printStatus(page)).toHaveAttribute('data-status', 'blocked');
   await expect(printStatus(page)).toContainText('Needs attention');
   await expect(review(page).getByRole('button', { name: 'Approve and continue' })).toBeDisabled();
-  await expect(review(page).getByTestId('proof-empty')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(review(page)).toHaveCount(0);
   await addHeading(page, 'Ready now');
@@ -176,7 +151,7 @@ test('Needs attention blocks approval exactly as M5 does; Ready once the problem
   await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeFocused();
 });
 
-test('the real Custom Photo Umbrella in Navy: the photo stays in the preview, the print check shows its print area (no bleed), the proof is the current artwork; Coming Soon, so no cart', async ({ page }) => {
+test('the real Custom Photo Umbrella in Navy: the photo stays in the preview, the print check shows its print area (no bleed); Coming Soon, so no cart', async ({ page }) => {
   test.setTimeout(150_000);
   await startDesigning(page, UMBRELLA, 'Navy');
   await page.waitForFunction(() => Boolean(window.Konva.stages.find((s) => s.container().closest('#studio-canvas'))?.findOne('.product-mockup')));
@@ -198,12 +173,6 @@ test('the real Custom Photo Umbrella in Navy: the photo stays in the preview, th
   await expect(area(page)).toHaveAttribute('data-view', 'product');
   await expect(area(page)).toHaveAttribute('data-tint', 'applied', { timeout: 10_000 });
   await page.waitForFunction(() => window.Konva.stages.some((s) => s.container().classList.contains('studio-product-stage') && s.find('Text').some((t) => (t as KonvaNamespace.Text).text() === 'Umbrella')));
-
-  const pdf = await download(page, 'PDF');
-  expect(pdf.name).toBe('aaraprint-umbrella-photo-custom-front-proof.pdf');
-  expect(pdf.bytes.toString('latin1').startsWith('%PDF-1.4')).toBe(true);
-  const png = await download(page, 'PNG');
-  expect(png.name).toBe('aaraprint-umbrella-photo-custom-front-proof.png');
 
   await review(page).getByRole('button', { name: 'Approve and continue' }).click();
   await review(page).getByRole('button', { name: 'Continue as guest' }).click();
@@ -228,7 +197,7 @@ test('a pen (another family): its own print area, no bleed, front and back check
 });
 
 for (const width of [1440, 1280, 820, 390, 360]) {
-  test(`${width} px: Review’s print check and proof fit, the controls are on screen and nothing scrolls sideways`, async ({ page }) => {
+  test(`${width} px: Review’s print check fits, the controls are on screen and nothing scrolls sideways`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: width < 500 ? 800 : 900 });
     await startDesigning(page, CARD);
@@ -247,14 +216,13 @@ for (const width of [1440, 1280, 820, 390, 360]) {
     // Front and back can be switched at every width.
     await review(page).getByRole('radiogroup', { name: 'Side to preview' }).getByRole('radio', { name: /Back/ }).click();
     await expect(review(page).getByTestId('review-print-details')).toContainText('Back: print details');
-    // The proof controls are reachable (the panel scrolls; its actions stay pinned).
-    const proof = review(page).getByTestId('download-proof');
-    await proof.scrollIntoViewIfNeeded();
-    await expect(proof).toBeInViewport();
-    const box = await proof.boundingBox();
-    expect(box!.width).toBeLessThanOrEqual(width);
+    // The print facts are reachable (the panel scrolls; its actions stay pinned).
+    const facts = review(page).getByTestId('review-print-facts');
+    await facts.scrollIntoViewIfNeeded();
+    await expect(facts).toBeInViewport();
+    expect((await facts.boundingBox())!.width).toBeLessThanOrEqual(width);
     await expect(review(page).getByRole('button', { name: 'Approve and continue' })).toBeInViewport();
-    await noSidewaysScroll(page, `${width} review proof`);
+    await noSidewaysScroll(page, `${width} review print facts`);
   });
 }
 

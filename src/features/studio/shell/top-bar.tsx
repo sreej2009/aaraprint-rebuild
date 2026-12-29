@@ -54,7 +54,7 @@ export function TopBar({ title }: { title: string }) {
         )}
         {/* The finished design, full screen (M14). Icon only where the bar is tight. */}
         <PreviewButton iconOnly={layout === 'phone' || layout === 'tablet'} />
-        {/* Print check and proof download (M15): advice and a PNG proof, never blocking. */}
+        {/* Print check (M15): advice, never blocking. */}
         <PrintCheckButton iconOnly={layout === 'phone' || layout === 'tablet'} />
         {/* Review your design → Approve and continue (Phase 4 M5). Icon only on tablets, so the design name keeps its room. */}
         <ReviewButton label={phone ? 'Next' : 'Continue'} iconOnly={layout === 'tablet'} />
@@ -121,7 +121,7 @@ function ProductSummary() {
         {product.name}
       </p>
       <p className="truncate text-body-sm text-fg" title={variantLabel}>
-        {variantLabel && <span className="text-fg-muted">{variantLabel} · </span>}
+        {variantLabel && <span className="text-fg-muted">{unit !== null ? `${variantLabel} · ` : variantLabel}</span>}
         {unit !== null && <span className="font-semibold tabular-nums" data-testid="studio-price">{formatINR(unit)}</span>}
       </p>
     </div>

@@ -27,12 +27,18 @@ export interface DialogContentProps {
   footer?: ReactNode;
   size?: keyof typeof widths;
   className?: string;
+  /**
+   * Names the scrolling body and lets the keyboard reach and scroll it. For dialogs that can be
+   * longer than the screen without any control in them.
+   */
+  bodyLabel?: string;
   /** Where focus goes when the dialog closes; call `preventDefault()` to place it yourself. */
   onCloseAutoFocus?: (event: Event) => void;
   children?: ReactNode;
 }
 
-export function DialogContent({ title, description, footer, size = 'md', className, onCloseAutoFocus, children }: DialogContentProps) {
+export function DialogContent({ title, description, footer, size = 'md', className, bodyLabel, onCloseAutoFocus, children }: DialogContentProps) {
+  const bodyClasses = 'flex-1 overflow-y-auto px-5 pb-5 text-body text-fg sm:px-6';
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClasses}>
@@ -53,7 +59,15 @@ export function DialogContent({ title, description, footer, size = 'md', classNa
               <IconButton label="Close" icon={<X />} size="sm" tooltip={false} className="-mt-1 -mr-2" />
             </DialogPrimitive.Close>
           </div>
-          {children && <div className="flex-1 overflow-y-auto px-5 pb-5 text-body text-fg sm:px-6">{children}</div>}
+          {children &&
+            (bodyLabel ? (
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-reachable
+              <section aria-label={bodyLabel} tabIndex={0} className={cn(bodyClasses, '-outline-offset-2')}>
+                {children}
+              </section>
+            ) : (
+              <div className={bodyClasses}>{children}</div>
+            ))}
           {footer && (
             <div className="flex flex-col-reverse gap-2 border-t border-border bg-surface px-5 py-4 sm:flex-row sm:justify-end sm:px-6">{footer}</div>
           )}

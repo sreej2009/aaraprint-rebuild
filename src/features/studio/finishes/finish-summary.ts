@@ -1,10 +1,10 @@
 import type { DesignDocument, DesignElement, SurfaceDesign } from '../schema/types';
-import { elementOffer, FINISH_DATA, finishPrinted, floodOfferFor, type FinishOffer } from './finish-rules';
+import { elementOffer, finishPrinted, floodOfferFor, type FinishOffer } from './finish-rules';
 
 /**
  * What a design's finishes come to, side by side (BC-3): which elements print with the finish,
  * which carry one that isn't printed there (U8), and whether a finish the order pays for is
- * unused. Pure, so Print Check, approval, the proof and the Studio all read the same answer.
+ * unused. Pure, so Print Check, approval and the Studio all read the same answer.
  */
 
 export interface SideFinish {
@@ -106,11 +106,6 @@ export const FINISH_PROVISIONAL_ADVICE =
 
 /** Shown wherever the foil look appears (U11). */
 export const FOIL_APPROXIMATE = 'Foil colour on screen is approximate.';
-
-/** D6, everywhere ink knock-out shows. */
-export function inkUnderFoilText(): string | null {
-  return FINISH_DATA.inkUnderFoil.knockOut ? 'Ink is left out under foil (provisional, pending printer confirmation).' : null;
-}
 
 /** "2 elements" */
 export function countText(n: number): string {

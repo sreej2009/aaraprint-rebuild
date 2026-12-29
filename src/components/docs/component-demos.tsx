@@ -586,7 +586,7 @@ export function OverlaysDemo() {
               <DropdownMenuItem icon={<Copy />} shortcut="Ctrl D">
                 Duplicate
               </DropdownMenuItem>
-              <DropdownMenuItem icon={<Download />}>Download proof</DropdownMenuItem>
+              <DropdownMenuItem icon={<Download />}>Download</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem icon={<Trash />} tone="danger" onSelect={() => setConfirmOpen(true)}>
                 Delete…

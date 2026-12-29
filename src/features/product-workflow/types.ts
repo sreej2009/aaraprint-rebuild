@@ -315,7 +315,6 @@ export interface FamilyCapabilities {
   curvedText: boolean;
   /** 2D/3D preview: per product (see `ProductWorkflow.preview3d`); true here = some members have it. */
   preview3d: boolean;
-  proof: boolean;
 }
 
 export interface ProductFamilyDefinition {

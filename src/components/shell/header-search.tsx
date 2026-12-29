@@ -7,6 +7,7 @@ import { Kbd } from '@/design-system';
 import { suggest, type SearchIndex } from '@/features/catalogue/search';
 import { loadSearchIndex } from '@/features/catalogue/search-index';
 import { categoryHref } from '@/lib/catalogue/navigation';
+import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
 import { cn } from '@/lib/cn';
 import { formatINR } from '@/lib/format';
 
@@ -63,7 +64,7 @@ export function HeaderSearch({ className, shortcut = false, onSubmit }: HeaderSe
     const s = suggest(index, q);
     const list: Option[] = [
       ...s.categories.map((c) => ({ id: `c-${c.slug}`, href: categoryHref(c.slug), label: c.name, detail: 'Category', kind: 'category' as const })),
-      ...s.products.map((p) => ({ id: `p-${p.slug}`, href: `/products/${p.slug}`, label: p.name, detail: `from ${formatINR(p.fromPriceCents)}`, kind: 'product' as const })),
+      ...s.products.map((p) => ({ id: `p-${p.slug}`, href: `/products/${p.slug}`, label: p.name, detail: hasConfirmedPrice(p) ? `from ${formatINR(p.fromPriceCents)}` : 'Coming Soon', kind: 'product' as const })),
     ];
     if (s.total > 0) list.push({ id: 'all', href: `/search?q=${encodeURIComponent(q)}`, label: `See all ${s.total} results for “${q}”`, detail: '', kind: 'all' });
     return list;

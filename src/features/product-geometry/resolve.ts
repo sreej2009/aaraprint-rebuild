@@ -8,7 +8,7 @@ import { geometryRuleFor, type GeometryChoice, type GeometryRule } from './rules
 /**
  * The shared sizing function (Phase 1): one place that says what a product's print area is for a
  * configuration — size, DPI, bleed, safe zone and cut shape — read by the design (its surfaces'
- * `print`), and through it by the 2D editor, Print check, the proof and the 3D preview. Pure.
+ * `print`), and through it by the 2D editor, Print check and the 3D preview. Pure.
  *
  * A product without a geometry rule gets exactly its Studio profile's print area (as every design
  * had before), so products outside Phase 1 are unchanged.
@@ -64,8 +64,23 @@ function chosen(rule: GeometryRule, input: GeometryInput): { key: string | null;
   return { key: group.values.find((v) => v.id === valueId)?.key ?? null, dimensions: null };
 }
 
+/** The same print area at another resolution. */
+function atDpi(print: SurfacePrint, dpi: number): SurfacePrint {
+  const scale = (value: number) => Math.round((value * dpi) / print.dpi);
+  return {
+    ...print,
+    dpi,
+    widthPx: scale(print.widthPx),
+    heightPx: scale(print.heightPx),
+    bleedPx: scale(print.bleedPx),
+    safeZonePx: scale(print.safeZonePx),
+    trim: { ...print.trim, cornerRadiusPx: scale(print.trim.cornerRadiusPx) },
+  };
+}
+
 /** Apply one choice to the profile's print area. */
-function applyChoice(base: SurfacePrint, choice: GeometryChoice): SurfacePrint {
+function applyChoice(profilePrint: SurfacePrint, choice: GeometryChoice): SurfacePrint {
+  const base = choice.dpi ? atDpi(profilePrint, choice.dpi) : profilePrint;
   let widthPx = choice.widthMm ? px(choice.widthMm, base.dpi) : base.widthPx;
   let heightPx = choice.heightMm ? px(choice.heightMm, base.dpi) : base.heightPx;
   if (choice.fit === 'square') widthPx = heightPx = Math.min(widthPx, heightPx);

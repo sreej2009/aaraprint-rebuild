@@ -19,7 +19,7 @@ export { approvalStatus, type ApprovalStatus } from './approval-status';
  */
 
 export interface ApprovalBlocker {
-  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'invalid' | 'finish-missing' | 'cutline';
+  kind: 'empty' | 'missing-file' | 'configuration' | 'no-variant' | 'unpriced' | 'invalid' | 'finish-missing' | 'cutline';
   message: string;
 }
 
@@ -61,6 +61,7 @@ export function approvalBlockers({
   const cut = cutlineBlocker(document, cutline);
   if (cut) blockers.push({ kind: 'cutline', message: cut });
   const price = resolvePrice(product, workflow, document.product.configuration);
-  if (price.status !== 'priced') blockers.push({ kind: 'no-variant', message: 'These product choices don’t match a product we make. Change them in Product options.' });
+  if (price.status === 'unpriced') blockers.push({ kind: 'unpriced', message: 'This product doesn’t have a price yet, so its design can’t be approved for an order.' });
+  else if (price.status !== 'priced') blockers.push({ kind: 'no-variant', message: 'These product choices don’t match a product we make. Change them in Product options.' });
   return blockers;
 }

@@ -12,6 +12,7 @@ import {
   MUG_PALETTE,
   ORDER_QUANTITY,
   ORIENTATION,
+  newProductSize,
   OTHER_PAGE_OPTIONS,
   OTHER_STUDIO_OPTIONS,
   partColours,
@@ -74,12 +75,11 @@ const caps = (overrides: Partial<FamilyCapabilities>): FamilyCapabilities => ({
   productColour: false,
   sizeSelection: false,
   quantityTiers: true,
-  // "More" → QR code / Table / Quick edits, and Download proof, exist for every product (live).
+  // "More" → QR code / Table / Quick edits exist for every product (live).
   qr: true,
   tables: true,
   curvedText: false,
   preview3d: false,
-  proof: true,
   ...overrides,
 });
 
@@ -234,7 +234,7 @@ export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDef
     entry: ENTRY_UNKNOWN,
     colour: NO_COLOUR,
     size: FIXED_SIZE,
-    options: [OTHER_PAGE_OPTIONS],
+    options: [newProductSize('award-acrylic'), OTHER_PAGE_OPTIONS],
     capabilities: caps({ flatArtwork: true, preview3d: true }),
     unknowns: ['Orientation effect'],
   }),
@@ -630,7 +630,7 @@ export const PRODUCT_FAMILIES: Readonly<Record<ProductFamilyId, ProductFamilyDef
     entry: ENTRY_UNKNOWN,
     colour: { kinds: ['part-colours'], evidence: { level: 'live', note: 'Product finish / edge colour' } },
     size: { kind: 'studio-dimensions', resizesPrintArea: true, evidence: { level: 'live', note: 'Presets + custom, Apply size' } },
-    options: [OTHER_PAGE_OPTIONS, GIFT_DIMENSIONS, giftColours()],
+    options: [newProductSize('calendar-acrylic-wall', 'calendar-wall-wiro', 'calendar-die-cut', 'calendar-table-acrylic', 'gift-standee-acrylic', 'calendar-daily-tamil'), OTHER_PAGE_OPTIONS, GIFT_DIMENSIONS, giftColours()],
     capabilities: caps({ flatArtwork: true, onProduct: true, perspective: true, productColour: true, sizeSelection: true }),
     unknowns: ['Size presets and colour parts per product (source)', 'Price effect of Apply size'],
   }),

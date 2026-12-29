@@ -8,7 +8,6 @@ import { cn } from '@/lib/cn';
 import { formatINR } from '@/lib/format';
 import { useSaveController, useSaveState } from '../persistence/persistence-context';
 import { ArtworkList, PrintFacts, ReadinessSummary } from '../preflight/print-check-parts';
-import { ProofSection } from '../preflight/proof-section';
 import { PreviewDialog, type ReviewPanelProps } from '../preview/preview-dialog';
 import { useStudio } from '../store';
 import { useStudioSession } from '../shell/session-context';
@@ -24,8 +23,8 @@ import { approvalStatus } from './approval';
  *
  * Phase 4 M6: the print check is part of Review — its status (Ready, Warning, Needs attention:
  * exactly when approval is blocked), a Print check view of the print area with trim, bleed and
- * safe zone, the shown side's print facts and each element's placement and resolution — and the
- * proof can be downloaded here, as on the original. Approval rules are M5's, unchanged.
+ * safe zone, the shown side's print facts and each element's placement and resolution. Approval
+ * rules are M5's, unchanged. There is no proof to download (owner's decision, 19 Dec 2026).
  */
 export function ReviewButton({ label, iconOnly }: { label: string; iconOnly: boolean }) {
   const [open, setOpen] = useState(false);
@@ -93,7 +92,8 @@ function ReviewPanel({ capture, checks, printView, onPrintView, surface }: Revie
         <Handoff />
       ) : (
         <>
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-reachable */}
+          <section aria-label="Review details" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 -outline-offset-2">
             <section aria-labelledby="review-order-heading" className="flex flex-col gap-2">
               <h2 id="review-order-heading" className="text-body font-semibold text-fg">
                 {product.name}
@@ -173,11 +173,7 @@ function ReviewPanel({ capture, checks, printView, onPrintView, surface }: Revie
                 {problem}
               </p>
             )}
-
-            <div className="border-t border-border pt-4">
-              <ProofSection document={document} report={report} compact />
-            </div>
-          </div>
+          </section>
           <div className="flex shrink-0 flex-col gap-2 border-t border-border px-4 py-3 sm:flex-row-reverse lg:flex-col">
             <Button
               onClick={() => void approve()}

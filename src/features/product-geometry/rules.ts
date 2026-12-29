@@ -20,6 +20,8 @@ export interface GeometryChoice {
   /** Keep the profile's corner radius (px) for a rounded rectangle. */
   keepProfileRadius?: true;
   outline?: OutlineId;
+  /** Another resolution for a large print (the profile's bleed and safe zone keep their size in mm). */
+  dpi?: number;
   provisional?: boolean;
 }
 
@@ -76,6 +78,49 @@ export const LABEL_SIZE_OPTION = 'label-size';
 
 /** Provisional: a label's rounded corners when the shape asks for them (no radius in the catalogue). */
 const LABEL_CORNER_MM = 3;
+
+/**
+ * The products added after the recovered site (scripts/catalogue/new-products/products.json, which a
+ * test compares with this): width × height in mm of each size. PROVISIONAL, from the Blender models.
+ */
+const NEW_PRODUCT_SIZES: Readonly<Record<string, Readonly<Record<string, readonly [number, number]>>>> = {
+  'calendar-acrylic-wall': { 'size-8x6': [152.4, 203.2], 'size-12x8': [203.2, 304.8], 'size-15x10': [254, 381], 'size-18x12': [304.8, 457.2] },
+  'calendar-wall-wiro': { 'size-15x10': [254, 381], 'size-18x12': [304.8, 457.2] },
+  'calendar-die-cut': { 'size-12x8': [203.2, 304.8], 'size-15x10': [254, 381], 'size-18x12': [304.8, 457.2] },
+  'calendar-table-acrylic': { 'size-6in': [136.5, 152.4], 'size-8in': [181.8, 203.2], 'size-10in': [227, 254] },
+  'award-acrylic': { 'size-8in': [98.93, 183.2], 'size-11in': [140.08, 259.4], 'size-14in': [181.22, 335.6] },
+  'gift-standee-acrylic': { 'size-4in': [101.6, 101.6], 'size-6-5in': [165.1, 165.1], 'size-9in': [228.6, 228.6] },
+  'calendar-daily-tamil': { 'size-15x10': [254, 381], 'size-18x12': [304.8, 457.2] },
+};
+
+/** New products whose panel has a fixed shape (the others are rectangles, or cut around the artwork). */
+const NEW_PRODUCT_OUTLINES: Readonly<Record<string, OutlineId>> = { 'award-acrylic': 'award-peak' };
+
+/**
+ * Products whose original canvas matched none of the sizes they are sold in, so the design didn't
+ * fit the product in its picture (aaraprint-3d-lab product-images/WEBSITE-ISSUES.md): option group,
+ * then width × height in mm of each value. PROVISIONAL until the supplier confirms. Designs already
+ * saved keep their size; the Studio only offers the new one.
+ */
+const MATCHED_SIZES: Readonly<Record<string, { group: string; sizes: Readonly<Record<string, readonly [number, number]>>; dpi?: number; handles?: readonly string[]; source: string }>> = {
+  'flyer-booklet': {
+    group: 'Page Count',
+    sizes: { 'pages-8': [210, 297], 'pages-16': [210, 297], 'pages-24': [210, 297] },
+    handles: [],
+    source: 'A4 cover (owner). The original canvas added a 14.8 mm hardback spine that a stapled booklet doesn’t have',
+  },
+  'sign-standee-fabric-elegant': {
+    group: 'Stand Width',
+    sizes: { 'width-80cm': [800, 1880], 'width-100cm': [1000, 1880], 'width-120cm': [1200, 1880] },
+    dpi: 100,
+    source: 'Catalogue stand widths; the visible height 1880 mm is the BL-04 model’s estimate',
+  },
+  'sign-standee-tabletop': { group: 'Size', sizes: { 'size-5x7': [127, 177.8], 'size-8x10': [203.2, 254], 'size-11x14': [279.4, 355.6] }, source: 'Catalogue sizes, read as the visible panel (BL-04)' },
+  'sign-qr-code-stand': { group: 'Size', sizes: { 'size-4x6': [101.6, 152.4], 'size-tent-5x7': [127, 177.8] }, source: 'Catalogue sizes (BL-05). About 10 mm at the foot is likely to be in the bend' },
+  'pkg-box-auto-lock-bottom': { group: 'Size', sizes: { 'size-small': [152.4, 76.2], 'size-medium': [228.6, 101.6] }, source: 'Front panel of the box, the sizes read as length × width × height (BL-07)' },
+  'pkg-box-lock-bottom': { group: 'Size', sizes: { 'size-small': [152.4, 76.2], 'size-medium': [228.6, 101.6] }, source: 'Front panel of the box, the sizes read as length × width × height (BL-07)' },
+  'sign-paper-bag-full-print': { group: 'Bag Size', sizes: { 'size-small': [203.2, 254], 'size-medium': [254, 330.2], 'size-large': [330.2, 431.8] }, source: 'Front of the bag, the sizes read as width × height (BL-09). The side gussets are not designed here' },
+};
 
 export const GEOMETRY_RULES: readonly GeometryRule[] = [
   // Business cards: Vertical swaps the print area (as the original). Shapes below.
@@ -185,6 +230,29 @@ export const GEOMETRY_RULES: readonly GeometryRule[] = [
     handles: [],
     source: 'Studio size presets (PROVISIONAL common label sizes) or a custom size; the profile’s 150.1 × 152.4 mm is the default',
   },
+  // Products matched to the sizes they are sold in, and to their pictures.
+  ...Object.entries(MATCHED_SIZES).map(([slug, { group, sizes, dpi, handles, source }]): GeometryRule => ({
+    slug,
+    choice: {
+      from: { catalogueGroup: group },
+      values: Object.fromEntries(Object.entries(sizes).map(([key, [widthMm, heightMm]]): [string, GeometryChoice] => [key, { widthMm, heightMm, ...(dpi ? { dpi } : {}), provisional: true }])),
+    },
+    handles: handles ?? [group],
+    source: `PROVISIONAL. ${source}`,
+  })),
+  // Calendars, award and standee: each size sets the print area.
+  ...Object.entries(NEW_PRODUCT_SIZES).map(([slug, sizes]): GeometryRule => {
+    const outline = NEW_PRODUCT_OUTLINES[slug];
+    return {
+      slug,
+      choice: {
+        from: { catalogueGroup: 'Size' },
+        values: Object.fromEntries(Object.entries(sizes).map(([key, [widthMm, heightMm]]): [string, GeometryChoice] => [key, { widthMm, heightMm, ...(outline ? { shape: 'path', outline } : { shape: 'rectangle' }), provisional: true }])),
+      },
+      handles: ['Size'],
+      source: 'PROVISIONAL sizes of the Blender models BL-11 to BL-17, not supplier-verified',
+    };
+  }),
 ];
 
 const BY_SLUG = new Map(GEOMETRY_RULES.map((rule) => [rule.slug, rule]));

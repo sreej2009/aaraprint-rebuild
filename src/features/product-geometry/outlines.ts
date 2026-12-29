@@ -3,7 +3,7 @@ import type { OutlinePoint, TrimOutline } from '@/features/studio/schema/types';
 /**
  * Die-cut outlines (Phase 1 flat products), as polygons in the trim box's own 0–1 coordinates
  * (x right, y down). Pure numbers: the 2D canvas clips to them, Print check tests against them,
- * the proof draws them and the 3D slab is extruded from them — one outline, everywhere.
+ * Print check draws them and the 3D slab is extruded from them — one outline, everywhere.
  *
  * Sources:
  * - `ticket`, `arch`, `tag`, `leaf-corners`: the card lab's outlines (aaraprint-3d-lab
@@ -14,7 +14,7 @@ import type { OutlinePoint, TrimOutline } from '@/features/studio/schema/types';
  *   §1); the printer's die line replaces them.
  */
 
-export type OutlineId = 'ticket' | 'arch' | 'tag' | 'leaf-corners' | 'leaf-single' | 'leaf-double' | 'leaf-branch';
+export type OutlineId = 'ticket' | 'arch' | 'tag' | 'leaf-corners' | 'leaf-single' | 'leaf-double' | 'leaf-branch' | 'award-peak';
 
 export interface OutlineDefinition {
   id: OutlineId;
@@ -36,6 +36,7 @@ export const OUTLINES: Readonly<Record<OutlineId, OutlineDefinition>> = {
   'leaf-single': { id: 'leaf-single', label: 'Single leaf', widthMm: 76.2, heightMm: 93.13, provisional: true, source: 'PROVISIONAL indicative silhouette; the printer’s die line replaces it' },
   'leaf-double': { id: 'leaf-double', label: 'Double leaf cluster', widthMm: 76.2, heightMm: 93.13, provisional: true, source: 'PROVISIONAL indicative silhouette (two leaves on one stem); the printer’s die line replaces it' },
   'leaf-branch': { id: 'leaf-branch', label: 'Branch silhouette', widthMm: 76.2, heightMm: 93.13, provisional: true, source: 'PROVISIONAL indicative silhouette (three leaves on one stem); the printer’s die line replaces it' },
+  'award-peak': { id: 'award-peak', label: 'Peak', widthMm: 140.08, heightMm: 259.4, provisional: true, source: 'PROVISIONAL Blender model BL-15 (scripts/shapes.json, peak), above the base; the supplier’s cut path replaces it' },
 };
 
 export function outlineLabel(id: string): string {
@@ -212,7 +213,37 @@ export function buildOutline(id: OutlineId, widthMm: number, heightMm: number): 
       const three = [leaf(0, 0, 72, 30, -0.95), leaf(0, 0, 96, 38, 0), leaf(0, 0, 72, 30, 0.95)];
       return { id, points: unit(fit(cluster(withStem(three, [0, 0], 9, 6), [0, -5]), w, h), w, h) };
     }
+    case 'award-peak':
+      return { id, points: unit(awardPeak(w, h), w, h) };
   }
+}
+
+/**
+ * An award with a sloping roof: its peak left of the middle, the right side taller than the left
+ * (BL-15 `peak`: shares of the height). The bottom corners sit in the base, so they stay square.
+ */
+function awardPeak(w: number, h: number): Pt[] {
+  const r = 0.012 * h;
+  return [...roundCorner([0, 0.3 * h], [0, h], [w * (0.23 / 0.54), 0], r), ...roundCorner([w * (0.23 / 0.54), 0], [0, 0.3 * h], [w, 0.2 * h], r), ...roundCorner([w, 0.2 * h], [w * (0.23 / 0.54), 0], [w, h], r), [w, h], [0, h]];
+}
+
+/** Points rounding the corner at `p` between its neighbours, with radius `r`. */
+function roundCorner(p: Pt, from: Pt, to: Pt, r: number): Pt[] {
+  const toward = (q: Pt): Pt => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return [(q[0] - p[0]) / d, (q[1] - p[1]) / d];
+  };
+  const a = toward(from);
+  const b = toward(to);
+  const half = Math.acos(a[0] * b[0] + a[1] * b[1]) / 2;
+  const run = r / Math.tan(half);
+  const middle = Math.hypot(a[0] + b[0], a[1] + b[1]);
+  const c: Pt = [p[0] + ((a[0] + b[0]) / middle) * (r / Math.sin(half)), p[1] + ((a[1] + b[1]) / middle) * (r / Math.sin(half))];
+  const start = Math.atan2(p[1] + a[1] * run - c[1], p[0] + a[0] * run - c[0]);
+  let turn = Math.atan2(p[1] + b[1] * run - c[1], p[0] + b[0] * run - c[0]) - start;
+  if (turn > Math.PI) turn -= Math.PI * 2;
+  if (turn < -Math.PI) turn += Math.PI * 2;
+  return arc(c[0], c[1], r, start, start + turn, 8);
 }
 
 /**

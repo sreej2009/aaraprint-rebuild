@@ -1,7 +1,7 @@
 import type { CategorySummary, ProductSummary } from '@/lib/catalogue/types';
 
 /**
- * Client-side product search over the catalogue summaries (533 products — small enough
+ * Client-side product search over the catalogue summaries (540 products — small enough
  * to search in the browser). When a backend search API exists it can replace `searchProducts`
  * behind the same interface.
  */

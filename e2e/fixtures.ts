@@ -81,3 +81,36 @@ export async function openComingSoonStudio(page: Page, slug: string, { colour }:
   await page.goto(`/products/${slug}/design?variantId=${variant.id}`);
   await page.waitForFunction(() => Boolean((window as unknown as { Konva?: { stages: { container(): HTMLElement }[] } }).Konva?.stages.some((st) => st.container().closest('#studio-canvas'))));
 }
+
+/**
+ * The artwork of a side as it is printed (bleed included, no guides, no product photo), as a PNG
+ * data URL read from Review's Print check view. The same design at the same window size gives the
+ * same picture, so tests can compare what would be printed. Leaves the editor as it was.
+ */
+export async function printArtwork(page: Page, side?: 'Front' | 'Back'): Promise<string> {
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review your design' });
+  await review.getByRole('radio', { name: 'Print check' }).click();
+  await expect(review.getByTestId('preview-area')).toHaveAttribute('data-view', 'print');
+  if (side) await review.getByRole('radiogroup', { name: 'Side to preview' }).getByRole('radio', { name: new RegExp(side) }).click();
+  type PrintStage = { container(): HTMLElement; findOne(selector: string): { toDataURL(config: { pixelRatio: number }): string } | undefined };
+  const read = () =>
+    page.evaluate(() => {
+      const { Konva } = window as unknown as { Konva: { stages: PrintStage[] } };
+      const stage = Konva.stages.find((s) => s.container().classList.contains('studio-print-stage'));
+      return stage?.findOne('.artwork')?.toDataURL({ pixelRatio: 2 }) ?? null;
+    });
+  // Settled when two reads in a row agree (the stage has its size and its side).
+  let art: string | null = null;
+  await expect
+    .poll(async () => {
+      const next = await read();
+      const settled = next !== null && next === art;
+      art = next;
+      return settled;
+    })
+    .toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(review).toHaveCount(0);
+  return art!;
+}

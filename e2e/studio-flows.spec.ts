@@ -1,12 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
 import { expect, test, confirmEntry } from './fixtures';
 
 /**
  * Phase 3 hardening (M16): whole-Studio flows that cross milestones — product page to saved design,
- * images and their files, front and back, copying sides, templates, preview, print check and proof,
+ * images and their files, front and back, copying sides, templates, preview, print check,
  * versions, locked and hidden layers — plus shortcut isolation, an axe sweep, every product family
  * and the critical flow on tablet and phone. Each feature also has its own spec; these check that
  * they still work together. Every test starts with an empty browser profile.
@@ -302,19 +301,18 @@ test.describe('desktop flows', () => {
     await expect(layers(page).getByRole('button', { name: /^Seen in preview/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('H · Print check: warnings, Show, a proof of the unsaved design — and no change to history', async ({ page }) => {
+  test('H · Print check: warnings on the unsaved design, Show — and no change to history', async ({ page }) => {
     await open(page);
     await addHeading(page, 'Near the edge');
     await setField(page, 'X, from the left trim edge', '1'); // unsaved, outside the safe zone
     await page.getByTestId('print-check-button').click();
-    const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
+    const dialog = page.getByRole('dialog', { name: 'Print check' });
     await expect(dialog.locator('li[data-kind="outside-safe"]')).toContainText('“Near the edge”');
     await dialog.getByRole('button', { name: 'Show Near the edge' }).click();
     await expect(dialog).toHaveCount(0);
     await page.getByTestId('print-check-button').click();
-    const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-    const file = readFileSync((await (download as Download).path())!);
-    expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([1216, 983]);
+    await expect(dialog.getByRole('list', { name: 'Front artwork' })).toContainText('Near the edge');
+    await expect(dialog.getByRole('button', { name: /proof|download/i })).toHaveCount(0);
     await page.keyboard.press('Escape');
     // The last step is still the move: one undo puts the heading back where it was added.
     await undo(page).click();
@@ -440,7 +438,7 @@ test.describe('desktop flows', () => {
     expect(await scan('[role="dialog"]')).toEqual([]);
     await page.keyboard.press('Escape');
     await page.getByTestId('print-check-button').click();
-    await page.getByRole('dialog', { name: 'Print check and proof' }).waitFor();
+    await page.getByRole('dialog', { name: 'Print check' }).waitFor();
     expect(await scan('[role="dialog"]')).toEqual([]);
   });
 });
@@ -465,9 +463,7 @@ test.describe('every product family', () => {
     'gift-mousepad-round-photo',
   ];
 
-  const PROOF_SAMPLES = ['business-card-classic', 'gift-mug-custom-black', 'apparel-polo-6-degree'];
-
-  test('each opens on its flat print area; Preview, Print check and a proof work', async ({ page }) => {
+  test('each opens on its flat print area; Preview and Print check work', async ({ page }) => {
     test.setTimeout(150_000);
     for (const slug of FAMILIES) {
       await open(page, `/products/${slug}/design?sample=1`);
@@ -478,21 +474,9 @@ test.describe('every product family', () => {
       await expect(page.getByRole('dialog', { name: 'Preview' }).getByRole('radiogroup', { name: 'Side to preview' }).getByRole('radio'), slug).toHaveCount(2);
       await page.keyboard.press('Escape');
       await page.getByTestId('print-check-button').click();
-      const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-      await expect(dialog.getByTestId('proof-facts').or(dialog.getByTestId('proof-empty')), slug).toBeVisible();
-      // Real proofs for one product per mode (flat, wrap, apparel): the rest only check the proof's size is planned within the cap.
-      if (PROOF_SAMPLES.includes(slug)) {
-        const frontOnly = dialog.getByRole('radio', { name: 'Front only' });
-        if (await frontOnly.count()) await frontOnly.click();
-        const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-        const file = readFileSync((await (download as Download).path())!);
-        expect(file.subarray(1, 4).toString(), slug).toBe('PNG');
-        expect(file.readUInt32BE(16) * file.readUInt32BE(20), slug).toBeLessThanOrEqual(16_000_000);
-      } else {
-        const size = /Proof image(\d+) × (\d+) px/.exec((await dialog.getByTestId('proof-facts').textContent()) ?? '');
-        expect(size, slug).not.toBeNull();
-        expect(Number(size![1]) * Number(size![2]), slug).toBeLessThanOrEqual(16_000_000);
-      }
+      const dialog = page.getByRole('dialog', { name: 'Print check' });
+      await expect(dialog.getByTestId('print-check-status'), slug).toBeVisible();
+      await expect(dialog.getByTestId('print-details'), slug).toContainText('Print size');
       await page.keyboard.press('Escape');
     }
   });
@@ -501,7 +485,7 @@ test.describe('every product family', () => {
 test.describe('tablet: critical flow', () => {
   test.skip(({ hasTouch, isMobile }) => !hasTouch || isMobile, 'tablet');
 
-  test('text, shape, image, sides, templates, preview, print check and proof by touch; the top bar fits', async ({ page }) => {
+  test('text, shape, image, sides, templates, preview and print check by touch; the top bar fits', async ({ page }) => {
     await open(page);
     const header = page.getByRole('banner');
     const title = header.getByText('Classic Visiting Cards design');
@@ -526,8 +510,8 @@ test.describe('tablet: critical flow', () => {
     await expect(page.getByRole('dialog', { name: 'Preview' })).toBeVisible();
     await page.getByRole('dialog', { name: 'Preview' }).getByRole('button', { name: 'Close preview' }).tap();
     await page.getByTestId('print-check-button').tap();
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-proof').tap()]);
-    expect(readFileSync((await (download as Download).path())!).readUInt32BE(16)).toBe(2367);
+    await expect(page.getByTestId('print-details').getByRole('list', { name: 'Front artwork' })).toBeVisible();
+    await expect(page.getByTestId('print-details').getByRole('list', { name: 'Back artwork' })).toBeVisible();
     await page.keyboard.press('Escape');
     await saved(page);
     await reload(page);
@@ -540,7 +524,7 @@ test.describe('tablet: critical flow', () => {
 test.describe('phone: critical flow', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone');
 
-  test('tools, sheets, preview, print check and proof are all reachable; nothing scrolls sideways', async ({ page }) => {
+  test('tools, sheets, preview and print check are all reachable; nothing scrolls sideways', async ({ page }) => {
     await open(page);
     const toolbar = page.getByRole('navigation', { name: 'Design tools' });
     await toolbar.getByRole('button', { name: /^Text/ }).tap();
@@ -560,10 +544,9 @@ test.describe('phone: critical flow', () => {
     await expect(page.getByRole('dialog', { name: 'Preview' })).toBeVisible();
     await page.getByRole('button', { name: 'Close preview' }).tap();
     await page.getByTestId('print-check-button').tap();
-    const proof = page.getByTestId('download-proof');
-    await proof.scrollIntoViewIfNeeded();
-    const [download] = await Promise.all([page.waitForEvent('download'), proof.tap()]);
-    expect(readFileSync((await (download as Download).path())!).readUInt32BE(16)).toBe(1216);
+    const artwork = page.getByTestId('print-details').getByRole('list', { name: 'Front artwork' });
+    await artwork.scrollIntoViewIfNeeded();
+    await expect(artwork).toBeInViewport();
     for (const id of ['preview-button', 'print-check-button']) expect((await page.getByTestId(id).boundingBox())!.height).toBeGreaterThanOrEqual(36);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

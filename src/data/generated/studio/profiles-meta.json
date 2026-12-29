@@ -1,18 +1,18 @@
 {
-  "profiles": 532,
+  "profiles": 539,
   "notCustomisable": [
     "card-accessory-metal-holder"
   ],
   "byMode": {
     "apparel": 104,
-    "flat": 354,
+    "flat": 361,
     "wrap": 74
   },
   "byFamily": {
     "apparel": 41,
     "bag": 24,
     "drinkware": 51,
-    "gift": 34,
+    "gift": 40,
     "label-packaging": 59,
     "mug": 9,
     "pen": 49,
@@ -21,13 +21,13 @@
     "round-pad": 1,
     "sign-poster": 69,
     "stamp": 17,
-    "stationery": 68,
+    "stationery": 69,
     "umbrella": 15,
     "visiting-card": 32
   },
   "byTrim": {
     "ellipse": 18,
-    "rectangle": 499,
+    "rectangle": 506,
     "rounded-rectangle": 15
   },
   "trimOverrides": [
@@ -43,7 +43,7 @@
     "byKind": {
       "drinkware-wrap": 49,
       "mug": 9,
-      "none": 390,
+      "none": 397,
       "pen": 49,
       "rainwear": 20,
       "umbrella": 15
@@ -134,6 +134,12 @@
   },
   "optionDrivenSizes": [
     {
+      "slug": "award-acrylic",
+      "options": [
+        "Size"
+      ]
+    },
+    {
       "slug": "banner-backlit-fabric",
       "options": [
         "Size"
@@ -185,6 +191,36 @@
       "slug": "business-card-rounded-corner",
       "options": [
         "Corner Radius"
+      ]
+    },
+    {
+      "slug": "calendar-acrylic-wall",
+      "options": [
+        "Size"
+      ]
+    },
+    {
+      "slug": "calendar-daily-tamil",
+      "options": [
+        "Size"
+      ]
+    },
+    {
+      "slug": "calendar-die-cut",
+      "options": [
+        "Size"
+      ]
+    },
+    {
+      "slug": "calendar-table-acrylic",
+      "options": [
+        "Size"
+      ]
+    },
+    {
+      "slug": "calendar-wall-wiro",
+      "options": [
+        "Size"
       ]
     },
     {
@@ -357,6 +393,12 @@
     },
     {
       "slug": "gift-mousepad-round-photo",
+      "options": [
+        "Size"
+      ]
+    },
+    {
+      "slug": "gift-standee-acrylic",
       "options": [
         "Size"
       ]

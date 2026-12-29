@@ -8,13 +8,13 @@ import { useStudio, useStudioStoreApi } from '../store';
 import { ArtworkList, PrintFacts, ReadinessSummary } from './print-check-parts';
 import { usePrintReadiness } from './use-print-status';
 import type { IssueLevel, PrintIssue, PrintReport, SideCheck } from './print-checks';
-import { ProofSection } from './proof-section';
 import { usePrintReport, useSettledPrintReport } from './use-print-report';
 
 /**
- * Print check and proof (Plan M15). The top-bar button shows how many things to check; the dialog
- * lists them per side (advice only — the design is never changed) and makes a proof of the current
- * design, unsaved changes included. Print-ready files are made server-side in Phase 6.
+ * Print check (Plan M15). The top-bar button shows how many things to check; the dialog lists them
+ * per side for the current design, unsaved changes included (advice only — the design is never
+ * changed). There is no proof to download (owner's decision, 19 Dec 2026); print-ready files are
+ * made server-side in Phase 6.
  *
  * Phase 4 M6: the dialog also says whether the design is Ready, has warnings or Needs attention
  * (exactly when Review's "Approve and continue" is blocked: approval/approval.ts), the print facts
@@ -71,8 +71,9 @@ function PrintCheckDialog({ onClose }: { onClose(): void }) {
   return (
     <DialogContent
       size="lg"
-      title="Print check and proof"
-      description="Things that may not print as you expect, and a proof picture of your design. Checks are advice: you can keep editing and saving whatever they say."
+      title="Print check"
+      bodyLabel="Print check results"
+      description="Things that may not print as you expect. Checks are advice: you can keep editing and saving whatever they say."
       onCloseAutoFocus={(event) => {
         if (!toCanvas.current) return;
         event.preventDefault();
@@ -83,7 +84,6 @@ function PrintCheckDialog({ onClose }: { onClose(): void }) {
         <ReadinessSummary readiness={readiness} testId="print-check-status" />
         <ChecksSection report={report} sided={document.surfaces.length > 1} onShow={show} />
         <DetailsSection document={document} report={report} />
-        <ProofSection document={document} report={report} />
       </div>
     </DialogContent>
   );
@@ -103,7 +103,7 @@ function ChecksSection({ report, sided, onShow }: { report: PrintReport; sided: 
   return (
     <section aria-labelledby="print-check-heading" className="flex flex-col gap-3">
       <h3 id="print-check-heading" className="text-body font-semibold text-fg">
-        Print check
+        Things to check
       </h3>
       <output
         data-testid="print-check-summary"

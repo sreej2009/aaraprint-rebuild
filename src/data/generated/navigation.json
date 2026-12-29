@@ -25,7 +25,7 @@
   {
     "slug": "stationery-letterheads-notebooks",
     "name": "Stationery, Letterheads & Notebooks",
-    "productCount": 68,
+    "productCount": 69,
     "fromPriceCents": 14900,
     "types": [
       {
@@ -51,7 +51,7 @@
       {
         "slug": "awards-certificates",
         "name": "Awards & certificates",
-        "productCount": 5
+        "productCount": 6
       },
       {
         "slug": "technology",
@@ -205,7 +205,7 @@
   {
     "slug": "mugs-albums-gifts",
     "name": "Mugs, Albums & Gifts",
-    "productCount": 46,
+    "productCount": 52,
     "fromPriceCents": 14900,
     "types": [
       {
@@ -216,7 +216,7 @@
       {
         "slug": "calendars",
         "name": "Calendars",
-        "productCount": 10
+        "productCount": 15
       },
       {
         "slug": "magnets",
@@ -231,7 +231,7 @@
       {
         "slug": "frames-albums",
         "name": "Photo frames, prints & albums",
-        "productCount": 12
+        "productCount": 13
       },
       {
         "slug": "personalised-gifts",

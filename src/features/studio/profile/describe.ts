@@ -42,6 +42,11 @@ export interface PrintDescription {
   sides: string;
 }
 
+/** "Front and back", "Front", or a list. */
+export function sidesLabel(labels: readonly string[]): string {
+  return labels.length === 2 ? `${labels[0]} and ${labels[1]?.toLowerCase()}` : labels.join(', ');
+}
+
 export function describePrint(profile: StudioProfile): PrintDescription {
   const spec = printGeometry(profile);
   const finished = finishedSizeMm(spec);
@@ -54,6 +59,6 @@ export function describePrint(profile: StudioProfile): PrintDescription {
     safeZone: spec.safeZonePx > 0 ? formatLength(pxToMm(spec.safeZonePx, spec.dpi)) : null,
     dpi: `${spec.dpi}${NBSP}DPI`,
     shape: SHAPE_LABELS[profile.trim.shape],
-    sides: labels.length === 2 ? `${labels[0]} and ${labels[1]?.toLowerCase()}` : labels.join(', '),
+    sides: sidesLabel(labels),
   };
 }

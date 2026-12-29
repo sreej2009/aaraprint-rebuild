@@ -1,66 +1,6 @@
 {
-  "about": "One record per Available product (src/lib/catalogue/launch.ts): how accurate its picture is and where it comes from. `image` replaces the recovered site's picture; the importer and scripts/catalogue/apply-product-images.mjs apply it. `tasks` lists what the remaining products wait for: coverage is complete only when every product is accurate. Meanings are in docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md.",
+  "about": "One record per Available product (src/lib/catalogue/launch.ts): how accurate its picture is and where it comes from. `image` replaces the recovered site's picture; the importer and scripts/catalogue/apply-product-images.mjs apply it. `tasks` lists what the remaining products wait for: coverage is complete only when every product is accurate. `comingSoon` holds new pictures for Coming Soon products: they are not audited, only replaced. Meanings are in docs/research/AVAILABLE_PRODUCT_IMAGE_AUDIT.md.",
   "tasks": [
-    {
-      "id": "BL-01",
-      "title": "Plastic and paper pens",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-02",
-      "title": "Mugs",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-03",
-      "title": "Booklet",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-04",
-      "title": "Roll-up standees",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-05",
-      "title": "QR code stand",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-06",
-      "title": "Pen gift boxes",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-07",
-      "title": "Cartons with a locking base",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-08",
-      "title": "Clothing and caps",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-09",
-      "title": "Paper bags",
-      "needs": "blender-model",
-      "state": "open"
-    },
-    {
-      "id": "BL-10",
-      "title": "Custom keychains",
-      "needs": "blender-model",
-      "state": "open"
-    },
     {
       "id": "PH-01",
       "title": "Parker pens",
@@ -108,11 +48,17 @@
       "slug": "business-card-circle",
       "line": "Business Cards",
       "status": "accurate",
-      "source": "own-photo",
-      "note": "Own photo of round cards. It has a thick brown border, part of the photo.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "product-media/visiting-cards/business-card-circle/1.jpg"
+        "image": "product-media/visiting-cards/business-card-circle/1.jpg",
+        "note": "Own photo of round cards. It has a thick brown border, part of the photo."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-circle.webp",
+        "alt": "Round business cards printed front and back"
       }
     },
     {
@@ -374,11 +320,17 @@
       "slug": "business-card-standard",
       "line": "Business Cards",
       "status": "accurate",
-      "source": "own-photo",
-      "note": "Own photo. The sample cards carry a person’s name (\"Louis O’Reilly\").",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "product-media/visiting-cards/business-card-standard/1.jpg"
+        "image": "product-media/visiting-cards/business-card-standard/1.jpg",
+        "note": "Own photo. The sample cards carry a person’s name (\"Louis O’Reilly\")."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/business-card-standard.webp",
+        "alt": "Standard business cards, front and back, with a stack behind"
       }
     },
     {
@@ -529,10 +481,14 @@
     {
       "slug": "flyer-booklet",
       "line": "Flyers and Brochures",
-      "status": "mismatch",
-      "source": "site-mockup",
-      "note": "Kept until the model exists: no saddle-stitched booklet model or photo is owned.",
-      "task": "BL-03",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-booklet.webp",
+        "alt": "A stapled A4 booklet, closed to show the cover and open to show the inside pages"
+      },
+      "note": "Saddle-stitched A4 booklet, 210 × 297 mm pages. Paper thickness is an estimate.",
       "before": {
         "status": "mismatch",
         "image": "products/signs-posters-2d/flyer-booklet-front.png",
@@ -655,24 +611,30 @@
       "slug": "stationery-envelopes-standard",
       "line": "Envelopes",
       "status": "accurate",
-      "source": "own-photo",
-      "note": "DL envelopes with the logo on the flap. Shows the No Window option.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "product-media/stationery-letterheads-notebooks/stationery-envelopes-standard/1.png"
+        "image": "product-media/stationery-letterheads-notebooks/stationery-envelopes-standard/1.png",
+        "note": "DL envelopes with the logo on the flap. Shows the No Window option."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/stationery-envelopes-standard.webp",
+        "alt": "Printed envelopes, front and flap side"
       }
     },
     {
       "slug": "stationery-envelope-dl",
       "line": "Envelopes",
       "status": "accurate",
-      "source": "own-photo",
+      "source": "product-model",
       "image": {
-        "kind": "photo",
-        "src": "product-media/stationery-letterheads-notebooks/stationery-envelopes-standard/1.png",
-        "alt": "DL envelopes printed with a logo on the flap"
+        "kind": "render",
+        "src": "product-images/stationery-envelope-dl.webp",
+        "alt": "Stack of printed DL envelopes with an address window"
       },
-      "note": "Same specification as \"Envelopes\" (220 × 110 mm, logo on the flap, same options), so its photo represents this record.",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "mismatch",
         "image": "product-media/stationery-letterheads-notebooks/stationery-envelope-dl/1.jpg",
@@ -794,15 +756,14 @@
     {
       "slug": "sign-standee-fabric-elegant",
       "line": "Roll-up Standees",
-      "status": "partial",
-      "source": "own-photo",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
-        "kind": "photo",
-        "src": "product-media/signs-posters-marketing-materials/sign-standee-rollup/1.png",
-        "alt": "A printed roll-up standee with its carry bag"
+        "kind": "render",
+        "src": "product-images/sign-standee-fabric-elegant.webp",
+        "alt": "A roll-up standee with a printed fabric panel beside its carry bag"
       },
-      "note": "Our roll-up standee photo: same widths and carry case. The fabric surface itself is not visible.",
-      "task": "BL-04",
+      "note": "Fabric roll-up with carry bag. Construction is provisional.",
       "before": {
         "status": "mismatch",
         "image": "products/signs-posters-2d/sign-standee-fabric-elegant-front.png",
@@ -812,10 +773,15 @@
     {
       "slug": "sign-standee-tabletop",
       "line": "Roll-up Standees",
-      "status": "mismatch",
-      "source": "site-mockup",
-      "note": "Kept until the model exists.",
-      "task": "BL-04",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-standee-tabletop.webp",
+        "alt": "Small tabletop roll-up standees in three sizes, one seen from behind",
+        "caption": "8 × 10 in shown from front and back."
+      },
+      "note": "All three sizes. 8 × 10 in is shown twice, from the front and from behind. Construction is provisional.",
       "before": {
         "status": "mismatch",
         "image": "products/signs-posters-2d/sign-standee-tabletop-front.png",
@@ -825,10 +791,14 @@
     {
       "slug": "sign-qr-code-stand",
       "line": "Acrylic QR Stands",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right stand, no QR code shown.",
-      "task": "BL-05",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-qr-code-stand.webp",
+        "alt": "Two clear acrylic L-shaped stands with a printed QR code, in two sizes"
+      },
+      "note": "Both sizes with a sample QR code. Base depth and bend are provisional.",
       "before": {
         "status": "partial",
         "image": "products/signs-posters-2d/sign-qr-code-stand-front.png",
@@ -838,15 +808,14 @@
     {
       "slug": "flyer-custom-keychain",
       "line": "Keychains",
-      "status": "partial",
-      "source": "own-photo",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
-        "kind": "photo",
-        "src": "product-media/stationery-letterheads-notebooks/stationery-keychain-acrylic/1.png",
-        "alt": "Six clear acrylic keychains in custom shapes, printed in full colour"
+        "kind": "render",
+        "src": "product-images/flyer-custom-keychain.webp",
+        "alt": "A clear acrylic balloon-shaped keychain and an engraved metal keychain"
       },
-      "note": "Our acrylic keychain photo: custom shapes with full-colour print. The Metal option is not shown.",
-      "task": "BL-10",
+      "note": "Acrylic and metal, both with a ring and chain. Sizes are provisional.",
       "before": {
         "status": "partial",
         "image": "products/signs-posters-2d/flyer-custom-keychain-front.png",
@@ -907,33 +876,51 @@
       "slug": "gift-mug-custom-decorative",
       "line": "Mugs",
       "status": "accurate",
-      "source": "owner-cleared",
-      "note": "Owner-cleared photo, white handle.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/mugs-2d/custom-decorative.png"
+        "image": "products/mugs-2d/custom-decorative.png",
+        "note": "Owner-cleared photo, white handle."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-mug-custom-decorative.webp",
+        "alt": "White ceramic mug with an all-round flower pattern"
       }
     },
     {
       "slug": "gift-mug-magic-colour-change",
       "line": "Mugs",
       "status": "accurate",
-      "source": "owner-cleared",
-      "note": "Owner-cleared photo, black base colour, cold state.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/mugs-2d/magic-colour-change.png"
+        "image": "products/mugs-2d/magic-colour-change.png",
+        "note": "Owner-cleared photo, black base colour, cold state."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-mug-magic-colour-change.webp",
+        "alt": "Magic mug, black when cold and showing its picture when hot"
       }
     },
     {
       "slug": "gift-mug-personalised",
       "line": "Mugs",
       "status": "accurate",
-      "source": "owner-cleared",
-      "note": "The 11oz white mug, White handle. Blank sample: no print shown.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/mugs-2d/personalised.png"
+        "image": "products/mugs-2d/personalised.png",
+        "note": "The 11oz white mug, White handle. Blank sample: no print shown."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-mug-personalised.webp",
+        "alt": "Two personalised white mugs, one with a white handle and one with a black handle"
       }
     },
     {
@@ -956,15 +943,14 @@
     {
       "slug": "mug-insulated-travel",
       "line": "Mugs",
-      "status": "partial",
-      "source": "drinkware-photo",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
         "kind": "render",
         "src": "product-images/mug-insulated-travel.webp",
-        "alt": "Two insulated steel travel mugs with lids, one silver and one matte black"
+        "alt": "Insulated steel travel mugs in silver and black with black lids"
       },
-      "note": "Both Colours, steel body, lid closed. The photo is of our insulated tumbler; this mug’s own shape and lid are not confirmed.",
-      "task": "BL-02",
+      "note": "Both Colours, steel body, lid closed. Shape and lid are provisional until the supplier confirms them.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1568644205324-92c64f85b75f?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -974,10 +960,14 @@
     {
       "slug": "mug-large-latte-15oz",
       "line": "Mugs",
-      "status": "mismatch",
-      "source": "stock",
-      "note": "Kept until the model exists.",
-      "task": "BL-02",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/mug-large-latte-15oz.webp",
+        "alt": "Two large 15 oz ceramic mugs, one all white and one with a black handle"
+      },
+      "note": "15 oz mugs, blank. Exact shape is provisional.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1570784332176-fdd73da66f03?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -1156,15 +1146,14 @@
     {
       "slug": "pen-executive-roller",
       "line": "Pens",
-      "status": "partial",
-      "source": "pen-photos",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
         "kind": "render",
         "src": "product-images/pen-executive-roller.webp",
-        "alt": "Two rollerball pens, brushed silver and matte black"
+        "alt": "Executive roller pens in silver and black with an open black gift box"
       },
-      "note": "Both Finishes. The gift box it comes in is not shown.",
-      "task": "BL-06",
+      "note": "Both Finishes with the gift box. Box construction is illustrative.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -1174,15 +1163,14 @@
     {
       "slug": "pen-fountain-gift-set",
       "line": "Pens",
-      "status": "partial",
-      "source": "pen-photos",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
         "kind": "render",
         "src": "product-images/pen-fountain-gift-set.webp",
-        "alt": "Two fountain pens in black and navy lacquer with gold trim"
+        "alt": "Fountain pens in black and navy with gold-tone trim and an open black gift box"
       },
-      "note": "Both Barrel Finishes with gold-tone trim. The gift box is not shown.",
-      "task": "BL-06",
+      "note": "Both Barrel Finishes with the gift box. Box construction is illustrative.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1510034696085-597d716bd162?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -1209,10 +1197,14 @@
     {
       "slug": "pen-getz-cap-type",
       "line": "Pens",
-      "status": "mismatch",
-      "source": "owner-cleared",
-      "note": "Kept until the model exists: no owned photo of a plastic capped pen.",
-      "task": "BL-01",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-getz-cap-type.webp",
+        "alt": "Three capped plastic stick pens in blue, red and black, one with its cap off"
+      },
+      "note": "Capped plastic pens, plain barrels. Size and clip shape are estimates.",
       "before": {
         "status": "mismatch",
         "image": "products/pens-2d/roller-front.png",
@@ -1375,10 +1367,14 @@
     {
       "slug": "pen-new-cap-plastic-ball",
       "line": "Pens",
-      "status": "mismatch",
-      "source": "owner-cleared",
-      "note": "Kept until the model exists: no owned photo of a plastic capped pen.",
-      "task": "BL-01",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-new-cap-plastic-ball.webp",
+        "alt": "Two capped plastic ball pens in blue and black, the black one open"
+      },
+      "note": "Capped plastic pens with a looped clip, plain barrels. Size and clip shape are estimates.",
       "before": {
         "status": "mismatch",
         "image": "products/pens-2d/roller-front.png",
@@ -1549,10 +1545,14 @@
     {
       "slug": "pen-recycled-paper",
       "line": "Pens",
-      "status": "mismatch",
-      "source": "stock",
-      "note": "Kept until the model exists.",
-      "task": "BL-01",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-recycled-paper.webp",
+        "alt": "Two pens with rolled recycled-card barrels and black tips and clips"
+      },
+      "note": "Card barrels, plain. Size and clip are estimates.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1598911039131-9c352e9d77fe?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -1750,10 +1750,14 @@
     {
       "slug": "pen-triangle-wire-clip",
       "line": "Pens",
-      "status": "mismatch",
-      "source": "owner-cleared",
-      "note": "Kept until the model exists.",
-      "task": "BL-01",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-triangle-wire-clip.webp",
+        "alt": "Three three-sided plastic pens with wire clips in blue, orange and black"
+      },
+      "note": "Three-sided barrels with wire clips, plain. Size is an estimate.",
       "before": {
         "status": "mismatch",
         "image": "products/pens-2d/classic-front.png",
@@ -1763,10 +1767,14 @@
     {
       "slug": "pen-twist-plastic-ball",
       "line": "Pens",
-      "status": "mismatch",
-      "source": "owner-cleared",
-      "note": "Kept until the model exists.",
-      "task": "BL-01",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pen-twist-plastic-ball.webp",
+        "alt": "Three twist-action plastic pens in blue, black and white"
+      },
+      "note": "Twist-action pens, plain barrels. Size and clip shape are estimates.",
       "before": {
         "status": "mismatch",
         "image": "products/pens-2d/classic-front.png",
@@ -1838,10 +1846,14 @@
     {
       "slug": "apparel-tshirt-full-sleeves",
       "line": "T-shirts",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right shirt, wrong colour.",
-      "task": "BL-08",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/apparel-tshirt-full-sleeves.webp",
+        "alt": "Full-sleeve T-shirts in black, navy and grey"
+      },
+      "note": "Full-sleeve shirts in the colours sold, blank.",
       "before": {
         "status": "partial",
         "image": "products/clothing-caps-bags-2d/apparel-tshirt-full-sleeves-front.png",
@@ -1983,13 +1995,13 @@
       "slug": "apparel-cap-cotton",
       "line": "Caps",
       "status": "accurate",
-      "source": "site-mockup",
+      "source": "product-model",
       "image": {
-        "kind": "mockup",
-        "src": "products/clothing-caps-bags-2d/apparel-cap-dad-hat-front.png",
-        "alt": "A khaki six-panel cotton cap"
+        "kind": "render",
+        "src": "product-images/apparel-cap-cotton.webp",
+        "alt": "Cotton caps in khaki, navy and black with a printed emblem"
       },
-      "note": "Represented by the khaki six-panel cotton cap mockup: same construction, an offered colour.",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "partial",
         "image": "products/clothing-caps-bags-2d/apparel-cap-cotton-front.png",
@@ -2016,10 +2028,14 @@
     {
       "slug": "apparel-cap-embroidered",
       "line": "Caps",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right cap, but the logo is a flat print, not embroidery.",
-      "task": "BL-08",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/apparel-cap-embroidered.webp",
+        "alt": "Four structured cotton caps in black, white, navy and khaki with an embroidered flower ornament"
+      },
+      "note": "Stitched sample ornament on all four Colours.",
       "before": {
         "status": "partial",
         "image": "products/clothing-caps-bags-2d/apparel-cap-embroidered-front.png",
@@ -2029,10 +2045,14 @@
     {
       "slug": "apparel-cap-embroidered-denim",
       "line": "Caps",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right denim cap, no embroidery shown.",
-      "task": "BL-08",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/apparel-cap-embroidered-denim.webp",
+        "alt": "Two denim caps in blue and dark grey with an embroidered flower ornament"
+      },
+      "note": "Stitched sample ornament on denim.",
       "before": {
         "status": "partial",
         "image": "products/clothing-caps-bags-2d/apparel-cap-embroidered-denim-front.png",
@@ -2053,10 +2073,14 @@
     {
       "slug": "apparel-cap-printed",
       "line": "Caps",
-      "status": "mismatch",
-      "source": "site-mockup",
-      "note": "Kept until the model exists.",
-      "task": "BL-08",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/apparel-cap-printed.webp",
+        "alt": "Three cotton caps in black, red and white with a printed flower ornament on the front"
+      },
+      "note": "Screen-printed front panel with a sample ornament. The panel count is an assumption.",
       "before": {
         "status": "mismatch",
         "image": "products/clothing-caps-bags-2d/apparel-cap-printed-front.png",
@@ -2121,36 +2145,47 @@
       "slug": "flyer-paper-bag",
       "line": "Paper Bags",
       "status": "accurate",
-      "source": "site-mockup",
-      "note": "White paper bag with twisted handles. Blank sample.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/signs-posters-2d/flyer-paper-bag-front.png"
+        "image": "products/signs-posters-2d/flyer-paper-bag-front.png",
+        "note": "White paper bag with twisted handles. Blank sample."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-paper-bag.webp",
+        "alt": "Printed paper bag with twisted handles"
       }
     },
     {
       "slug": "pkg-bag-paper-custom",
       "line": "Paper Bags",
       "status": "accurate",
-      "source": "site-mockup",
-      "note": "White Coated paper bag with twisted handles. Blank sample.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/labels-packaging-2d/pkg-bag-paper-custom-front.png"
+        "image": "products/labels-packaging-2d/pkg-bag-paper-custom-front.png",
+        "note": "White Coated paper bag with twisted handles. Blank sample."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-paper-custom.webp",
+        "alt": "Kraft paper bag with twisted handles and a printed logo"
       }
     },
     {
       "slug": "bag-paper-kraft",
       "line": "Paper Bags",
-      "status": "partial",
-      "source": "site-mockup",
+      "status": "accurate",
+      "source": "product-model",
       "image": {
-        "kind": "mockup",
-        "src": "products/clothing-caps-bags-2d/bag-paper-kraft-front.png",
-        "alt": "A kraft brown paper shopping bag"
+        "kind": "render",
+        "src": "product-images/bag-paper-kraft.webp",
+        "alt": "A brown kraft paper bag with flat paper handles and a green printed ornament"
       },
-      "note": "The site’s own mockup: uncoated kraft. Its handles are twisted paper; the product says flat handles.",
-      "task": "BL-09",
+      "note": "Kraft bag with flat handles. Size is provisional.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -2161,13 +2196,13 @@
       "slug": "bag-paper-laminated",
       "line": "Paper Bags",
       "status": "accurate",
-      "source": "site-mockup",
+      "source": "product-model",
       "image": {
-        "kind": "mockup",
-        "src": "products/clothing-caps-bags-2d/bag-paper-laminated-front.png",
-        "alt": "A white laminated paper bag with black rope handles"
+        "kind": "render",
+        "src": "product-images/bag-paper-laminated.webp",
+        "alt": "Laminated paper bag with rope handles, printed with a logo"
       },
-      "note": "The site’s own mockup: rigid paper, rope handles.",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "mismatch",
         "image": "https://images.unsplash.com/photo-1677753727712-c79ce4c420c1?fm=jpg&q=80&w=1200&fit=crop&auto=format",
@@ -2177,10 +2212,14 @@
     {
       "slug": "sign-paper-bag-full-print",
       "line": "Paper Bags",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right bag, no print shown.",
-      "task": "BL-09",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-paper-bag-full-print.webp",
+        "alt": "Three paper bags in small, medium and large, printed all over with a landscape"
+      },
+      "note": "All three sizes with an all-over sample print. Gusset depth is provisional.",
       "before": {
         "status": "partial",
         "image": "products/signs-posters-2d/sign-paper-bag-full-print-front.png",
@@ -2224,10 +2263,14 @@
     {
       "slug": "pkg-box-auto-lock-bottom",
       "line": "Custom Cartons",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right carton; the locking base, which is the product’s point, is not visible.",
-      "task": "BL-07",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-auto-lock-bottom.webp",
+        "alt": "Two printed cartons, one open from the top and one turned to show its auto-lock base"
+      },
+      "note": "Shows the crash-lock base. The dieline is provisional.",
       "before": {
         "status": "partial",
         "image": "products/labels-packaging-2d/pkg-box-auto-lock-bottom-front.png",
@@ -2254,10 +2297,14 @@
     {
       "slug": "pkg-box-lock-bottom",
       "line": "Custom Cartons",
-      "status": "partial",
-      "source": "site-mockup",
-      "note": "Right carton; the locking base, which is the product’s point, is not visible.",
-      "task": "BL-07",
+      "status": "accurate",
+      "source": "product-model",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-lock-bottom.webp",
+        "alt": "Two printed kraft cartons, one open from the top and one turned to show its 1-2-3 lock base"
+      },
+      "note": "Shows the snap-lock base. The dieline is provisional.",
       "before": {
         "status": "partial",
         "image": "products/labels-packaging-2d/pkg-box-lock-bottom-front.png",
@@ -2268,11 +2315,17 @@
       "slug": "pkg-box-popcorn",
       "line": "Custom Cartons",
       "status": "accurate",
-      "source": "site-mockup",
-      "note": "Open popcorn carton with a scalloped rim. Blank sample.",
+      "source": "product-model",
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional. Replaces a blank or unclear picture.",
       "before": {
         "status": "accurate",
-        "image": "products/labels-packaging-2d/pkg-box-popcorn-front.png"
+        "image": "products/labels-packaging-2d/pkg-box-popcorn-front.png",
+        "note": "Open popcorn carton with a scalloped rim. Blank sample."
+      },
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-popcorn.webp",
+        "alt": "Striped popcorn box filled with popcorn"
       }
     },
     {
@@ -2308,6 +2361,935 @@
         "image": "products/labels-packaging-2d/pkg-box-tuck-top-front.png",
         "note": "Right construction, blank."
       }
+    }
+  ],
+  "comingSoon": [
+    {
+      "slug": "bag-cotton-canvas-tote",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-cotton-canvas-tote.webp",
+        "alt": "Natural cotton canvas tote bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-drawstring-backpack",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-drawstring-backpack.webp",
+        "alt": "Royal blue drawstring backpack with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-garment-suit",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-garment-suit.webp",
+        "alt": "Dark garment bag with a printed logo and hanger hook"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-insulated-cooler",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-insulated-cooler.webp",
+        "alt": "Insulated cooler bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-jute-custom",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-jute-custom.webp",
+        "alt": "Jute bag with maroon handles and a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-jute-premium",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-jute-premium.webp",
+        "alt": "Charcoal jute bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-jute-tote",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-jute-tote.webp",
+        "alt": "Jute tote bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-mini-gift",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-mini-gift.webp",
+        "alt": "Small gift bag with rope handles"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-non-woven-carry",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-non-woven-carry.webp",
+        "alt": "Red non-woven carry bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-tote-canvas-colored",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-tote-canvas-colored.webp",
+        "alt": "Red canvas tote bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-tote-cotton",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-tote-cotton.webp",
+        "alt": "Natural cotton tote bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-tote-pocket",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-tote-pocket.webp",
+        "alt": "Tote bag with a front pocket and a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "bag-zippered-tote",
+      "image": {
+        "kind": "render",
+        "src": "product-images/bag-zippered-tote.webp",
+        "alt": "Black zippered tote bag with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "banner-backlit-fabric",
+      "image": {
+        "kind": "render",
+        "src": "product-images/banner-backlit-fabric.webp",
+        "alt": "Backlit fabric banner in a slim frame"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-bookmark",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-bookmark.webp",
+        "alt": "Two printed bookmarks with tassels"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-button-badge",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-button-badge.webp",
+        "alt": "Three round button badges"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-canopy-tent",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-canopy-tent.webp",
+        "alt": "Canopy tent with a printed roof and valance"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-car-door-decal",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-car-door-decal.webp",
+        "alt": "Printed decal on a car door"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-gift-certificate",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-gift-certificate.webp",
+        "alt": "Printed gift certificates with a serial number"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-logo-flag",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-logo-flag.webp",
+        "alt": "Feather flag with a logo, standing in a patch of lawn"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-loyalty-card",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-loyalty-card.webp",
+        "alt": "Loyalty cards, front and stamp side"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-menu-card",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-menu-card.webp",
+        "alt": "Folded menu card standing on a table"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-place-mat",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-place-mat.webp",
+        "alt": "Two printed place mats"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-pop-up-banner",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-pop-up-banner.webp",
+        "alt": "Curved pop-up banner on a folding frame"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-portable-backdrop",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-portable-backdrop.webp",
+        "alt": "Printed fabric backdrop on a portable frame"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-postcard",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-postcard.webp",
+        "alt": "Postcards, picture side and writing side"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-promo-table",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-promo-table.webp",
+        "alt": "Printed promo counter with a header board"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-stretch-table-cover",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-stretch-table-cover.webp",
+        "alt": "Table with a tight printed stretch cover"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-table-mat",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-table-mat.webp",
+        "alt": "Printed table mats, a stack and a single one"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-table-runner",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-table-runner.webp",
+        "alt": "Printed table runner across a wooden table"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "flyer-tablecloth",
+      "image": {
+        "kind": "render",
+        "src": "product-images/flyer-tablecloth.webp",
+        "alt": "Table with a printed cloth hanging in folds"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "gift-canvas-print",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-canvas-print.webp",
+        "alt": "Canvas print of a landscape on a wooden stretcher"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "gift-framed-photo-print",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-framed-photo-print.webp",
+        "alt": "Framed landscape print with a white mount in a wooden frame"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "gift-phone-case",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-phone-case.webp",
+        "alt": "Phone case with a flower pattern"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "gift-photo-cushion",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-photo-cushion.webp",
+        "alt": "Square cushion printed with a landscape"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "gift-water-bottle-steel",
+      "image": {
+        "kind": "render",
+        "src": "product-images/gift-water-bottle-steel.webp",
+        "alt": "Silver steel water bottle with a printed emblem"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "invitation-wedding-classic",
+      "image": {
+        "kind": "render",
+        "src": "product-images/invitation-wedding-classic.webp",
+        "alt": "Wedding invitation card with a maroon envelope"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "label-jar-bottle",
+      "image": {
+        "kind": "render",
+        "src": "product-images/label-jar-bottle.webp",
+        "alt": "Glass jar with a printed label"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "label-shipping",
+      "image": {
+        "kind": "render",
+        "src": "product-images/label-shipping.webp",
+        "alt": "Shipping label on a kraft parcel"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "mug-magic-colour-change",
+      "image": {
+        "kind": "render",
+        "src": "product-images/mug-magic-colour-change.webp",
+        "alt": "Magic colour-changing mug with a landscape picture and a black handle"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-branded-tape",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-branded-tape.webp",
+        "alt": "Roll of printed kraft packing tape"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-hang-tag",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-hang-tag.webp",
+        "alt": "Two black branded hang tags with cotton string"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-kraft-shipping-box",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-kraft-shipping-box.webp",
+        "alt": "Kraft shipping box with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-label-foil-stamped",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-label-foil-stamped.webp",
+        "alt": "Dark green labels stamped with gold foil"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-label-tamper-seal",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-label-tamper-seal.webp",
+        "alt": "Red tamper-evident seal across the edge of a box"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-mailer-box",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-mailer-box.webp",
+        "alt": "Mailer box with a printed lid"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-poly-mailer",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-poly-mailer.webp",
+        "alt": "Two printed poly mailer bags"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "packaging-tissue-paper",
+      "image": {
+        "kind": "render",
+        "src": "product-images/packaging-tissue-paper.webp",
+        "alt": "Sheets of printed tissue paper"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-bag-carry-printed",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-carry-printed.webp",
+        "alt": "Printed carry bag with a cut-out handle"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-bag-courier",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-courier.webp",
+        "alt": "Printed courier bag"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-bag-gift-premium",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-gift-premium.webp",
+        "alt": "Patterned premium gift bag with rope handles"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-bag-handle-die-cut",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-handle-die-cut.webp",
+        "alt": "Printed bag with side folds and a die-cut handle"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-bag-shopping-metallic",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-bag-shopping-metallic.webp",
+        "alt": "Gold metallic shopping bag with rope handles"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-box-burger",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-burger.webp",
+        "alt": "Printed burger box"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-box-corrugated",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-corrugated.webp",
+        "alt": "Printed corrugated box, taped shut"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-box-mailer-flat",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-mailer-flat.webp",
+        "alt": "Flat printed mailer box"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-box-promotional-product",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-box-promotional-product.webp",
+        "alt": "Rigid promotional box with a lift-off lid"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-ribbon-customised",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-ribbon-customised.webp",
+        "alt": "Roll of printed ribbon"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "pkg-tape-self-adhesive",
+      "image": {
+        "kind": "render",
+        "src": "product-images/pkg-tape-self-adhesive.webp",
+        "alt": "Rolls of printed self-adhesive tape"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-acrylic-holder",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-acrylic-holder.webp",
+        "alt": "Acrylic sign holder with a printed insert"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-acrylic-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-acrylic-sign.webp",
+        "alt": "Clear acrylic sign on metal standoffs"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-banner-fabric",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-banner-fabric.webp",
+        "alt": "Fabric banner tied to a banner frame"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-banner-mesh",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-banner-mesh.webp",
+        "alt": "Mesh banner tied between two posts"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-banner-x-stand",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-banner-x-stand.webp",
+        "alt": "X-stand banner"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-board-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-board-sign.webp",
+        "alt": "Printed board signs, one leaning on another"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-canvas-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-canvas-sign.webp",
+        "alt": "Landscape printed on a stretched canvas"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-led-clip-on-display",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-led-clip-on-display.webp",
+        "alt": "Small LED display on a flexible arm, clipped to a shelf"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-led-display-stand",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-led-display-stand.webp",
+        "alt": "Tall LED display stand"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-led-lollipop-display",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-led-lollipop-display.webp",
+        "alt": "Round LED lollipop display on a pole"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-led-translite-board",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-led-translite-board.webp",
+        "alt": "Framed LED translite sign board"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-magnetic-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-magnetic-sign.webp",
+        "alt": "Magnetic sign with one corner lifted to show the magnet"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-outdoor-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-outdoor-sign.webp",
+        "alt": "A-frame outdoor sign"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-plastic-signboard",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-plastic-signboard.webp",
+        "alt": "Plastic signboard with fixing holes"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-sail-flag",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-sail-flag.webp",
+        "alt": "Sail flag on a cross base"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-tabletop-sign",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-tabletop-sign.webp",
+        "alt": "Tabletop sign standing in a base"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-tension-fabric-display",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-tension-fabric-display.webp",
+        "alt": "Tension fabric display with rounded corners"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sign-tent-card",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sign-tent-card.webp",
+        "alt": "Folded tent card printed as a menu"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "stamp-wood-handle-traditional",
+      "image": {
+        "kind": "render",
+        "src": "product-images/stamp-wood-handle-traditional.webp",
+        "alt": "Traditional wood handle stamp beside its printed mark"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "stationery-desk-calendar",
+      "image": {
+        "kind": "render",
+        "src": "product-images/stationery-desk-calendar.webp",
+        "alt": "Wire-bound desk calendar with a landscape picture"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "stationery-notepad-a5",
+      "image": {
+        "kind": "render",
+        "src": "product-images/stationery-notepad-a5.webp",
+        "alt": "Printed notepad with a pen beside it"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-bumper",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-bumper.webp",
+        "alt": "Bumper sticker with one corner lifted"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-circle-glossy",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-circle-glossy.webp",
+        "alt": "Glossy circle stickers in two designs"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-clear-vinyl",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-clear-vinyl.webp",
+        "alt": "Clear vinyl sticker with a printed logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-die-cut-shape",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-die-cut-shape.webp",
+        "alt": "Stickers cut to a custom badge shape"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-die-cut-vinyl",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-die-cut-vinyl.webp",
+        "alt": "Vinyl stickers cut to the shape of a logo"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-dome",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-dome.webp",
+        "alt": "Three domed resin stickers"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-hang-tag",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-hang-tag.webp",
+        "alt": "Two printed hang tags with cords"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-hang-tag-folded",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-hang-tag-folded.webp",
+        "alt": "Folded hang tag standing open"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-hang-tag-raised-foil",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-hang-tag-raised-foil.webp",
+        "alt": "Two navy hang tags with raised gold foil"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-holographic",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-holographic.webp",
+        "alt": "Holographic stickers with a rainbow surface"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-kraft",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-kraft.webp",
+        "alt": "Roll of round kraft stickers"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-kraft-paper",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-kraft-paper.webp",
+        "alt": "Round kraft paper stickers"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-label-iron-on",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-iron-on.webp",
+        "alt": "Iron-on label on folded navy cloth"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-label-return-address",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-return-address.webp",
+        "alt": "Roll of return address labels"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-label-shipping-mailing",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-shipping-mailing.webp",
+        "alt": "Roll of shipping labels"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-label-transparent",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-label-transparent.webp",
+        "alt": "Roll of transparent labels"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-sheet",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-sheet.webp",
+        "alt": "Sheets of assorted stickers"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-single",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-single.webp",
+        "alt": "Single sticker with one corner lifted from its backing"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-square-matte",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-square-matte.webp",
+        "alt": "Matte square stickers in two designs"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-tag-baggage",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-tag-baggage.webp",
+        "alt": "Two printed card baggage tags with cords"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-tag-name",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-tag-name.webp",
+        "alt": "Printed card name tags, a stack and a single one"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-visiting-card",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-visiting-card.webp",
+        "alt": "Stickers the size of a visiting card"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
+    },
+    {
+      "slug": "sticker-window",
+      "image": {
+        "kind": "render",
+        "src": "product-images/sticker-window.webp",
+        "alt": "Round window sticker on a framed pane of glass"
+      },
+      "note": "Own Blender render with a sample design (\"front-pictures\" kit). Construction is provisional."
     }
   ]
 }

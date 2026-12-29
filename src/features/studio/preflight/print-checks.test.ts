@@ -3,12 +3,10 @@ import { createBlankDesign, createImageElement, createShapeElement, createTextEl
 import type { DesignDocument, SurfacePrint } from '../schema/types';
 import { cardProfile, deepFreeze, uploadAsset } from '../testing/fixtures';
 import { evaluatePrintChecks, type PrintCheckInputs, type ResourceState } from './print-checks';
-import { PROOF_MAX_EDGE, PROOF_MAX_PIXELS, proofFileName, proofLayout } from './proof-layout';
-import { proofTexts } from './proof-texts';
 
 /**
- * Print checks and proof layout (M15): advice computed from the design and the product's print
- * geometry — the editor's own safe-zone/trim rule and the M12 DPI bands — and the proof size.
+ * Print checks (M15): advice computed from the design and the product's print geometry — the
+ * editor's own safe-zone/trim rule and the M12 DPI bands.
  */
 
 const CARD: SurfacePrint = { widthPx: 1050, heightPx: 600, dpi: 300, bleedPx: 18, safeZonePx: 24, trim: { shape: 'rectangle', cornerRadiusPx: 0 } };
@@ -129,61 +127,5 @@ describe('empty designs and the report', () => {
       d.surfaces[0]!.elements.push(createTextElement({ x: 100, y: 100, width: 400, height: 60 }, { text: 'Hello' }));
     });
     expect(check(oneSided).sides).toHaveLength(1);
-  });
-});
-
-describe('proof layout', () => {
-  it('a card, both sides, at full resolution: the formula', () => {
-    const layout = proofLayout([CARD, CARD]);
-    // L = 1086; margin 65, label 87, footer 130.
-    expect(layout).toMatchObject({ width: 2 * 65 + 1086 * 2 + 65, height: 2 * 65 + 87 + 636 + 130, scale: 1, scaled: false });
-    expect(layout.panels.map((p) => [p.x, p.y, p.width, p.height])).toEqual([
-      [65, 152, 1086, 636],
-      [65 + 1086 + 65, 152, 1086, 636],
-    ]);
-    expect(layout.panels[0]!.trim).toEqual({ x: 18, y: 18, width: 1050, height: 600 });
-    expect(proofLayout([CARD]).width).toBe(2 * 65 + 1086);
-  });
-
-  it('the 30 MP canopy tent is scaled to 16 MP; no edge passes 16 384 px', () => {
-    const tent: SurfacePrint = { widthPx: 9000, heightPx: 3358, dpi: 150, bleedPx: 30, safeZonePx: 50, trim: { shape: 'rectangle', cornerRadiusPx: 0 } };
-    const layout = proofLayout([tent, tent]);
-    expect(layout.scaled).toBe(true);
-    expect(layout.width * layout.height).toBeLessThanOrEqual(PROOF_MAX_PIXELS);
-    expect(layout.width * layout.height).toBeGreaterThan(PROOF_MAX_PIXELS * 0.99);
-    expect(Math.max(layout.width, layout.height)).toBeLessThanOrEqual(PROOF_MAX_EDGE);
-    expect(layout.panels[0]!.width).toBeCloseTo(9060 * layout.scale, 5);
-    // A long thin print is held by the edge limit.
-    const strip: SurfacePrint = { ...tent, widthPx: 30_000, heightPx: 300, bleedPx: 0 };
-    expect(proofLayout([strip]).width).toBeLessThanOrEqual(PROOF_MAX_EDGE);
-  });
-
-  it('rounded corners scale with the proof; no bleed means no bleed band', () => {
-    const rounded: SurfacePrint = { ...CARD, widthPx: 12_000, heightPx: 8000, trim: { shape: 'rounded-rectangle', cornerRadiusPx: 350 } };
-    const layout = proofLayout([rounded]);
-    expect(layout.panels[0]!.shape).toEqual({ kind: 'rounded-rectangle', radius: 350 * layout.scale });
-    expect(proofLayout([{ ...CARD, bleedPx: 0 }]).panels[0]!.bleed).toBe(0);
-  });
-
-  it('names the file after the product and the sides in it, deterministically (M6: aaraprint-{product}-proof)', () => {
-    expect(proofFileName('business-card-classic', 'all')).toBe('aaraprint-business-card-classic-proof.png');
-    expect(proofFileName('business-card-classic', ['Back'])).toBe('aaraprint-business-card-classic-back-proof.png');
-    expect(proofFileName('umbrella-golf', 'all', 'pdf')).toBe('aaraprint-umbrella-golf-proof.pdf');
-    expect(proofFileName('Café menu', ['Front', 'Back'])).toBe('aaraprint-cafe-menu-front-back-proof.png');
-    expect(proofFileName('***', 'all')).toBe('aaraprint-design-proof.png');
-    // The same product and sides always give the same name: no random ids.
-    expect(proofFileName('business-card-classic', 'all')).toBe(proofFileName('business-card-classic', 'all'));
-  });
-
-  it('says what it is: a proof, not a print-ready file; scaled or not; the warnings', () => {
-    const doc = design((d) => d.surfaces[0]!.elements.push(createTextElement({ x: 100, y: 100, width: 400, height: 60 }, { text: 'Hello' })));
-    const texts = proofTexts(doc, 'Classic Visiting Cards', [doc.surfaces[0]!], proofLayout([CARD]), 2);
-    expect(texts.sides).toEqual([{ label: 'Front', note: '88.9 × 50.8 mm · 1.5 mm bleed · 2 mm safe zone' }]);
-    expect(texts.lines).toEqual([
-      'Proof only — not a print-ready file. Colours on screen and in print can differ.',
-      'The dark line is the trim: the tinted edge outside it (bleed) is cut off. The dashed line is the safe zone.',
-      'At full print resolution (300 DPI).',
-      'Print check: 2 warnings — see the Studio’s print check.',
-    ]);
   });
 });

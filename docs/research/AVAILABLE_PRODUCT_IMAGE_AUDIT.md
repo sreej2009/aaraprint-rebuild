@@ -4,6 +4,13 @@ Written for the business owner and the developers. Dated 15 Dec 2026, branch
 `feat/product-image-coverage`. Prices, SKUs, names, variants and availability are unchanged, and no
 Coming Soon product was touched.
 
+## Update, 26 Dec 2026
+
+144 of the 158 Available products now have an accurate picture and 14 are still wrong (the branded pens). The 22 Blender pictures of
+BL-01 to BL-10 are on the site. At the owner's request, 11 Available pictures that were blank or unclear and 104 Coming Soon pictures were
+also replaced by our own Blender renders with sample designs, so decision 5 below is settled. The machine-readable record is
+`scripts/catalogue/product-images.json`. The rest of this report describes 15 Dec 2026.
+
 ## Result
 
 | | Before | Now |

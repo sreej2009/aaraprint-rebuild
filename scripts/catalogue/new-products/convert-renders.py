@@ -1,8 +1,8 @@
 """Convert the owner-approved Blender renders of the new calendar and standee products to WebP.
 
 Reads the Blender project read-only, checks every source PNG against its SHA256SUMS.txt, and writes
-transparent WebP files to scripts/catalogue/new-products/images/ (staging: not yet on the site,
-because these products are not in the catalogue). Run from the repository root:
+transparent WebP files to public/product-images/, where the catalogue entries of these products
+(products.json) use them. Run from the repository root:
 
     python scripts/catalogue/new-products/convert-renders.py ../aaraprint-3d-lab/product-images/calendar-award-models
 """
@@ -38,7 +38,7 @@ def main(models: Path) -> None:
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             if known.get(render['source']) != digest or render['sha256'] != digest:
                 raise SystemExit(f'{entry["id"]}: {render["source"]} does not match its checksum')
-            target = HERE / 'images' / render['webp']
+            target = HERE.parents[2] / 'public' / 'product-images' / render['webp']
             with Image.open(source) as image:
                 image = image.convert('RGBA')
                 for quality in (86, 80, 74, 68):
@@ -48,7 +48,7 @@ def main(models: Path) -> None:
             size = target.stat().st_size
             if size >= LIMIT:
                 raise SystemExit(f'{target.name} is {size} bytes, over {LIMIT}')
-            print(f'{entry["id"]}  {render["source"]} -> images/{render["webp"]}  {size // 1024} KB')
+            print(f'{entry["id"]}  {render["source"]} -> public/product-images/{render["webp"]}  {size // 1024} KB')
 
 
 if __name__ == '__main__':

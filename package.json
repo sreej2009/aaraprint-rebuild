@@ -16,6 +16,7 @@
     "data:import": "node scripts/catalogue/import-catalogue.mjs",
     "data:images": "node scripts/catalogue/apply-product-images.mjs",
     "data:sizes": "node scripts/catalogue/apply-print-sizes.mjs",
+    "data:new-products": "node scripts/catalogue/add-new-products.mjs",
     "assets:recover": "node scripts/recovery/recover-additional-assets.mjs",
     "content:import": "node scripts/content/import-content.mjs",
     "studio:profiles": "node scripts/studio/build-studio-profiles.mjs",

@@ -24,11 +24,11 @@ const profile = (slug: string): StudioProfile => {
 describe('Studio profiles', () => {
   it('exist for every customisable product and only for those', () => {
     const customisable = products.filter((p) => p.isCustomizable && p.print).map((p) => p.slug);
-    expect(customisable).toHaveLength(532);
+    expect(customisable).toHaveLength(539);
     expect([...profiles.keys()].sort()).toEqual(customisable.sort());
     expect(profiles.has('card-accessory-metal-holder')).toBe(false);
-    expect(meta.profiles).toBe(532);
-    expect(meta.byMode).toEqual({ apparel: 104, flat: 354, wrap: 74 });
+    expect(meta.profiles).toBe(539);
+    expect(meta.byMode).toEqual({ apparel: 104, flat: 361, wrap: 74 });
   });
 
   it('copy print sizes from the catalogue unchanged (decision D2)', () => {
@@ -68,7 +68,7 @@ describe('Studio profiles', () => {
     const rounded = profile('business-card-rounded-corner');
     expect(rounded.trim.shape).toBe('rounded-rectangle');
     expect(pxToMm(rounded.trim.cornerRadiusPx, rounded.print.dpi)).toBeCloseTo(3, 1);
-    expect(meta.byTrim).toEqual({ ellipse: 18, rectangle: 499, 'rounded-rectangle': 15 });
+    expect(meta.byTrim).toEqual({ ellipse: 18, rectangle: 506, 'rounded-rectangle': 15 });
   });
 
   it('record families for the Phase 4 workspaces', () => {
@@ -77,7 +77,7 @@ describe('Studio profiles', () => {
     expect(profile('mug-classic-photo').family).toBe('mug');
     expect(profile('umbrella-golf').family).toBe('umbrella');
     expect(profile('gift-mousepad-round-photo').family).toBe('round-pad');
-    expect(Object.values(meta.byFamily).reduce((a, b) => a + b, 0)).toBe(532);
+    expect(Object.values(meta.byFamily).reduce((a, b) => a + b, 0)).toBe(539);
   });
 
   it('find every referenced mockup, mask and model in the recovered folders', () => {

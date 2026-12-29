@@ -11,6 +11,7 @@ import { useProductDesignSession } from '@/features/product-options/session';
 import { getStudioProfile } from '@/features/studio/profile/profile.server';
 import { getCategories, getProduct, getProductSummaries } from '@/lib/catalogue/catalogue.server';
 import { isComingSoon } from '@/lib/catalogue/launch';
+import { hasConfirmedPrice } from '@/lib/catalogue/price-status';
 import { seo } from '@/lib/seo';
 import type { Route } from './+types/product';
 
@@ -42,7 +43,9 @@ export function shouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalidate 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   if (!loaderData) return seo({ title: 'Product not found', noindex: true });
   const { product, category } = loaderData;
-  const tags = seo({ title: product.name, description: `${product.shortDescription} From ₹${Math.round(product.fromPriceCents / 100)}.`, path: location.pathname });
+  const priced = hasConfirmedPrice(product);
+  const from = priced ? ` From ₹${Math.round(product.fromPriceCents / 100)}.` : '';
+  const tags = seo({ title: product.name, description: `${product.shortDescription}${from}`, path: location.pathname });
   tags.push({
     'script:ld+json': {
       '@context': 'https://schema.org',
@@ -50,15 +53,19 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
       name: product.name,
       description: product.description,
       category: category?.name,
-      offers: {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'INR',
-        lowPrice: (product.fromPriceCents / 100).toFixed(2),
-        highPrice: (product.toPriceCents / 100).toFixed(2),
-        offerCount: product.variants.length,
-        // Coming Soon products can't be ordered yet (lib/catalogue/launch.ts).
-        availability: isComingSoon(product.slug) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-      },
+      ...(priced
+        ? {
+            offers: {
+              '@type': 'AggregateOffer',
+              priceCurrency: 'INR',
+              lowPrice: (product.fromPriceCents / 100).toFixed(2),
+              highPrice: (product.toPriceCents / 100).toFixed(2),
+              offerCount: product.variants.length,
+              // Coming Soon products can't be ordered yet (lib/catalogue/launch.ts).
+              availability: isComingSoon(product.slug) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            },
+          }
+        : {}),
     },
   });
   if (category) {

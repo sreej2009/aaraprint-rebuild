@@ -25,6 +25,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const CATALOGUE = path.join(ROOT, 'public', 'api', 'v1', 'catalogue', 'products.json');
 const SURVEY = path.join(ROOT, 'scripts', 'studio', 'data', 'original-studio-survey.json');
+const NEW_PRODUCTS = path.join(ROOT, 'scripts', 'catalogue', 'new-products', 'products.json');
 const OUT = path.join(ROOT, 'src', 'data', 'generated', 'studio', 'product-families.json');
 
 /** Workspace every member of a family was observed in. */
@@ -58,6 +59,13 @@ const FAMILY_WORKSPACE = {
 };
 
 const FOLDERS = new Set(['stationery-presentation-folder', 'stationery-presentation-folders', 'stationery-ring-binder-file', 'stationery-presentation-file-pocket']);
+
+/**
+ * Products added after the recovered site were never on the original, so nothing was observed for
+ * them. They work like their category's nearest products, with one printed side.
+ */
+const ADDED_FAMILY = { 'mugs-albums-gifts': 'gift', 'stationery-letterheads-notebooks': 'stationery' };
+const ADDED_STUDIO = { tool: 'product-options', surfaces: ['Front'], preview3d: false, sameDesignSwitch: false, entryQuantityTiers: 0 };
 
 /** The family for one product, or null when no rule matches (generation then fails). */
 function familyFor(product, observed) {
@@ -109,11 +117,19 @@ function familyFor(product, observed) {
 async function main() {
   const catalogue = JSON.parse(await fs.readFile(CATALOGUE, 'utf8'));
   const survey = JSON.parse(await fs.readFile(SURVEY, 'utf8'));
+  const added = new Set(JSON.parse(await fs.readFile(NEW_PRODUCTS, 'utf8')).products.map((p) => p.slug));
   const problems = [];
   const products = {};
   const counts = {};
 
   for (const product of [...catalogue].sort((a, b) => a.slug.localeCompare(b.slug))) {
+    if (added.has(product.slug)) {
+      const family = ADDED_FAMILY[product.categorySlug];
+      if (!family) problems.push(`${product.slug}: no family for a new product in ${product.categorySlug}`);
+      counts[family] = (counts[family] ?? 0) + 1;
+      products[product.slug] = { family, observed: ADDED_STUDIO, added: true };
+      continue;
+    }
     const observed = survey.products[product.slug];
     if (!observed) {
       problems.push(`${product.slug}: not in the survey`);

@@ -17,11 +17,11 @@ const summaries = readJson<ProductSummary[]>('products.json');
 const products = summaries.map((s) => readJson<Product>(`products/${s.slug}.json`));
 
 describe('catalogue data', () => {
-  it('has the 11 categories and 533 products found during research', () => {
+  it('has the 11 categories and 533 products found during research, and the 7 added since', () => {
     expect(categories).toHaveLength(11);
-    expect(summaries).toHaveLength(533);
-    expect(categories.reduce((n, c) => n + c.productCount, 0)).toBe(533);
-    expect(products.reduce((n, p) => n + p.variants.length, 0)).toBe(5546);
+    expect(summaries).toHaveLength(540);
+    expect(categories.reduce((n, c) => n + c.productCount, 0)).toBe(540);
+    expect(products.reduce((n, p) => n + p.variants.length, 0)).toBe(5546 + 20); // the new products' sizes
   });
 
   it('keeps the bundled navigation in sync with the API', () => {

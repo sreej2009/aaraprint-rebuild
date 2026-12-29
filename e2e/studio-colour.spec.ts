@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import type KonvaNamespace from 'konva';
-import { expect, settleAnimations, test } from './fixtures';
+import { expect, printArtwork, settleAnimations, test } from './fixtures';
 import { BOXES, clearedStandIn, FABRIC, INDIGO, MARK_RGB, near, PHOTO, PHOTO_RGB, placed, SHADES, unconfirmedRights } from './product-fixtures';
 
 /**
@@ -371,61 +370,25 @@ test.describe('desktop: product colour', () => {
     await expect(swatch(page, 'Black')).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('H · the proof’s artwork is the same flat, on the product, and in every colour (only its order line names the colour)', async ({ page }) => {
-    const proof = async () => {
-      await page.getByTestId('print-check-button').click();
-      const dialog = page.getByRole('dialog', { name: 'Print check and proof' });
-      const frontOnly = dialog.getByRole('radio', { name: 'Front only' });
-      if (await frontOnly.count()) await frontOnly.click();
-      const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByTestId('download-proof').click()]);
-      const file = readFileSync((await (download as Download).path())!);
-      await page.keyboard.press('Escape');
-      await expect(dialog).toHaveCount(0);
-      return file;
-    };
+  test('H · the print artwork is the same flat, on the product, and in every colour', async ({ page }) => {
     // Flat: the same sample with its photos' rights unconfirmed.
     await unconfirmedRights(page, 'umbrella-golf');
     await open(page, `${UMBRELLA}?sample=1`);
     await expect(region(page)).toHaveAttribute('data-view', 'flat');
-    const flat = await proof();
+    const flat = await printArtwork(page);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await clearedStandIn(page, 'umbrella-golf', { photo: 'fabric', mask: 'cleared' });
     await open(page, `${UMBRELLA}?sample=1`);
     await onTheProduct(page);
-    const black = await proof();
+    const black = await printArtwork(page);
     await choose(page, 'Red');
     await tinted(page);
-    const red = await proof();
+    const red = await printArtwork(page);
     await choose(page, 'Navy');
     await tinted(page);
-    const navy = await proof();
-    expect(flat.subarray(1, 4).toString()).toBe('PNG');
-    // Black is ordered either way: the same file, byte for byte.
-    expect(black.equals(flat)).toBe(true);
-    // Red and Navy: the same artwork, pixel for pixel; only the footer differs, as it names what is
-    // ordered (options and SKU, Phase 4 M6). The product colour is never drawn into the proof.
-    const picture = (file: Buffer) =>
-      page.evaluate(async (data) => {
-        const image = new Image();
-        image.src = `data:image/png;base64,${data}`;
-        await image.decode();
-        const c = document.createElement('canvas');
-        c.width = image.width;
-        c.height = image.height;
-        const g = c.getContext('2d')!;
-        g.drawImage(image, 0, 0);
-        // Everything above the footer: the side's name and the artwork panel (the top 80 %).
-        const rows = Math.floor(image.height * 0.8);
-        const pixels = g.getImageData(0, 0, image.width, rows).data;
-        let hash = 0;
-        for (let i = 0; i < pixels.length; i += 1) hash = (hash * 31 + pixels[i]!) | 0;
-        return `${image.width}x${image.height}:${hash}`;
-      }, file.toString('base64'));
-    const reference = await picture(flat);
-    for (const file of [red, navy]) {
-      expect(file.equals(flat)).toBe(false);
-      expect(await picture(file)).toBe(reference);
-    }
+    const navy = await printArtwork(page);
+    // The same artwork, pixel for pixel: the product colour and photo are never part of the print.
+    for (const art of [black, red, navy]) expect(art === flat).toBe(true);
   });
 
   test('axe: the canvas with Product options, and the Preview on the coloured product', async ({ page }) => {

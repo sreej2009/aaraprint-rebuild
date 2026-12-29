@@ -11,7 +11,6 @@ import { readProduct } from '../testing/catalogue-fixtures';
 import { createBlankDesign } from '../schema/create';
 import { paintOf, sideFinishDraw, type ArtworkFinish } from './finish-render';
 import { FINISH_DATA, FINISH_RULES, elementOfferFor, finishOffers, finishPrinted, floodOfferFor, foilGradientStops, foilHex, parseFinishData, type FinishOffer } from './finish-rules';
-import { proofSheets, withFinishTexts } from './finish-proof';
 import { designFinishes, finishMissingText, floodNoticeText, sideFinishLine } from './finish-summary';
 import { activeMeasuredChecks, formatCoverage, mmToPx, narrowGapPixels, plateCoverage, plateFromRgba, thinPixels, type Bitmap } from './plate-maths';
 import finishJson from './finish-data.json';
@@ -250,7 +249,7 @@ describe('Artwork finish views (U8, U10, D6)', () => {
   });
 });
 
-describe('design finishes, wording and proof texts', () => {
+describe('design finishes and wording', () => {
   const gold = finishOffers(FOIL, withKey(FOIL, 'foil-gold'));
 
   it('a foil, Spot UV logo-only or spot gloss order with nothing marked is missing (D7, U2); floods never are', () => {
@@ -285,38 +284,5 @@ describe('design finishes, wording and proof texts', () => {
     const surfaces = sampleDesign().surfaces;
     expect(floodNoticeText(finishOffers(UV, withKey(UV, 'uv-front-full'))[0]!, surfaces)).toBe('Your whole front is coated in Spot UV: there’s nothing to mark.');
     expect(floodNoticeText(finishOffers(UV, withKey(UV, 'uv-both-sides'))[0]!, surfaces)).toBe('Both sides are fully coated in Spot UV: there’s nothing to mark.');
-  });
-
-  it('proof: plate panels follow their sides; finish lines and coverage join the footer; finish-free proofs are unchanged', () => {
-    const doc = sampleDesign();
-    doc.surfaces[0]!.elements[1] = { ...doc.surfaces[0]!.elements[1]!, finish: { kind: 'foil' } };
-    const base = { sides: [{ label: 'Front', note: 'front note' }, { label: 'Back', note: 'back note' }], title: 'T', lines: ['Proof only', 'Ordered', 'Trim line', 'DPI', 'Print check'] };
-    const sheets = proofSheets(doc.surfaces, gold);
-    expect(sheets.map((s) => [s.surface.id, s.finish?.view, s.plate?.label ?? null])).toEqual([
-      ['front', 'look', null],
-      ['front', 'plate', 'Gold foil'],
-      ['back', 'look', null],
-    ]);
-    const texts = withFinishTexts(base, sheets, [null, 0.0624, null]);
-    expect(texts.sides.map((s) => s.label)).toEqual(['Front', 'Front · Gold foil plate', 'Back']);
-    expect(texts.lines).toEqual([
-      'Proof only',
-      'Ordered',
-      'Gold foil on the front: 1 element, 6.2 % of the card.',
-      'Foil colour on screen is approximate.',
-      'Ink is left out under foil (provisional, pending printer confirmation).',
-      'Finish limits are provisional until your printer confirms them.',
-      'Trim line',
-      'DPI',
-      'Print check',
-    ]);
-    const plain = proofSheets(doc.surfaces, []);
-    expect(plain.map((s) => [s.finish, s.plate])).toEqual([
-      [undefined, null],
-      [undefined, null],
-    ]);
-    expect(withFinishTexts(base, plain, [null, null])).toBe(base);
-    // A finish product with nothing marked yet: no plate, so the words are unchanged too.
-    expect(withFinishTexts(base, proofSheets(sampleDesign().surfaces, gold), [null, null])).toBe(base);
   });
 });
